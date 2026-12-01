@@ -37,6 +37,8 @@ const num = v => { const n = Number(v); return Number.isFinite(n) ? n : null; };
 function create(opt = {}) {
   // V1.21.0: CoinGecko arz/değer (web/coingecko.cjs). opt.coingecko = { keyFile, cacheFile } (deneme ve testler için)
   const CG = require('./coingecko.cjs').create(Object.assign({ now: opt.now }, opt.coingecko || {}));
+  const CIZIM = require('./cizim.cjs').create();
+  const ALARM = require('./alarm.cjs').create({ now: opt.now });
   const now = opt.now || Date.now, sleep = opt.sleep || (ms => new Promise(r => setTimeout(r, ms))), timeoutMs = opt.timeoutMs || 10e3;
   // ---------- Binance kuyruğu ----------
   const B = { queue: [], busy: false, lastAt: -1e15, lastFdAt: -1e15, weight: 0, weightUntil: 0, blockUntil: 0, blockWhy: '', sent: 0 };
@@ -387,6 +389,13 @@ function create(opt = {}) {
   }
   const canliDurum = () => ({ bagli: !!(L.ws && L.ws.readyState === 1), coin: [...L.subs.keys()], izleyen: [...L.subs.values()].reduce((a, s) => a + s.size, 0), acilis: L.opened, mesaj: L.msgs, gonderilen: L.sent, hata: L.err || null, tarama: { soket: Z.socks.length, bagli: Z.socks.filter(x => x.ws && x.ws.readyState === 1).length, coin: Z.k.size, funding: Z.fr.size, mesaj: Z.msgs, tasfiye1s: Z.liq.length } });
 
+  function livePriceOf(sym) {
+    const a = Z.k.get(sym);
+    if (a && a.length) { const c = a[a.length - 1][2]; if (Number.isFinite(c) && c > 0) return c; }
+    const row = lastTickers && lastTickers.rows && lastTickers.rows[sym];
+    return row && Number.isFinite(row[0]) && row[0] > 0 ? row[0] : NaN;
+  }
+
   function handle(req, res, u, deps) {
     const p = u.pathname, d = deps || {};
     if (p === '/api/t/canli') { canli(req, res, u); return true; }
@@ -394,7 +403,16 @@ function create(opt = {}) {
     const route = p === '/api/t/klines' ? () => klines(u.searchParams, d) : p === '/api/t/oi' ? () => oi(u.searchParams, d)
       : p === '/api/t/coin' ? () => coin(u.searchParams, d) : p === '/api/t/tickers' ? () => tickers(d) : p === '/api/t/evren' ? () => evren(d) : p === '/api/t/turev' ? () => turev(u.searchParams, d) : p === '/api/t/ozet' ? () => ozet(u.searchParams, d) : p === '/api/t/oranlar' ? () => oranlar(u.searchParams, d) : p === '/api/t/arz' ? () => arz(u.searchParams, d) : p === '/api/t/tarama' ? () => tarama(d) : p === '/api/t/akis' ? () => akis(u.searchParams, d)
         : p === '/api/t/izleme' && req.method === 'GET' ? () => list(d.q)
-          : p === '/api/t/izleme' && req.method === 'POST' ? () => d.readBody(req).catch(() => { throw err(400, 'Gövde JSON değil'); }).then(b => izlemePost(b, d)) : null;
+          : p === '/api/t/izleme' && req.method === 'POST' ? () => d.readBody(req).catch(() => { throw err(400, 'Gövde JSON değil'); }).then(b => izlemePost(b, d))
+            : p === '/api/t/cizim' && req.method === 'GET' ? () => CIZIM.list(u.searchParams, d.q)
+              : p === '/api/t/cizim' && req.method === 'POST' ? () => d.readBody(req).catch(() => { throw err(400, 'Gövde JSON değil'); }).then(b => CIZIM.save(b, d.q))
+                : p === '/api/t/cizim' && req.method === 'DELETE' ? () => CIZIM.remove(u.searchParams, d.q)
+                  : p === '/api/t/alarm' && req.method === 'GET' ? () => ALARM.list(u.searchParams, d.q, {
+                      getLivePrice: livePriceOf,
+                      fetchKlines: (sym, iv) => klines(new URLSearchParams({ symbol: sym, interval: iv, limit: '220' }), d),
+                    })
+                    : p === '/api/t/alarm' && req.method === 'POST' ? () => d.readBody(req).catch(() => { throw err(400, 'Gövde JSON değil'); }).then(b => ALARM.save(b, d.q))
+                      : p === '/api/t/alarm' && req.method === 'DELETE' ? () => ALARM.remove(u.searchParams, d.q) : null;
     if (!route) return false;
     Promise.resolve().then(route).then(data => d.send(res, 200, data), e => {
       const code = e && e.code ? e.code : 500, o = { error: (e && e.message) || 'hata' };

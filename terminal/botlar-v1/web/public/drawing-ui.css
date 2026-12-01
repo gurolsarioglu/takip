@@ -1,0 +1,205 @@
+/* Botlar Terminal — yüzer taşınabilir çizim araç kutusu ve seçili çizim çubuğu */
+.drw-dock, .drw-prop {
+  position: fixed;
+  z-index: 65;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
+  border-radius: 10px;
+  background: #14171c;
+  border: 1px solid #2b303a;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .58);
+  color: var(--tx, #eeebe5);
+  font: 12px/1.2 "Bahnschrift", "Trebuchet MS", sans-serif;
+  user-select: none;
+  touch-action: none;
+}
+:root[data-theme="black"] .drw-dock,
+:root[data-theme="black"] .drw-prop {
+  background: #0b0c0e;
+  border-color: #24262b;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .85);
+}
+
+.drw-grip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 28px;
+  color: #6b7280;
+  cursor: grab;
+  border-radius: 5px;
+  flex: 0 0 auto;
+}
+.drw-grip:hover { color: var(--tx, #eeebe5); }
+.drw-grip:active { cursor: grabbing; }
+
+.drw-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+  min-width: 30px;
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--tx, #eeebe5);
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.drw-btn:hover {
+  background: rgba(255, 255, 255, .07);
+  border-color: rgba(255, 255, 255, .08);
+}
+.drw-btn.on {
+  background: rgba(41, 98, 255, .22);
+  border-color: #2962ff;
+  color: #fff;
+}
+.drw-btn.warn-on {
+  background: rgba(237, 195, 109, .18);
+  border-color: var(--warn, #edc36d);
+  color: var(--warn, #edc36d);
+}
+.drw-btn.danger:hover {
+  background: rgba(246, 70, 93, .18);
+  border-color: rgba(246, 70, 93, .45);
+  color: #ff8990;
+}
+.drw-btn:disabled { opacity: .35; cursor: not-allowed; }
+.drw-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+
+.drw-toggle {
+  font-weight: 600;
+  padding: 0 9px;
+  background: rgba(255, 255, 255, .04);
+  border-color: rgba(255, 255, 255, .08);
+}
+.drw-dock.open .drw-toggle { border-color: var(--acc, #dda479); color: var(--acc, #dda479); }
+.drw-dock .drw-badge {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #2962ff;
+  display: none;
+}
+.drw-dock.has-tool .drw-badge { display: inline-block; }
+
+.drw-tools {
+  display: none;
+  align-items: center;
+  gap: 2px;
+  padding-left: 3px;
+  margin-left: 2px;
+  border-left: 1px solid #262a33;
+}
+.drw-dock.open .drw-tools { display: inline-flex; }
+
+.drw-sep {
+  width: 1px;
+  height: 18px;
+  background: #262a33;
+  margin: 0 3px;
+  flex: 0 0 auto;
+}
+
+/* Alt renk çizgisi (TradingView kalem / T ikonu gibi) */
+.drw-swatch-bar {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 3px;
+  height: 3px;
+  border-radius: 2px;
+  pointer-events: none;
+}
+.drw-btn.has-bar { padding-bottom: 3px; }
+.drw-wval { font: 600 11.5px var(--mono, monospace); }
+
+.drw-prop { display: none; z-index: 66; }
+.drw-prop.open { display: inline-flex; }
+
+.drw-pop {
+  position: fixed;
+  z-index: 70;
+  display: none;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px;
+  border-radius: 9px;
+  background: #14171c;
+  border: 1px solid #2b303a;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .65);
+  color: var(--tx, #eeebe5);
+  min-width: 164px;
+}
+:root[data-theme="black"] .drw-pop {
+  background: #0b0c0e;
+  border-color: #262930;
+}
+.drw-pop.open { display: flex; }
+
+.drw-colors {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.drw-col {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  padding: 0;
+  cursor: pointer;
+}
+.drw-col:hover { transform: scale(1.12); }
+.drw-col.on { border-color: #fff; box-shadow: 0 0 0 1px #2962ff; }
+
+.drw-row {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.drw-row .drw-btn { flex: 1; height: 26px; font-size: 11.5px; }
+
+.drw-pop input[type="text"] {
+  width: 210px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid #2e3440;
+  background: #090b0e;
+  color: var(--tx, #eeebe5);
+  font: 12px "Bahnschrift", sans-serif;
+}
+.drw-pop input[type="text"]:focus { outline: 1px solid #2962ff; border-color: #2962ff; }
+.drw-pop .drw-ok {
+  height: 27px;
+  padding: 0 10px;
+  background: #2962ff;
+  border-color: #2962ff;
+  color: #fff;
+  font-weight: 600;
+}
+
+.drw-toast {
+  position: fixed;
+  z-index: 75;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  border-radius: 7px;
+  background: #14171c;
+  border: 1px solid #2b303a;
+  color: var(--warn, #edc36d);
+  font: 12px "Bahnschrift", sans-serif;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .6);
+  display: none;
+}
+.drw-toast.open { display: block; }

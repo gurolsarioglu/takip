@@ -1,0 +1,566 @@
+'use strict';
+// Botlar Terminal — saf çizim motoru (DOM bağımsız).
+// Tarayıcıda terminal.html yükler (globalThis.TerminalDrawings); Node testleri require ile çalıştırır.
+(function () {
+  const TYPES = ['measure', 'arrow', 'trend', 'text'];
+  const STYLES = ['solid', 'dashed', 'dotted'];
+  const IVS = new Set(['5m', '15m', '1h', '4h', '1d', '1w', '1M']);
+  const PALETTE = ['#facc15', '#38bdf8', '#73d5a5', '#ff8990', '#dda479', '#eeebe5', '#c084fc'];
+  const DEFAULT_COLOR = { trend: '#facc15', arrow: '#38bdf8', measure: '#73d5a5', text: '#eeebe5' };
+  const DEFAULT_TEXT_COLOR = '#eeebe5';
+
+  function genId() {
+    return 'd_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+  }
+
+  function cleanColor(v, def) {
+    const s = String(v == null ? '' : v).trim();
+    return /^#[0-9a-fA-F]{3,8}$/.test(s) ? s : def;
+  }
+
+  function cleanPane(v) {
+    const s = String(v == null || v === '' ? 'price' : v).trim().toLowerCase();
+    return /^[a-z0-9_-]{1,20}$/.test(s) ? s : 'price';
+  }
+
+  function normalizeItem(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const type = TYPES.includes(raw.type) ? raw.type : null;
+    if (!type) return null;
+    const need = type === 'text' ? 1 : 2;
+    if (!Array.isArray(raw.points) || raw.points.length !== need) return null;
+    const points = [];
+    for (const pt of raw.points) {
+      const t = Number(pt && pt.t), p = Number(pt && pt.p);
+      if (!Number.isFinite(t) || t <= 0 || !Number.isFinite(p)) return null;
+      points.push({ t: Math.round(t), p });
+    }
+    const id = typeof raw.id === 'string' && /^[a-zA-Z0-9_-]{3,64}$/.test(raw.id) ? raw.id : genId();
+    const lw = Math.round(Number(raw.lineWidth));
+    const pane = cleanPane(raw.pane);
+    const iv = pane !== 'price' && IVS.has(raw.iv) ? raw.iv : null;
+    return {
+      id,
+      type,
+      pane,
+      iv,
+      points,
+      color: cleanColor(raw.color, DEFAULT_COLOR[type] || '#facc15'),
+      textColor: cleanColor(raw.textColor, DEFAULT_TEXT_COLOR),
+      lineWidth: Number.isFinite(lw) ? Math.min(6, Math.max(1, lw)) : (type === 'trend' || type === 'arrow' ? 2 : 1),
+      lineStyle: STYLES.includes(raw.lineStyle) ? raw.lineStyle : 'solid',
+      text: String(raw.text == null ? '' : raw.text).slice(0, 200),
+      locked: raw.locked === true,
+    };
+  }
+
+  function createItem(type, p0, p1, opts = {}) {
+    const pts = type === 'text' ? [p0] : [p0, p1 || { ...p0 }];
+    const pane = cleanPane(opts.pane);
+    return normalizeItem({
+      id: genId(),
+      type,
+      pane,
+      iv: pane !== 'price' ? (opts.iv || null) : null,
+      points: pts,
+      color: opts.color || DEFAULT_COLOR[type] || '#facc15',
+      textColor: opts.textColor || DEFAULT_TEXT_COLOR,
+      lineWidth: opts.lineWidth || (type === 'trend' || type === 'arrow' ? 2 : 1),
+      lineStyle: opts.lineStyle || 'solid',
+      text: opts.text != null ? opts.text : (type === 'text' ? 'Not' : ''),
+      locked: false,
+    });
+  }
+
+  // ---------- Bölme (pane) geometrisi: fiyat alanı + RSI / SRSI / WT / CVD / ME / FR / OI / TP ----------
+  function paneGeo(g, paneKey) {
+    if (!g) return null;
+    const key = cleanPane(paneKey);
+    if (key === 'price') {
+      return { L: g.L, barW: g.barW, plotW: g.plotW, top1: g.top1, bot1: g.bot1, lo: g.lo, hi: g.hi, clipTop: 0, clipBot: g.bot1 + 3, pane: 'price', fmt: null };
+    }
+    const q = Array.isArray(g.panes) ? g.panes.find(x => x && x.key === key) : null;
+    if (!q) return null;
+    return { L: g.L, barW: g.barW, plotW: g.plotW, top1: q.a, bot1: q.b, lo: q.lo, hi: q.hi, clipTop: q.pt, clipBot: q.yb, pane: q.key, fmt: q.fmt || null };
+  }
+
+  function paneAtY(g, y) {
+    if (!g || !Number.isFinite(y)) return null;
+    if (y >= 0 && y <= g.bot1 + 3) return 'price';
+    if (Array.isArray(g.panes)) {
+      for (const q of g.panes) {
+        if (q && q.key && y >= q.pt && y <= q.yb) return q.key;
+      }
+    }
+    return null;
+  }
+
+  function matchesChart(item, chartIv) {
+    if (!item) return false;
+    if (!item.pane || item.pane === 'price') return true;
+    return !item.iv || !chartIv || item.iv === chartIv;
+  }
+
+  // ---------- Koordinat dönüşümü: (t, p) ↔ (x, y) ----------
+  function timeToIdx(candles, ivMs, t) {
+    const n = candles ? candles.length : 0;
+    if (!n || !Number.isFinite(t)) return NaN;
+    const step = ivMs > 0 ? ivMs : 60e3;
+    if (t <= candles[0][0]) return (t - candles[0][0]) / step;
+    if (t >= candles[n - 1][0]) return (n - 1) + (t - candles[n - 1][0]) / step;
+    let lo = 0, hi = n - 1;
+    while (lo <= hi) {
+      const m = (lo + hi) >> 1;
+      if (candles[m][0] <= t) lo = m + 1;
+      else hi = m - 1;
+    }
+    const i = Math.max(0, Math.min(n - 2, hi));
+    const span = candles[i + 1][0] - candles[i][0];
+    return span > 0 ? i + (t - candles[i][0]) / span : i;
+  }
+
+  function idxToTime(candles, ivMs, idx) {
+    const n = candles ? candles.length : 0;
+    if (!n || !Number.isFinite(idx)) return NaN;
+    const step = ivMs > 0 ? ivMs : 60e3;
+    if (idx <= 0) return Math.round(candles[0][0] + idx * step);
+    if (idx >= n - 1) return Math.round(candles[n - 1][0] + (idx - (n - 1)) * step);
+    const i = Math.floor(idx), frac = idx - i;
+    return Math.round(candles[i][0] + frac * (candles[i + 1][0] - candles[i][0]));
+  }
+
+  function timeToX(candles, ivMs, g, t) {
+    const idx = timeToIdx(candles, ivMs, t);
+    return Number.isFinite(idx) ? (idx - g.L + 0.5) * g.barW : NaN;
+  }
+
+  function xToTime(candles, ivMs, g, x) {
+    if (!g || !g.barW) return NaN;
+    return idxToTime(candles, ivMs, g.L + x / g.barW - 0.5);
+  }
+
+  function priceToY(g, p) {
+    if (!g || g.hi === g.lo) return NaN;
+    return g.top1 + (g.hi - p) / (g.hi - g.lo) * (g.bot1 - g.top1);
+  }
+
+  function yToPrice(g, y) {
+    if (!g || g.bot1 === g.top1) return NaN;
+    return g.hi - (y - g.top1) / (g.bot1 - g.top1) * (g.hi - g.lo);
+  }
+
+  function screenToPoint(candles, ivMs, g, x, y, paneKey) {
+    const pg = paneKey ? paneGeo(g, paneKey) : g;
+    if (!pg) return null;
+    const t = xToTime(candles, ivMs, pg, x);
+    const p = yToPrice(pg, y);
+    return Number.isFinite(t) && t > 0 && Number.isFinite(p) ? { t, p } : null;
+  }
+
+  function pointToScreen(candles, ivMs, g, pt, paneKey) {
+    const pg = paneKey ? paneGeo(g, paneKey) : g;
+    if (!pg) return { x: NaN, y: NaN };
+    return { x: timeToX(candles, ivMs, pg, pt.t), y: priceToY(pg, pt.p) };
+  }
+
+  // ---------- % Ölçüm hesabı ----------
+  function formatDuration(ms) {
+    const min = Math.round(Math.abs(ms) / 60e3);
+    if (min < 60) return min + 'dk';
+    const h = Math.floor(min / 60), rm = min % 60;
+    if (h < 24) return rm ? `${h}s ${rm}dk` : `${h}s`;
+    const d = Math.floor(h / 24), rh = h % 24;
+    return rh ? `${d}g ${rh}s` : `${d}g`;
+  }
+
+  function fmtPx(p) {
+    if (p == null || !Number.isFinite(p)) return '—';
+    if (p === 0) return '0';
+    const a = Math.abs(p);
+    let s = a >= 1e-7 ? p.toPrecision(a >= 1e5 ? 7 : 6) : p.toFixed(12);
+    if (/e/i.test(s)) s = p.toFixed(12);
+    if (s.includes('.')) s = s.replace(/0+$/, '').replace(/\.$/, '');
+    return s;
+  }
+
+  function calcMeasure(p0, p1, ivMs) {
+    const diff = p1.p - p0.p;
+    const pct = p0.p !== 0 ? (diff / Math.abs(p0.p)) * 100 : 0;
+    const dtMs = Math.abs(p1.t - p0.t);
+    const bars = ivMs > 0 ? Math.max(0, Math.round(dtMs / ivMs)) : 0;
+    const up = diff >= 0;
+    const sign = diff > 0 ? '+' : diff < 0 ? '−' : '';
+    const pctText = `${sign}${Math.abs(pct).toFixed(2)}%`;
+    const diffText = `${sign}${fmtPx(Math.abs(diff))}`;
+    const durText = formatDuration(dtMs);
+    return { diff, pct, dtMs, bars, up, pctText, diffText, durText };
+  }
+
+  // ---------- İsabet testi (hit-test) ----------
+  function distToSegment(px, py, x0, y0, x1, y1) {
+    const dx = x1 - x0, dy = y1 - y0, len2 = dx * dx + dy * dy;
+    if (len2 === 0) return Math.hypot(px - x0, py - y0);
+    const t = Math.max(0, Math.min(1, ((px - x0) * dx + (py - y0) * dy) / len2));
+    return Math.hypot(px - (x0 + t * dx), py - (y0 + t * dy));
+  }
+
+  function textBoxRect(x, y, text) {
+    const lines = String(text || 'Not').split('\n');
+    const maxLen = Math.max(3, ...lines.map(l => l.length));
+    const w = Math.max(36, maxLen * 7.2 + 14);
+    const h = lines.length * 16 + 10;
+    return { x: x - 4, y: y - h / 2, w, h };
+  }
+
+  function hitTest(items, candles, ivMs, g, mx, my, selectedId, chartIv) {
+    if (!g || !Array.isArray(items) || !items.length) return null;
+    if (mx < 0 || mx > g.plotW || my < 0) return null;
+    const hitPane = paneAtY(g, my);
+    if (!hitPane) return null;
+
+    // 1) Seçili çizimin uç noktalarına öncelik ver
+    if (selectedId) {
+      const sel = items.find(it => it.id === selectedId);
+      if (sel && matchesChart(sel, chartIv) && cleanPane(sel.pane) === hitPane) {
+        const pg = paneGeo(g, sel.pane);
+        if (pg) {
+          for (let k = 0; k < sel.points.length; k++) {
+            const s = pointToScreen(candles, ivMs, pg, sel.points[k]);
+            if (Math.hypot(mx - s.x, my - s.y) <= 9) return { item: sel, part: 'p' + k, index: k };
+          }
+        }
+      }
+    }
+
+    // 2) Üstten alta doğru aynı bölmedeki tüm çizimler
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i];
+      if (!matchesChart(it, chartIv) || cleanPane(it.pane) !== hitPane) continue;
+      const pg = paneGeo(g, it.pane);
+      if (!pg) continue;
+      const pts = it.points.map(pt => pointToScreen(candles, ivMs, pg, pt));
+      if (pts.some(s => !Number.isFinite(s.x) || !Number.isFinite(s.y))) continue;
+      if (it.type === 'text') {
+        const b = textBoxRect(pts[0].x, pts[0].y, it.text);
+        if (mx >= b.x - 4 && mx <= b.x + b.w + 4 && my >= b.y - 4 && my <= b.y + b.h + 4) {
+          return { item: it, part: 'body' };
+        }
+      } else if (it.type === 'measure') {
+        const x0 = Math.min(pts[0].x, pts[1].x), x1 = Math.max(pts[0].x, pts[1].x);
+        const y0 = Math.min(pts[0].y, pts[1].y), y1 = Math.max(pts[0].y, pts[1].y);
+        if (mx >= x0 - 6 && mx <= x1 + 6 && my >= y0 - 6 && my <= y1 + 6) {
+          return { item: it, part: 'body' };
+        }
+      } else {
+        if (distToSegment(mx, my, pts[0].x, pts[0].y, pts[1].x, pts[1].y) <= Math.max(7, it.lineWidth + 5)) {
+          return { item: it, part: 'body' };
+        }
+      }
+    }
+    return null;
+  }
+
+  function itemAnchorScreen(item, candles, ivMs, g) {
+    if (!item || !g) return null;
+    const pg = paneGeo(g, item.pane);
+    if (!pg) return null;
+    const pts = item.points.map(pt => pointToScreen(candles, ivMs, pg, pt));
+    if (pts.some(s => !Number.isFinite(s.x) || !Number.isFinite(s.y))) return null;
+    const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+    return {
+      x: (Math.min(...xs) + Math.max(...xs)) / 2,
+      y: Math.min(...ys),
+      clipTop: pg.clipTop,
+      clipBot: pg.clipBot,
+    };
+  }
+
+  // ---------- Canvas çizimi ----------
+  function dashFor(style, lw) {
+    if (style === 'dashed') return [6 + lw, 4 + lw];
+    if (style === 'dotted') return [Math.max(2, lw), Math.max(3, lw + 2)];
+    return [];
+  }
+
+  function drawHandle(c, x, y, locked) {
+    c.save();
+    c.setLineDash([]);
+    c.beginPath();
+    c.arc(x, y, 5, 0, Math.PI * 2);
+    c.fillStyle = '#090b10';
+    c.fill();
+    c.lineWidth = 2;
+    c.strokeStyle = locked ? '#9a9a9a' : '#2962ff';
+    c.stroke();
+    c.restore();
+  }
+
+  function drawOne(c, it, candles, ivMs, g, selected, isDraft) {
+    const pts = it.points.map(pt => pointToScreen(candles, ivMs, g, pt));
+    if (pts.some(s => !Number.isFinite(s.x) || !Number.isFinite(s.y))) return;
+
+    c.save();
+    if (isDraft) c.globalAlpha = 0.9;
+    c.strokeStyle = it.color;
+    c.fillStyle = it.color;
+    c.lineWidth = it.lineWidth;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.setLineDash(dashFor(it.lineStyle, it.lineWidth));
+
+    if (it.type === 'trend') {
+      const [a, b] = pts;
+      c.beginPath();
+      c.moveTo(a.x, a.y);
+      c.lineTo(b.x, b.y);
+      c.stroke();
+      if (it.text) {
+        c.setLineDash([]);
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 - 12;
+        drawInlineLabel(c, it.text, mx, my, it.textColor);
+      }
+    } else if (it.type === 'arrow') {
+      const [a, b] = pts;
+      const ang = Math.atan2(b.y - a.y, b.x - a.x);
+      const head = 9 + it.lineWidth * 2.2;
+      const dist = Math.hypot(b.x - a.x, b.y - a.y);
+      c.beginPath();
+      c.moveTo(a.x, a.y);
+      c.lineTo(dist > head ? b.x - Math.cos(ang) * (head * 0.65) : b.x, dist > head ? b.y - Math.sin(ang) * (head * 0.65) : b.y);
+      c.stroke();
+      if (dist > 2) {
+        c.setLineDash([]);
+        c.beginPath();
+        c.moveTo(b.x, b.y);
+        c.lineTo(b.x - head * Math.cos(ang - 0.42), b.y - head * Math.sin(ang - 0.42));
+        c.lineTo(b.x - head * Math.cos(ang + 0.42), b.y - head * Math.sin(ang + 0.42));
+        c.closePath();
+        c.fill();
+      }
+      if (it.text) {
+        c.setLineDash([]);
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 - 12;
+        drawInlineLabel(c, it.text, mx, my, it.textColor);
+      }
+    } else if (it.type === 'measure') {
+      const [a, b] = pts;
+      const st = calcMeasure(it.points[0], it.points[1], ivMs);
+      const col = st.up ? '#22c993' : '#f6465d';
+      const fill = st.up ? 'rgba(34,201,147,0.16)' : 'rgba(246,70,93,0.18)';
+      const x0 = Math.min(a.x, b.x), y0 = Math.min(a.y, b.y);
+      const w = Math.abs(b.x - a.x), h = Math.abs(b.y - a.y);
+
+      c.fillStyle = fill;
+      c.fillRect(x0, y0, w, h);
+      c.strokeStyle = col;
+      c.lineWidth = Math.max(1, it.lineWidth);
+      c.strokeRect(x0 + 0.5, y0 + 0.5, Math.max(0, w - 1), Math.max(0, h - 1));
+
+      // Merkez yön okları
+      c.setLineDash([]);
+      const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
+      c.strokeStyle = col;
+      c.lineWidth = 1.2;
+      c.beginPath();
+      c.moveTo(cx, a.y); c.lineTo(cx, b.y);
+      c.moveTo(a.x, cy); c.lineTo(b.x, cy);
+      c.stroke();
+      if (h > 10) {
+        const sgn = b.y >= a.y ? 1 : -1;
+        c.beginPath();
+        c.moveTo(cx, b.y); c.lineTo(cx - 4, b.y - sgn * 6); c.moveTo(cx, b.y); c.lineTo(cx + 4, b.y - sgn * 6);
+        c.stroke();
+      }
+      if (w > 10) {
+        const sgn = b.x >= a.x ? 1 : -1;
+        c.beginPath();
+        c.moveTo(b.x, cy); c.lineTo(b.x - sgn * 6, cy - 4); c.moveTo(b.x, cy); c.lineTo(b.x - sgn * 6, cy + 4);
+        c.stroke();
+      }
+
+      // Ölçüm bilgi etiketi
+      const isOsc = g.pane && g.pane !== 'price';
+      const line1 = isOsc
+        ? `${st.diff > 0 ? '+' : st.diff < 0 ? '−' : ''}${Math.abs(st.diff).toFixed(1)}${it.points[0].p !== 0 ? ` (${st.pctText})` : ''}`
+        : `${st.pctText} (${st.diffText})`;
+      const line2 = `${st.bars} mum · ${st.durText}` + (it.text ? ` · ${it.text}` : '');
+      c.font = '600 11px "Cascadia Mono",Consolas,monospace';
+      const w1 = c.measureText(line1).width;
+      c.font = '10.5px "Cascadia Mono",Consolas,monospace';
+      const w2 = c.measureText(line2).width;
+      const bw = Math.max(w1, w2) + 16, bh = 36;
+      const minY = (g.clipTop != null ? g.clipTop : 0) + 2;
+      const maxY = (g.clipBot != null ? g.clipBot : g.bot1) - bh - 2;
+      const bx = Math.max(4, Math.min(g.plotW - bw - 4, cx - bw / 2));
+      const below = b.y + 8 <= maxY;
+      const by = below ? Math.max(minY, Math.min(maxY, b.y + 8)) : Math.max(minY, Math.min(maxY, y0 - bh - 8));
+
+      c.fillStyle = st.up ? 'rgba(12,38,30,0.92)' : 'rgba(46,14,20,0.92)';
+      c.strokeStyle = col;
+      c.lineWidth = 1;
+      roundRect(c, bx, by, bw, bh, 5);
+      c.fill();
+      c.stroke();
+
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillStyle = st.up ? '#73d5a5' : '#ff8990';
+      c.font = '700 11px "Cascadia Mono",Consolas,monospace';
+      c.fillText(line1, bx + bw / 2, by + 12);
+      c.fillStyle = '#d6d3ce';
+      c.font = '10.5px "Cascadia Mono",Consolas,monospace';
+      c.fillText(line2, bx + bw / 2, by + 26);
+    } else if (it.type === 'text') {
+      const a = pts[0];
+      c.setLineDash([]);
+      const lines = String(it.text || 'Not').split('\n');
+      c.font = '600 12px "Bahnschrift","Trebuchet MS",sans-serif';
+      const maxW = Math.max(24, ...lines.map(l => c.measureText(l).width));
+      const padX = 8, lh = 16, bh = lines.length * lh + 8, bw = maxW + padX * 2;
+      const bx = a.x - 4, by = a.y - bh / 2;
+      c.fillStyle = 'rgba(10,12,16,0.86)';
+      c.strokeStyle = selected ? '#2962ff' : it.color;
+      c.lineWidth = selected ? 1.5 : 1;
+      roundRect(c, bx, by, bw, bh, 4);
+      c.fill();
+      c.stroke();
+      c.fillStyle = it.textColor || it.color;
+      c.textAlign = 'left';
+      c.textBaseline = 'middle';
+      lines.forEach((line, idx) => {
+        c.fillText(line, bx + padX, by + 4 + lh * (idx + 0.5));
+      });
+    }
+
+    if (selected) {
+      for (const s of pts) drawHandle(c, s.x, s.y, it.locked);
+    }
+    c.restore();
+  }
+
+  function drawInlineLabel(c, text, x, y, color) {
+    c.save();
+    c.font = '600 11px "Bahnschrift","Trebuchet MS",sans-serif';
+    const w = c.measureText(text).width + 10, h = 18;
+    c.fillStyle = 'rgba(8,10,14,0.84)';
+    roundRect(c, x - w / 2, y - h / 2, w, h, 4);
+    c.fill();
+    c.fillStyle = color || '#eeebe5';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(text, x, y);
+    c.restore();
+  }
+
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.lineTo(x + w - r, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + r);
+    c.lineTo(x + w, y + h - r);
+    c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    c.lineTo(x + r, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - r);
+    c.lineTo(x, y + r);
+    c.quadraticCurveTo(x, y, x + r, y);
+    c.closePath();
+  }
+
+  function drawAxisHighlights(c, item, pg) {
+    if (!item || !pg) return;
+    c.save();
+    c.font = '11px "Cascadia Mono",Consolas,monospace';
+    c.textBaseline = 'middle';
+    c.textAlign = 'left';
+    const loY = (pg.clipTop != null ? pg.clipTop : pg.top1) + 8;
+    const hiY = (pg.clipBot != null ? pg.clipBot : pg.bot1) - 8;
+    const fmt = pg.pane === 'price' ? fmtPx : (pg.fmt || (v => Number(v).toFixed(1)));
+    const used = [];
+    for (const pt of item.points) {
+      const y = priceToY(pg, pt.p);
+      if (!Number.isFinite(y) || y < loY - 16 || y > hiY + 16) continue;
+      let yy = Math.max(loY, Math.min(hiY, y));
+      for (const u of used) if (Math.abs(yy - u) < 17) yy = yy <= u ? u - 17 : u + 17;
+      yy = Math.max(loY, Math.min(hiY, yy));
+      used.push(yy);
+      const s = fmt(pt.p);
+      const w = c.measureText(s).width + 8;
+      c.fillStyle = '#2962ff';
+      c.fillRect(Math.round(pg.plotW + 1), Math.round(yy - 8), Math.ceil(w), 16);
+      c.fillStyle = '#ffffff';
+      c.fillText(s, pg.plotW + 5, yy);
+    }
+    c.restore();
+  }
+
+  function drawAll(ctx, items, draft, candles, ivMs, g, opt = {}) {
+    if (!ctx || !g) return;
+    if (opt.hidden) return;
+    const list = Array.isArray(items) ? items : [];
+    const selectedId = opt.selectedId || null;
+    const chartIv = opt.chartIv || null;
+
+    // Çizimleri kendi bölmesine (price, rsi, srsi, wt, ...) göre gruplayıp her bölmeyi ayrı kırp
+    const groups = new Map();
+    const push = (it, isDraft) => {
+      if (!matchesChart(it, chartIv)) return;
+      const key = cleanPane(it.pane);
+      let arr = groups.get(key);
+      if (!arr) groups.set(key, arr = []);
+      arr.push({ it, isDraft });
+    };
+    for (const it of list) push(it, false);
+    if (draft) push(draft, true);
+
+    for (const [key, entries] of groups) {
+      const pg = paneGeo(g, key);
+      if (!pg) continue;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, pg.clipTop, pg.plotW, Math.max(1, pg.clipBot - pg.clipTop));
+      ctx.clip();
+      for (const { it, isDraft } of entries) {
+        drawOne(ctx, it, candles, ivMs, pg, isDraft || it.id === selectedId, isDraft);
+      }
+      ctx.restore();
+    }
+
+    const active = (draft && matchesChart(draft, chartIv)) ? draft : (selectedId ? list.find(it => it.id === selectedId && matchesChart(it, chartIv)) : null);
+    if (active) {
+      const pg = paneGeo(g, active.pane);
+      if (pg) drawAxisHighlights(ctx, active, pg);
+    }
+  }
+
+  const api = Object.freeze({
+    TYPES,
+    STYLES,
+    PALETTE,
+    DEFAULT_COLOR,
+    genId,
+    cleanPane,
+    normalizeItem,
+    createItem,
+    paneGeo,
+    paneAtY,
+    matchesChart,
+    timeToIdx,
+    idxToTime,
+    timeToX,
+    xToTime,
+    priceToY,
+    yToPrice,
+    screenToPoint,
+    pointToScreen,
+    calcMeasure,
+    formatDuration,
+    fmtPx,
+    distToSegment,
+    hitTest,
+    itemAnchorScreen,
+    drawAll,
+  });
+
+  globalThis.TerminalDrawings = api;
+  if (typeof module === 'object' && module.exports) module.exports = api;
+})();

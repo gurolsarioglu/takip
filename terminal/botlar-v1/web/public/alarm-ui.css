@@ -1,0 +1,315 @@
+/* Botlar Terminal — taşınabilir yüzer çan düğmesi ve alarm yönetim paneli */
+.alm-dock {
+  position: fixed;
+  z-index: 67;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
+  border-radius: 10px;
+  background: #14171c;
+  border: 1px solid #2b303a;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .58);
+  color: var(--tx, #eeebe5);
+  font: 12px/1.2 "Bahnschrift", "Trebuchet MS", sans-serif;
+  user-select: none;
+  touch-action: none;
+}
+:root[data-theme="black"] .alm-dock,
+:root[data-theme="black"] .alm-panel {
+  background: #0b0c0e;
+  border-color: #262930;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .88);
+}
+
+.alm-dock.ringing {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, .35), 0 10px 28px rgba(0, 0, 0, .7);
+}
+.alm-dock.placing {
+  border-color: #f59e0b;
+}
+
+.alm-grip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 28px;
+  color: #6b7280;
+  cursor: grab;
+  border-radius: 5px;
+}
+.alm-grip:hover { color: var(--tx, #eeebe5); }
+.alm-grip:active { cursor: grabbing; }
+
+.alm-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, .04);
+  color: var(--tx, #eeebe5);
+  font: 600 12px "Bahnschrift", "Trebuchet MS", sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.alm-btn:hover { background: rgba(255, 255, 255, .08); border-color: #f59e0b; }
+.alm-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.alm-btn .alm-bell-ic { color: #f59e0b; }
+
+.alm-dock.ringing .alm-bell-ic {
+  animation: alm-shake 1.1s ease-in-out infinite;
+  transform-origin: top center;
+}
+@keyframes alm-shake {
+  0%, 100% { transform: rotate(0deg); }
+  12% { transform: rotate(18deg); }
+  24% { transform: rotate(-16deg); }
+  36% { transform: rotate(12deg); }
+  48% { transform: rotate(-10deg); }
+  60% { transform: rotate(0deg); }
+}
+
+.alm-count {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font: 700 11px var(--mono, monospace);
+  box-shadow: 0 0 10px rgba(239, 68, 68, .65);
+}
+.alm-count.show { display: inline-flex; }
+.alm-count.active-only { background: #b45309; box-shadow: none; }
+
+/* Açılır alarm paneli */
+.alm-panel {
+  position: fixed;
+  z-index: 68;
+  display: none;
+  flex-direction: column;
+  width: 356px;
+  max-width: calc(100vw - 16px);
+  max-height: min(560px, calc(100vh - 80px));
+  border-radius: 11px;
+  background: #14171c;
+  border: 1px solid #2b303a;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .72);
+  color: var(--tx, #eeebe5);
+  font: 12px/1.35 "Bahnschrift", "Trebuchet MS", sans-serif;
+  overflow: hidden;
+}
+.alm-panel.open { display: flex; }
+
+.alm-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 10px;
+  border-bottom: 1px solid #242830;
+  flex-wrap: wrap;
+}
+.alm-head .alm-place {
+  background: rgba(245, 158, 11, .16);
+  border-color: #f59e0b;
+  color: #fde68a;
+  height: 27px;
+  padding: 0 9px;
+  font-size: 11.5px;
+}
+.alm-head .alm-place.on {
+  background: #f59e0b;
+  color: #120b00;
+}
+.alm-mini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 27px;
+  padding: 0 7px;
+  border-radius: 6px;
+  border: 1px solid #2b303a;
+  background: rgba(255, 255, 255, .04);
+  color: var(--mut, #b2aba0);
+  font: 11.5px "Bahnschrift", sans-serif;
+  cursor: pointer;
+}
+.alm-mini:hover { color: var(--tx, #eeebe5); border-color: var(--acc, #dda479); }
+.alm-mini.on { color: #fde68a; border-color: #f59e0b; background: rgba(245, 158, 11, .14); }
+.alm-mini.danger:hover { color: #ff8990; border-color: #f6465d; }
+.alm-mini svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.alm-spacer { flex: 1; }
+
+/* Hızlı manuel alarm kurulumu */
+.alm-form {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 10px;
+  border-bottom: 1px solid #242830;
+  background: rgba(255, 255, 255, .02);
+  flex-wrap: wrap;
+}
+.alm-form select,
+.alm-form input {
+  height: 26px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid #2b303a;
+  background: #0a0c0f;
+  color: var(--tx, #eeebe5);
+  font: 11.5px var(--mono, monospace);
+}
+.alm-form input { flex: 1 1 82px; min-width: 72px; }
+.alm-form .alm-add {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 5px;
+  border: 1px solid #f59e0b;
+  background: #f59e0b;
+  color: #120b00;
+  font: 700 11.5px "Bahnschrift", sans-serif;
+  cursor: pointer;
+}
+.alm-form .alm-add:hover { filter: brightness(1.08); }
+
+.alm-body {
+  overflow-y: auto;
+  padding: 6px 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  scrollbar-width: thin;
+}
+
+.alm-sec-h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 2px 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--acc, #dda479);
+}
+.alm-sec-h .alm-sec-act {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 4px;
+}
+.alm-sec-h button {
+  height: 20px;
+  padding: 0 6px;
+  font-size: 10.5px;
+  border-radius: 4px;
+  border: 1px solid #2b303a;
+  background: transparent;
+  color: var(--mut, #b2aba0);
+  cursor: pointer;
+}
+.alm-sec-h button:hover { color: var(--tx, #eeebe5); border-color: var(--acc, #dda479); }
+
+.alm-list { display: flex; flex-direction: column; gap: 5px; }
+.alm-empty { color: var(--mut, #9a9a9a); font-size: 11.5px; padding: 6px 4px; }
+
+.alm-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  border: 1px solid #242830;
+  background: rgba(255, 255, 255, .025);
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.alm-item:hover {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, .08);
+}
+.alm-item.trig {
+  border-color: rgba(245, 158, 11, .55);
+  background: rgba(245, 158, 11, .11);
+}
+.alm-item.unread {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, .12);
+}
+
+.alm-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.alm-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.alm-sym { font: 700 12.5px var(--mono, monospace); color: #fff; }
+.alm-tag {
+  font: 700 10px var(--mono, monospace);
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #1f2430;
+  color: #fde68a;
+}
+.alm-dir { font: 700 11.5px var(--mono, monospace); }
+.alm-dir.up { color: var(--up, #73d5a5); }
+.alm-dir.dn { color: var(--dn, #ff8990); }
+.alm-sub { font: 11px var(--mono, monospace); color: var(--mut, #b2aba0); }
+.alm-acts { display: inline-flex; gap: 4px; flex: 0 0 auto; }
+.alm-acts button {
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid #2b303a;
+  background: rgba(0, 0, 0, .25);
+  color: var(--mut, #b2aba0);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.alm-acts button:hover { color: #fff; border-color: #f59e0b; }
+.alm-acts button.del:hover { color: #ff8990; border-color: #f6465d; }
+.alm-acts svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Çalan alarm tıklanabilir bildirim şeridi */
+.alm-banner {
+  position: fixed;
+  z-index: 78;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: #1b1307;
+  border: 1px solid #f59e0b;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .82), 0 0 0 2px rgba(245, 158, 11, .28);
+  color: #fff;
+  font: 12.5px "Bahnschrift", "Trebuchet MS", sans-serif;
+  cursor: pointer;
+  max-width: min(480px, calc(100vw - 24px));
+}
+.alm-banner.open { display: flex; }
+.alm-banner b { color: #fde68a; font-family: var(--mono, monospace); }
+.alm-banner .alm-go { color: #f59e0b; font-weight: 700; white-space: nowrap; }
+.alm-banner .alm-x {
+  background: transparent;
+  border: 0;
+  color: #9a9a9a;
+  font-size: 16px;
+  line-height: 1;
+  padding: 0 2px;
+  cursor: pointer;
+}
+.alm-banner .alm-x:hover { color: #fff; }

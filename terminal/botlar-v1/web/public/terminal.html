@@ -7,6 +7,8 @@
 <link rel="stylesheet" href="/workspace.css">
 <link rel="stylesheet" href="/signal-panel.css">
 <link rel="stylesheet" href="/terminal-ek.css">
+<link rel="stylesheet" href="/drawing-ui.css">
+<link rel="stylesheet" href="/alarm-ui.css">
 </head>
 <body>
 <header class="workspace-top">
@@ -14,6 +16,7 @@
   <a class="btn" href="/">← Sinyaller</a>
   <div class="sum" id="sum" role="group" aria-label="Seçili sözleşme ve piyasa verileri"></div>
   <span class="warn" id="warn" role="status" style="display:none"></span>
+  <button class="theme-btn" id="themeBtn" type="button" title="Tema değiştir: Siyah ekran / Koyu">● Siyah</button>
 </header>
 <div class="wrap" id="workspace">
   <main aria-label="Grafik çalışma alanı">
@@ -58,13 +61,38 @@
 <script src="/indicator-engine.js"></script>
 <script src="/terminal-indicators.js"></script>
 <script src="/workspace.js"></script>
+<script src="/drawing-engine.js"></script>
+<script src="/drawing-ui.js"></script>
+<script src="/alarm-engine.js"></script>
+<script src="/alarm-ui.js"></script>
 <script src="/signal-panel.js" id="signal-panel-script"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
+let DRW = null, ALM = null;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const COL = { up: css('--up') || '#73d5a5', dn: css('--dn') || '#ff8990', mut: css('--mut') || '#b2aba0', line: css('--line') || '#35393b', acc: css('--acc') || '#dda479', warn: css('--warn') || '#edc36d', tx: css('--tx') || '#eeebe5', grid: css('--chart-grid') || '#272b2d', cross: css('--chart-cross') || '#888078', lab: css('--chart-label') || '#464039' };
+const COL = {};
+function refreshCol() {
+  Object.assign(COL, {
+    up: css('--up') || '#73d5a5', dn: css('--dn') || '#ff8990', mut: css('--mut') || '#b2aba0',
+    line: css('--line') || '#35393b', acc: css('--acc') || '#dda479', warn: css('--warn') || '#edc36d',
+    tx: css('--tx') || '#eeebe5', grid: css('--chart-grid') || '#272b2d', cross: css('--chart-cross') || '#888078',
+    lab: css('--chart-label') || '#464039', subline: css('--chart-subline') || '#2c3852',
+    pillBg: css('--chart-pill-bg') || 'rgba(18,24,38,.8)',
+  });
+}
+function applyTheme(t, redraw = true) {
+  const mode = t === 'dark' ? 'dark' : 'black';
+  if (mode === 'black') document.documentElement.dataset.theme = 'black';
+  else delete document.documentElement.dataset.theme;
+  refreshCol();
+  const btn = $('#themeBtn');
+  if (btn) { btn.textContent = mode === 'black' ? '● Siyah' : '◐ Koyu'; btn.classList.toggle('on', mode === 'black'); }
+  try { localStorage.setItem('v1.t.theme', JSON.stringify(mode)); } catch (e) { }
+  if (redraw) for (const c of HUB.charts) c.requestDraw();
+}
+{ let saved = 'black'; try { const v = localStorage.getItem('v1.t.theme'); if (v != null) saved = JSON.parse(v); } catch (e) { } applyTheme(saved, false); }
 const FONT = '11px "Cascadia Mono",Consolas,monospace';
 const TFS = ['5m', '15m', '1h', '4h', '1d', '1w', '1M'], TFL = { '5m': '5dk', '15m': '15dk', '1h': '1s', '4h': '4s', '1d': '1g', '1w': '1h', '1M': '1ay' };
 const IVMS = { '5m': 300e3, '15m': 900e3, '1h': 3600e3, '4h': 14400e3, '1d': 864e5, '1w': 7 * 864e5, '1M': 30 * 864e5 };
@@ -157,7 +185,7 @@ class Chart {
     this.wrap = wrap; this.cv = wrap.querySelector('canvas'); this.ctx = this.cv.getContext('2d');
     this.kind = o.kind; this.iv = o.iv || '5m'; this.infoEl = o.infoEl; this.onView = o.onView || null;
     this.data = []; this.msg = 'Yükleniyor…'; this.err = ''; this.view = null; this.follow = true; this.signals = []; this.hits = []; this.loadingOld = false;
-    this.panes = null; this.ext = null; this.predFr = null; this.tc = {}; this.W = 0; this.H = 0; this.dpr = 1; this.raf = 0; this.mouse = null; this.drag = null; this.g = null; this.aw = 0; this._info = null;
+    this.panes = null; this.paneY = {}; this.ext = null; this.predFr = null; this.tc = {}; this.W = 0; this.H = 0; this.dpr = 1; this.raf = 0; this.mouse = null; this.drag = null; this.g = null; this.aw = 0; this._info = null;
     this.indicators = this.kind === 'candle' ? indicatorRegistry.createSession() : null;
     HUB.charts.push(this);
     this.sizeDirty = false;
@@ -168,25 +196,70 @@ class Chart {
       if (e.button !== 0 || !this.g || !this.data.length) return;
       const z = this.zone(e.offsetX, e.offsetY);
       if (z && z.t === 'pane') { this.pdrag = { k: z.k, y: e.clientY, PH: this.g.PH.slice(), PL: this.g.PL.slice(), room: this.g.room }; tip.hide(this); e.preventDefault(); return; }
-      if (z && z.t === 'axis') { this.ydrag = { y: e.clientY, z: this.yz || 1 }; tip.hide(this); e.preventDefault(); return; }
-      this.drag = { x: e.clientX, r: this.view.r, moved: false }; cv.classList.add('drag'); tip.hide(this); e.preventDefault(); });
-    window.addEventListener('mousemove', e => { if (this.pdrag) { this.paneDrag(e.clientY); return; } if (this.ydrag) { this.yz = clamp(this.ydrag.z * Math.exp((e.clientY - this.ydrag.y) * 0.006), 0.05, 20); this.requestDraw(); return; } if (!this.drag) return; const dx = e.clientX - this.drag.x; if (Math.abs(dx) > 1) this.drag.moved = true; this.view.r = this.drag.r - dx / this.g.barW; this.clampView(); this.changed(); });
+      if (z && z.t === 'axis') {
+        if (z.key && z.key !== 'price') {
+          this.ydrag = { key: z.key, y: e.clientY, mid: (z.q.lo + z.q.hi) / 2, half: (z.q.hi - z.q.lo) / 2 };
+        } else {
+          this.ydrag = { key: 'price', y: e.clientY, z: this.yz || 1, mid: (this.g.lo + this.g.hi) / 2, half: (this.g.hi - this.g.lo) / 2, manual: !!this.yRange };
+        }
+        tip.hide(this); e.preventDefault(); return;
+      }
+      if (this.kind === 'candle' && ALM && ALM.onChartMouseDown(this, e)) { tip.hide(this); e.preventDefault(); return; }
+      if (this.kind === 'candle' && DRW && DRW.onChartMouseDown(this, e)) { tip.hide(this); e.preventDefault(); return; }
+      const subP = e.offsetY > this.g.bot1 + 3 && this.g.panes ? this.g.panes.find(q => e.offsetY >= q.pt && e.offsetY <= q.yb) : null;
+      const yKey = e.offsetY <= this.g.bot1 + 3 ? 'price' : (subP ? subP.key : null);
+      const yLo = subP ? subP.lo : this.g.lo, yHi = subP ? subP.hi : this.g.hi, yPxH = Math.max(1, subP ? (subP.b - subP.a) : (this.g.bot1 - this.g.top1));
+      this.drag = { x: e.clientX, y: e.clientY, r: this.view.r, yKey, lo: yLo, hi: yHi, pxH: yPxH, yActive: yKey === 'price' ? !!this.yRange : !!(yKey && this.paneY[yKey]), moved: false }; cv.classList.add('drag'); tip.hide(this); e.preventDefault(); });
+    window.addEventListener('mousemove', e => {
+      if (this.pdrag) { this.paneDrag(e.clientY); return; }
+      if (this.ydrag) {
+        const f = Math.exp((e.clientY - this.ydrag.y) * 0.006);
+        if (this.ydrag.key && this.ydrag.key !== 'price') {
+          const half = clamp(this.ydrag.half * f, Math.max(1e-6, this.ydrag.half * 0.05), Math.max(1e-4, this.ydrag.half * 20));
+          this.paneY[this.ydrag.key] = { lo: this.ydrag.mid - half, hi: this.ydrag.mid + half };
+        } else if (this.ydrag.manual) {
+          const half = clamp(this.ydrag.half * f, this.ydrag.half * 0.05, this.ydrag.half * 20);
+          this.yRange = { lo: this.ydrag.mid - half, hi: this.ydrag.mid + half };
+        } else this.yz = clamp(this.ydrag.z * f, 0.05, 20);
+        this.requestDraw(); return;
+      }
+      if (!this.drag) return;
+      const dx = e.clientX - this.drag.x, dy = e.clientY - this.drag.y;
+      if (Math.abs(dx) > 1 || Math.abs(dy) > 1) this.drag.moved = true;
+      this.view.r = this.drag.r - dx / this.g.barW;
+      if (this.drag.yKey && (this.drag.yActive || Math.abs(dy) >= 3)) {
+        this.drag.yActive = true;
+        const shift = dy * (this.drag.hi - this.drag.lo) / this.drag.pxH;
+        const rng = { lo: this.drag.lo + shift, hi: this.drag.hi + shift };
+        if (this.drag.yKey === 'price') this.yRange = rng;
+        else this.paneY[this.drag.yKey] = rng;
+      }
+      this.clampView(); this.changed();
+    });
     window.addEventListener('mouseup', () => { if (this.pdrag) { this.pdrag = null; store.set('paneh', PANEH); } if (this.ydrag) this.ydrag = null; if (this.drag) { this.drag = null; cv.classList.remove('drag'); this.requestDraw(); } });
     cv.addEventListener('mousemove', e => this.onMove(e));
     cv.addEventListener('mouseleave', () => { this.mouse = null; if (HUB.src === this) HUB.set(null, null); tip.hide(this); this.requestDraw(); });
-    // çift tık: fiyat ekseninde → otomatik ölçek; panel sınırında → panel yükseklikleri varsayılana; grafikte → görünüm + ölçek sıfırlanır
+    // çift tık: eksende → o bölme otomatik ölçeğe; panel sınırında → yükseklikler varsayılana; alt bölmede → o bölme sıfırlanır; fiyat grafiğinde → tümü sıfırlanır
     cv.addEventListener('dblclick', e => {
+      if (this.kind === 'candle' && DRW && DRW.onChartDblClick(this, e)) return;
       const z = this.g && this.zone(e.offsetX, e.offsetY);
-      if (z && z.t === 'axis') { this.yz = null; this.requestDraw(); return; }
+      if (z && z.t === 'axis') {
+        if (z.key && z.key !== 'price') delete this.paneY[z.key];
+        else { this.yz = null; this.yRange = null; }
+        this.requestDraw(); return;
+      }
       if (z && z.t === 'pane') { for (const k of Object.keys(PANEH)) delete PANEH[k]; store.set('paneh', PANEH); for (const ch of HUB.charts) ch.requestDraw(); return; }
-      this.view = null; this.yz = null; this.requestDraw();
+      const subP = this.g && this.g.panes && e.offsetY > this.g.bot1 + 3 ? this.g.panes.find(q => e.offsetY >= q.pt && e.offsetY <= q.yb) : null;
+      if (subP && this.paneY[subP.key]) { delete this.paneY[subP.key]; this.requestDraw(); return; }
+      this.view = null; this.yz = null; this.yRange = null; this.paneY = {}; this.requestDraw();
     });
   }
-  // imlecin altındaki etkileşim bölgesi: panel sınırı (fiyat|panel ya da panel|panel) veya fiyat ekseni
+  // imlecin altındaki etkileşim bölgesi: panel sınırı (fiyat|panel ya da panel|panel) veya fiyat/gösterge ekseni
   zone(x, y) {
     const g = this.g; if (!g) return null;
     if (g.PT) for (let k = 0; k < g.PT.length; k++) if (Math.abs(y - g.PT[k]) <= 4 && x < this.W) return { t: 'pane', k };
-    if (x >= g.plotW && y < g.bot1 + 3) return { t: 'axis' };
+    if (x >= g.plotW && y < g.bot1 + 3) return { t: 'axis', key: 'price' };
+    if (x >= g.plotW && g.panes) { const q = g.panes.find(p => y >= p.pt && y <= p.yb); if (q) return { t: 'axis', key: q.key, q }; }
     return null;
   }
   // sınır k'nin üstündeki ile altındaki panel arasında pay aktarılır; k = 0 ise fiyat alanıyla ilk panel arasında
@@ -220,7 +293,7 @@ class Chart {
       if (this.follow) this.view = { w: ov.w, r: this.data.length + (ov.r - old.length) };
       else { const tR = old[clamp(Math.ceil(ov.r) - 1, 0, old.length - 1)][0], j = bsT(this.data, tR); this.view = { w: ov.w, r: Math.max(1, j + 1) + (ov.r - Math.ceil(ov.r)) }; }
       this.clampView();
-    } else { this.view = null; this.follow = true; }
+    } else { this.view = null; this.yz = null; this.yRange = null; this.paneY = {}; this.follow = true; }
     this.requestDraw();
   }
   merge(rows) {
@@ -261,11 +334,16 @@ class Chart {
   }
   onMove(e) {
     this.mouse = { x: e.offsetX, y: e.offsetY }; const g = this.g;
-    { const z = this.pdrag ? { t: 'pane' } : this.ydrag ? { t: 'axis' } : this.drag ? null : this.zone(e.offsetX, e.offsetY), cur = z ? (z.t === 'pane' ? 'row-resize' : 'ns-resize') : '';
+    if (this.kind === 'candle' && ALM) ALM.onChartMouseMove(this, e);
+    if (this.kind === 'candle' && DRW) DRW.onChartMouseMove(this, e);
+    { const z = this.pdrag ? { t: 'pane' } : this.ydrag ? { t: 'axis' } : this.drag ? null : this.zone(e.offsetX, e.offsetY);
+      const acur = !z && this.kind === 'candle' && ALM ? ALM.cursorFor(this, e.offsetX, e.offsetY) : '';
+      const dcur = !z && !acur && this.kind === 'candle' && DRW ? DRW.cursorFor(this, e.offsetX, e.offsetY) : '';
+      const cur = z ? (z.t === 'pane' ? 'row-resize' : 'ns-resize') : (acur || dcur);
       if (this.cv.style.cursor !== cur) this.cv.style.cursor = cur; }
     if (!this.drag && g && this.data.length && this.mouse.x < g.plotW && this.mouse.y < g.plotH) {
       const idx = clamp(Math.floor(g.L + this.mouse.x / g.barW), 0, this.data.length - 1); HUB.set(this, this.data[idx][0]);
-      const h = this.hits.find(o => Math.abs(o.x - this.mouse.x) <= 7 && Math.abs(o.y - this.mouse.y) <= 8);
+      const h = this.mouse.y <= g.bot1 + 3 ? this.hits.find(o => Math.abs(o.x - this.mouse.x) <= 7 && Math.abs(o.y - this.mouse.y) <= 8) : null;
       if (h) tip.show(this, h.items.slice(0, 10).map(m => `<div>${m.dir === 'up' ? '<span class="up">▲</span>' : m.dir === 'down' ? '<span class="dn">▼</span>' : '<span style="color:var(--warn)">●</span>'} <b>${esc(m.name)}</b>${m.strategy ? ' · ' + esc(m.strategy) : ''}${m.n > 1 ? ' ×' + m.n : ''} <span class="m">${fmtT(m.t, '5m', true)}</span></div>`).join('') + (h.items.length > 10 ? `<div class="m">+${h.items.length - 10} sinyal daha</div>` : ''), e.clientX, e.clientY);
       else tip.hide(this);
     } else { if (HUB.src === this) HUB.set(null, null); tip.hide(this); }
@@ -309,8 +387,9 @@ class Chart {
     if (!Number.isFinite(lo)) { lo = 0; hi = 1; }
     if (hi - lo <= 0) { const p = Math.abs(hi) * 0.01 || 1; lo -= p; hi += p; }
     const pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
-    // V1.18.0: fiyat ekseni sürüklenerek ölçek (yz > 1 sıkıştırır, < 1 genişletir); merkez otomatik aralığın ortası
-    if (this.yz) { const mid = (lo + hi) / 2, half = (hi - lo) / 2 * this.yz; lo = mid - half; hi = mid + half; }
+    // V1.18.0: fiyat ekseni sürüklenerek ölçek (yz > 1 sıkıştırır, < 1 genişletir); yRange: dikey serbest kaydırma
+    if (this.yRange && this.yRange.hi > this.yRange.lo) { lo = this.yRange.lo; hi = this.yRange.hi; }
+    else if (this.yz) { const mid = (lo + hi) / 2, half = (hi - lo) / 2 * this.yz; lo = mid - half; hi = mid + half; }
     const Y = p => top1 + (hi - p) / (hi - lo) * (bot1 - top1);
     const step = niceStep(hi - lo, Math.max(2, Math.floor((bot1 - top1) / 42))), dec = decFor(step);
     const fmtA = K ? x => x.toFixed(dec) : x => '$' + fmtBig(x);
@@ -363,7 +442,8 @@ class Chart {
       }
       c.restore();
     }
-    c.save(); c.beginPath(); c.rect(0, 0, plotW, this.yz ? bot1 + 3 : plotH); c.clip();
+    const yManual = !!(this.yz || this.yRange);
+    c.save(); c.beginPath(); c.rect(0, 0, plotW, yManual ? bot1 + 3 : plotH); c.clip();
     if (K) {
       for (const up of [true, false]) {
         const col = up ? COL.up : COL.dn; c.strokeStyle = col; c.fillStyle = col; c.beginPath();
@@ -381,7 +461,8 @@ class Chart {
     // DEMA 9: kalın sarı çizgi, mumların üstünde
     if (TCON && T.dema) { c.save(); c.beginPath(); c.rect(0, 0, plotW, bot1 + 3); c.clip(); c.lineWidth = 2.6; c.lineJoin = 'round'; ln(I.dema, '#facc15'); c.lineWidth = 1; c.restore(); }
     // mum altı/üstü işaretler üst üste binmesin: slot() her mum için sıradaki boş yeri verir
-    const stk = new Map(), slot = (idx, below, h) => { const key = idx * 2 + (below ? 1 : 0), o = stk.get(key) || 0, r = d[idx]; stk.set(key, o + h); return below ? Math.min(bot1 + 2, Y(r[3]) + 5 + o + h / 2) : Math.max(top1, Y(r[2]) - 5 - o - h / 2); };
+    c.save(); c.beginPath(); c.rect(0, 0, plotW, bot1 + 3); c.clip();
+    const stk = new Map(), slot = (idx, below, h) => { const key = idx * 2 + (below ? 1 : 0), o = stk.get(key) || 0, r = d[idx]; stk.set(key, o + h); const raw = below ? Y(r[3]) + 5 + o + h / 2 : Y(r[2]) - 5 - o - h / 2; return yManual ? raw : (below ? Math.min(bot1 + 2, raw) : Math.max(top1, raw)); };
     // TC işaretleri: Buy/Sell etiketi, uyumsuzluk (içi boş üçgen), Mild X (çarpı)
     if (I) for (let i = i0; i < i1; i++) {
       const x = X(i), t = d[i][0];
@@ -408,6 +489,7 @@ class Chart {
         }
       }
     }
+    c.restore();
     c.restore();
     const m = this.mouse, hov = m && !this.drag && m.x < plotW && m.y < plotH ? clamp(Math.floor(L + m.x / barW), 0, n - 1) : -1;
     // alt bölmeler (RSI, SRSI, WT, Market Exposure, Funding Rate, Open Interest, Trader Positioning)
@@ -441,11 +523,12 @@ class Chart {
       PL.forEach((key, k) => {
         const spec = INDICATOR_PANELS.get(key);
         const p = spec ? indicatorPanel(spec, this.indicators.get(key), i0, i1) : DEF[key]();
-        const pt = PT[k] + 1, yb = pt + PH[k] - 2, a = pt + 4, b = yb - 3, Yp = v => a + (p.hi - v) / (p.hi - p.lo) * (b - a);
-        panes.push({ pt, yb, a, b, lo: p.lo, hi: p.hi, fmt: p.fmt });
+        const py = this.paneY[key], pLo = py && py.hi > py.lo ? py.lo : p.lo, pHi = py && py.hi > py.lo ? py.hi : p.hi;
+        const pt = PT[k] + 1, yb = pt + PH[k] - 2, a = pt + 4, b = yb - 3, Yp = v => a + (pHi - v) / (pHi - pLo) * (b - a);
+        panes.push({ key, pt, yb, a, b, lo: pLo, hi: pHi, fmt: p.fmt });
         c.save(); c.beginPath(); c.rect(0, pt, plotW, PH[k] - 1); c.clip();
         if (p.band) { c.fillStyle = 'rgba(138,148,168,.07)'; c.fillRect(0, Yp(p.lv[1]), plotW, Yp(p.lv[0]) - Yp(p.lv[1])); }
-        c.strokeStyle = '#2c3852'; c.setLineDash([4, 4]); c.beginPath(); for (const v of p.lv) { const y = Math.round(Yp(v)) + 0.5; c.moveTo(0, y); c.lineTo(plotW, y); } c.stroke(); c.setLineDash([]);
+        c.strokeStyle = COL.subline; c.setLineDash([4, 4]); c.beginPath(); for (const v of p.lv) { const y = Math.round(Yp(v)) + 0.5; c.moveTo(0, y); c.lineTo(plotW, y); } c.stroke(); c.setLineDash([]);
         if (p.kind === 'line') {
           for (const [arr, col] of p.s.slice().reverse()) { c.strokeStyle = col; c.lineWidth = 1.4; c.beginPath(); let on = false; for (let i = j0; i < j1; i++) { const v = arr[i]; if (!isN(v)) { on = false; continue; } const x = X(i), y = Yp(v); if (on) c.lineTo(x, y); else { c.moveTo(x, y); on = true; } } c.stroke(); c.lineWidth = 1; }
           if (p.marks) { const values = p.s[1][0], rad = clamp(barW * 0.45, 1.6, 3.2);
@@ -464,8 +547,8 @@ class Chart {
           for (let i = j0; i < j1; i++) { const u = isN(v[i]) ? v[i] : i === n - 1 && isN(p.pred) ? p.pred : NaN; if (!isN(u)) continue; const y = Yp(u); c.fillStyle = p.col(u); if (!isN(v[i])) c.globalAlpha = 0.45; c.fillRect(Math.round(X(i) - w / 2), Math.min(y, yB), Math.max(1, Math.round(w)), Math.max(1, Math.abs(yB - y))); c.globalAlpha = 1; }
         }
         c.restore();
-        if (p.kind === 'line') for (const v of p.lv) this.text(String(v), plotW + 6, Yp(v), COL.mut);
-        else if (p.kind === 'ls') this.text('50', plotW + 6, Yp(50), COL.mut);
+        if (p.kind === 'line') for (const v of p.lv) { const y = Yp(v); if (y >= pt + 6 && y <= yb - 6) this.text(String(v), plotW + 6, y, COL.mut); }
+        else if (p.kind === 'ls') { const y = Yp(50); if (y >= pt + 6 && y <= yb - 6) this.text('50', plotW + 6, y, COL.mut); }
         // son değer etiketleri
         if (p.kind === 'line') {
           const ys = p.s.map(q => isN(q[0][n - 1]) ? Yp(q[0][n - 1]) : null);
@@ -476,9 +559,10 @@ class Chart {
         // okuma (imleçteki ya da son mum)
         const parts = [[p.nm, COL.mut]].concat(p.head ? p.head(ri) : p.s.map(q => [isN(q[0][ri]) ? f1(q[0][ri]) : '—', q[1]]));
         let tw = 0; for (const q of parts) tw += c.measureText(q[0]).width + 6;
-        c.fillStyle = 'rgba(18,24,38,.8)'; c.fillRect(2, pt + 1, Math.min(tw + 4, plotW - 4), 14); let tx = 5; for (const q of parts) { if (tx > plotW - 10) break; this.text(q[0], tx, pt + 8, q[1]); tx += c.measureText(q[0]).width + 6; }
+        c.fillStyle = COL.pillBg; c.fillRect(2, pt + 1, Math.min(tw + 4, plotW - 4), 14); let tx = 5; for (const q of parts) { if (tx > plotW - 10) break; this.text(q[0], tx, pt + 8, q[1]); tx += c.measureText(q[0]).width + 6; }
       });
     }
+    this.g.panes = panes;
     // son değer çizgisi
     if (lastV != null) {
       const y = Y(lastV), col = K ? (last[4] >= last[1] ? COL.up : COL.dn) : COL.acc;
@@ -488,6 +572,8 @@ class Chart {
       if (isN(dv)) { let yd = clamp(Y(dv), top1, bot1); if (Math.abs(yd - yp) < 17) { const sg = yd <= yp ? -1 : 1, m = (yd + yp) / 2; yd = m + sg * 8.5; yp = m - sg * 8.5; } this.label(fmtPx(dv), plotW + 1, yd, '#facc15', '#1a1300'); }
       this.label(lastS, plotW + 1, yp, col, '#fff');
     }
+    if (K && DRW) DRW.drawChart(this);
+    if (K && ALM) ALM.drawChart(this);
     if (!K && vmax > 0) this.text('$' + fmtBig(vmax), plotW + 4, top2 + 6, COL.mut);
     // artı imleci
     if (hov >= 0) {
@@ -1080,6 +1166,8 @@ function select(sym) {
   S.livePx = null; S.liveAt = 0; S.flow = []; S.flowSince = 0; S.big = []; S.liqC = []; S.oiHist = []; S.tapeAt = 0; S.liqFull = false; openLive(); loadAkis();
   renderList(); renderSum(); renderOiStats(); renderOz(); loop();
   signalPanel?.setSymbol(sym);
+  DRW?.load(sym);
+  ALM?.onSymbolChange();
 }
 async function checkVer() { try { const v = await api('/api/version'); $('#ver').textContent = 'V' + v.version; if (S.stamp && S.stamp !== v.stamp) location.reload(); S.stamp = v.stamp; } catch (e) { } }
 // Binance'e giden yoklamalar sınır beklemesinde ve sekme gizliyken durur; yerel uçlar (sinyal, sürüm) yalnız sekme gizliyken durur.
@@ -1088,6 +1176,7 @@ function loop() {
   { const lv = $('#lv'); if (lv && lv.classList.contains('on') !== (Date.now() - S.liveAt < 10e3)) { renderSum(); renderOz(); } }
   { const ti = $('#tapeIn'); if (ti && !document.hidden && (!ti.innerHTML || Date.now() - S.tapeAt > 120e3)) renderTape(); }
   renderWarn(); const cd = $('#cd'); if (cd) cd.textContent = cdText(S.coin && S.coin.nextFunding); const cd2 = $('#cd2'); if (cd2) cd2.textContent = cdText(S.coin && S.coin.nextFunding);
+  ALM?.checkLive();
   if (document.hidden) return;
   const now = Date.now(), pz = paused();
   for (const t of Object.values(TASKS)) if (now >= t.next && !t.busy && (t.local || !pz)) { t.next = now + t.ms; t.busy = true; Promise.resolve().then(t.fn).catch(() => { }).finally(() => { t.busy = false; }); }
@@ -1104,11 +1193,32 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { fo
 window.addEventListener('resize', () => { for (const c of HUB.charts) c.requestResize(); });
 
 // ---------- Açılış ----------
+$('#themeBtn')?.addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'black' ? 'dark' : 'black'));
 buildPanes(); buildOi(); renderLay(); applyCols();
 // V1.19.0: piyasa özeti açılınca hemen doldur; ⧉ → coin kartı ayrı pencerede
 $('#market-summary').addEventListener('toggle', () => { if ($('#market-summary').open) { renderOz(); loop(); } });
 $('#oz').addEventListener('click', e => { if (e.target.closest('.cc-pop')) openCardWin(); });
 globalThis.TerminalWorkspace?.mount({ root: $('#workspace'), grid: $('#grid'), store });
+if (globalThis.TerminalDrawingUI && globalThis.TerminalDrawings) {
+  DRW = globalThis.TerminalDrawingUI.create({
+    engine: globalThis.TerminalDrawings,
+    getCharts: () => P.map(p => p.ch),
+    getIvMs: ch => IVMS[ch.iv] || 300e3,
+    store,
+    api,
+  });
+}
+if (globalThis.TerminalAlarmUI && globalThis.TerminalAlarms) {
+  ALM = globalThis.TerminalAlarmUI.create({
+    engine: globalThis.TerminalAlarms,
+    getCharts: () => P.map(p => p.ch),
+    getSymbol: () => S.sym,
+    getLivePrice: () => S.livePx,
+    onSelectSymbol: select,
+    store,
+    api,
+  });
+}
 mountSignals();
 (async () => {
   let qs = null; try { qs = cleanSym(new URLSearchParams(location.search).get('s')); if (location.search) history.replaceState(null, '', location.pathname); } catch (e) { }

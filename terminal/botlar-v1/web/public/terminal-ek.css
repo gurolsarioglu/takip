@@ -45,3 +45,40 @@
 .oz .oh { display: flex; justify-content: space-between; align-items: baseline; margin: 9px 0 1px; padding-top: 6px; border-top: 1px solid var(--line); color: var(--acc); font-size: 10px; font-weight: 700; letter-spacing: .08em; }
 .oz .oh span { color: var(--mut); font-weight: 400; letter-spacing: 0; cursor: help; }
 .oz .ln b.wa { color: var(--warn); }
+
+/* Siyah ekran (OLED dark) teması — üst çubuktan Siyah / Koyu geçişi */
+.theme-btn { margin-left: auto; font-size: 11.5px; padding: 3px 8px; white-space: nowrap; }
+:root[data-theme="black"] {
+  --bg: #000000;
+  --panel: #000000;
+  --panel2: #0c0c0c;
+  --line: #1f1f1f;
+  --tx: #f0f0f0;
+  --mut: #9a9a9a;
+  --accent-fill: #241812;
+  --chart-grid: #141414;
+  --chart-cross: #707070;
+  --chart-label: #242424;
+  --chart-subline: #1e2430;
+  --chart-pill-bg: rgba(0, 0, 0, .86);
+}
+:root[data-theme="black"] body { background: #000000; }
+:root[data-theme="black"] .workspace-top { background: #000000; }
+:root[data-theme="black"] .pane,
+:root[data-theme="black"] .oip { background: #000000; }
+:root[data-theme="black"] .tape { background: #000000; }
+:root[data-theme="black"] .tip { background: #0a0a0a; box-shadow: 0 8px 24px #000c; }
+:root[data-theme="black"] .watchlist,
+:root[data-theme="black"] #signal-panel,
+:root[data-theme="black"] .market-summary { background: #000000; }
+:root[data-theme="black"] #signal-panel .sp-panel {
+  --sp-bg: #000000;
+  --sp-wash: #0c0c0c;
+  --sp-open: #1c1410;
+  --sp-line: #222222;
+  background: #000000;
+  border-block-start-color: #3a291f;
+}
+:root[data-theme="black"] .oz .bar { background: #0d0d0d; }
+:root[data-theme="black"] .splitter::before { background: #262626; opacity: .8; }
+:root[data-theme="black"] .splitter::after { background: #4a3d34; }
