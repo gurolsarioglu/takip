@@ -1,0 +1,23 @@
+# Botlar V1 — Tek konteyner Docker Compose kurulumu
+# Başlatma: docker compose up -d
+# Durdurma: docker compose down
+# Arayüz  : http://localhost:3200/terminal.html
+
+services:
+  botlar-v1:
+    image: ghcr.io/gurolsarioglu/botlar-v1:latest
+    # Yerel kaynak koddan derlemek için üstteki satır yerine alttaki satırı kullanın:
+    # build: .
+    container_name: botlar-v1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3200:3200"
+    volumes:
+      - botlar_veri:/data
+    environment:
+      TZ: Europe/Istanbul
+      # İsteğe bağlı CoinGecko Demo API anahtarı (piyasa özetinde arz/FDV için):
+      # COINGECKO_API_KEY: "CG-..."
+
+volumes:
+  botlar_veri:

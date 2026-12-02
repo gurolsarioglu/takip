@@ -5,6 +5,7 @@
 const fs = require('node:fs'), path = require('node:path'), { spawn, execFile } = require('node:child_process');
 const V1 = path.resolve(__dirname, '..'), DATA = path.join(V1, 'data'), LOGD = path.join(DATA, 'log'), CTRL = path.join(DATA, 'kontrol'), BAK = path.join(DATA, 'yedek');
 const PGBIN = path.resolve(V1, '..', '..', 'araclar', 'pgsql', 'bin');
+const PG_DUMP = process.platform === 'win32' ? path.join(PGBIN, 'pg_dump.exe') : 'pg_dump';
 for (const d of [LOGD, CTRL, BAK]) fs.mkdirSync(d, { recursive: true });
 const PARTS = {
   motor: ['--max-old-space-size=4096', 'engine/live.cjs'],
@@ -58,7 +59,7 @@ function backup() {
   if (hm < '03:30' || lastBackupDay === day) return; lastBackupDay = day;
   let cfg; try { cfg = JSON.parse(fs.readFileSync(path.join(V1, 'db', 'baglanti.json'), 'utf8')); } catch { return; }
   const out = path.join(BAK, `botlar-${day}.dump`);
-  execFile(path.join(PGBIN, 'pg_dump.exe'), ['-h', cfg.host, '-p', String(cfg.port), '-U', cfg.user, '-Fc', '-f', out, cfg.database], { env: { ...process.env, PGPASSWORD: cfg.password } }, err => {
+  execFile(PG_DUMP, ['-h', cfg.host, '-p', String(cfg.port), '-U', cfg.user, '-Fc', '-f', out, cfg.database], { env: { ...process.env, PGPASSWORD: cfg.password } }, err => {
     if (err) { say('YEDEK HATA', err.message); lastBackupDay = null; return; }
     say('yedek alındı', out);
     const old = fs.readdirSync(BAK).filter(f => /^botlar-\d{4}-\d{2}-\d{2}\.dump$/.test(f)).sort().slice(0, -7);

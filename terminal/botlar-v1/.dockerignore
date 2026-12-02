@@ -1,0 +1,16 @@
+# Yerel çalışma verileri ve sırlar asla Docker imajına girmez
+.git
+.gitignore
+node_modules
+data
+data/**
+db/baglanti.json
+db/coingecko.json
+telegram/ayarlar.json
+parity/yedek
+*.log
+*.dump
+*.tar
+*.tmp
+.DS_Store
+Thumbs.db
