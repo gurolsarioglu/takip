@@ -77,6 +77,22 @@
     <tr><td><kbd>?</kbd></td><td>Bu kısayol penceresini aç / kapat</td></tr>
   </table>
 </div>
+<div class="cg-modal" id="cgModal" role="dialog" aria-label="CoinGecko API anahtarı">
+  <h3>CoinGecko API Anahtarı <button type="button" id="cgClose" style="border:0;background:none;color:var(--mut);padding:0 4px">×</button></h3>
+  <p class="cg-desc">Arz, FDV ve piyasa değeri için ücretsiz <a href="https://www.coingecko.com/en/developers/dashboard" target="_blank" rel="noopener noreferrer">CoinGecko Demo API</a> anahtarınızı girin. Anahtar yalnızca bu kurulumda kalıcı olarak saklanır.</p>
+  <div class="cg-state" id="cgState">Durum kontrol ediliyor…</div>
+  <form class="cg-form" id="cgForm" autocomplete="off">
+    <div class="cg-inp-row">
+      <input id="cgInput" type="password" placeholder="CG-..." autocomplete="off" spellcheck="false" aria-label="CoinGecko Demo API anahtarı">
+      <button type="button" id="cgToggle" class="cg-eye" title="Göster / gizle">Göster</button>
+    </div>
+    <div class="cg-act">
+      <button type="submit" id="cgSave" class="cg-pri">Doğrula ve Kaydet</button>
+      <button type="button" id="cgDel" class="cg-del" style="display:none">Sil</button>
+    </div>
+    <div class="cg-msg" id="cgMsg" role="status"></div>
+  </form>
+</div>
 <script src="/indicator-engine.js"></script>
 <script src="/terminal-indicators.js"></script>
 <script src="/workspace.js"></script>
@@ -1009,8 +1025,9 @@ async function loadOb() { if (!S.sym) return; const g = S.gen; try { const o = a
 // V1.21.0: CoinGecko arz ve değer (/api/t/arz; sunucu 30 dk'da bir tazeler). Eşleşme yoksa yanlış rakam yerine "—".
 async function loadArz() { if (!S.sym) return; const g = S.gen; try { const a = await api(`/api/t/arz?symbol=${S.sym}`); if (g !== S.gen) return; S.arz = a; if (a.none === 'bekle') TASKS.arz.next = Date.now() + 10e3; } catch (e) { if (g === S.gen) S.arz = { none: 'hata', msg: errText(e) }; } renderOz(); }
 function arzHtml(c) {
-  const a = S.arz, head = `<div class="oh">Arz ve değer <span title="CoinGecko verisi; piyasa değeri ve hacim tüm borsalar (spot dahil)">CoinGecko${a && a.at ? ' · ' + p2(trDate(a.at).getUTCHours()) + ':' + p2(trDate(a.at).getUTCMinutes()) : ''}</span></div>`;
+  const a = S.arz, head = `<div class="oh">Arz ve değer <span class="oh-r"><span title="CoinGecko verisi; piyasa değeri ve hacim tüm borsalar (spot dahil)">CoinGecko${a && a.at ? ' · ' + p2(trDate(a.at).getUTCHours()) + ':' + p2(trDate(a.at).getUTCMinutes()) : ''}</span><button type="button" class="cg-btn" title="CoinGecko API anahtarı ekle / değiştir" aria-label="CoinGecko API anahtarı ayarları">⚙</button></span></div>`;
   if (!a) return head + '<div class="ln"><span>yükleniyor…</span></div>';
+  if (a.none === 'anahtar') return head + '<div class="ln cg-empty"><span>CoinGecko anahtarı yok</span><button type="button" class="cg-open">Anahtar gir</button></div>';
   if (!a.ok) return head + `<div class="ln"><span>${esc(a.msg || '—')}</span></div>`;
   const ln = (k, v, tip, cls) => `<div class="ln"${tip ? ` title="${esc(tip)}"` : ''}><span>${k}</span><b${cls ? ` class="${cls}"` : ''}>${v}</b></div>`;
   const cap = a.max || a.total, circPct = a.circ && cap ? a.circ / cap * 100 : NaN, fdvX = a.fdv && a.mcap ? a.fdv / a.mcap : NaN, oiMc = c && c.oiUsd && a.mcap ? c.oiUsd / a.mcap * 100 : NaN, vMc = a.vol && a.mcap ? a.vol / a.mcap * 100 : NaN;
@@ -1358,9 +1375,76 @@ buildPanes(); buildOi(); renderLay(); applyCols();
   });
   renderMtf();
 }
-// V1.19.0: piyasa özeti açılınca hemen doldur; ⧉ → coin kartı ayrı pencerede
+// V1.19.0: piyasa özeti açılınca hemen doldur; ⧉ → coin kartı ayrı pencerede; ⚙ / Anahtar gir → CoinGecko anahtar penceresi
 $('#market-summary').addEventListener('toggle', () => { if ($('#market-summary').open) { renderOz(); loop(); } });
-$('#oz').addEventListener('click', e => { if (e.target.closest('.cc-pop')) openCardWin(); });
+let openCgModal = () => {};
+{
+  const modal = $('#cgModal'), inp = $('#cgInput'), st = $('#cgState'), msg = $('#cgMsg'), saveBtn = $('#cgSave'), delBtn = $('#cgDel'), togBtn = $('#cgToggle');
+  let closeTimer = 0;
+  const setMsg = (txt, cls) => { if (!msg) return; msg.textContent = txt || ''; msg.className = 'cg-msg' + (cls ? ' ' + cls : ''); };
+  const setState = d => {
+    if (!st) return;
+    if (d && d.hasKey) {
+      st.innerHTML = `Kayıtlı anahtar: <code>${esc(d.masked || '••••')}</code>` + (d.calls30d ? ` · 30g: ${d.calls30d}` : '');
+      if (delBtn) delBtn.style.display = '';
+    } else {
+      st.textContent = 'Henüz kayıtlı anahtar yok.';
+      if (delBtn) delBtn.style.display = 'none';
+    }
+  };
+  const closeCg = () => { clearTimeout(closeTimer); modal?.classList.remove('open'); if (inp) { inp.value = ''; inp.type = 'password'; } if (togBtn) togBtn.textContent = 'Göster'; setMsg(''); };
+  openCgModal = async () => {
+    clearTimeout(closeTimer);
+    modal?.classList.add('open');
+    setMsg('');
+    if (st) st.textContent = 'Durum kontrol ediliyor…';
+    if (inp) { inp.value = ''; inp.type = 'password'; inp.focus(); }
+    if (togBtn) togBtn.textContent = 'Göster';
+    try { setState(await api('/api/t/coingecko-key')); } catch (e) { if (st) st.textContent = 'Durum alınamadı: ' + errText(e); }
+  };
+  $('#cgClose')?.addEventListener('click', closeCg);
+  togBtn?.addEventListener('click', () => { if (!inp) return; const show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; togBtn.textContent = show ? 'Gizle' : 'Göster'; inp.focus(); });
+  inp?.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); closeCg(); } });
+  $('#cgForm')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const val = (inp && inp.value || '').trim();
+    if (!val) { setMsg('Lütfen CoinGecko Demo API anahtarınızı yapıştırın.', 'err'); inp?.focus(); return; }
+    if (saveBtn) saveBtn.disabled = true;
+    setMsg('CoinGecko ile doğrulanıyor…');
+    try {
+      const res = await api('/api/t/coingecko-key', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key: val }) });
+      if (inp) { inp.value = ''; inp.type = 'password'; }
+      if (togBtn) togBtn.textContent = 'Göster';
+      setState(res);
+      setMsg('Kaydedildi ✓ Arz ve değer verileri yükleniyor…', 'ok');
+      TASKS.arz.next = 0; loadArz();
+      closeTimer = setTimeout(closeCg, 1100);
+    } catch (er) {
+      setMsg(errText(er), 'err');
+    } finally {
+      if (saveBtn) saveBtn.disabled = false;
+    }
+  });
+  delBtn?.addEventListener('click', async () => {
+    delBtn.disabled = true;
+    setMsg('Siliniyor…');
+    try {
+      const res = await api('/api/t/coingecko-key', { method: 'DELETE' });
+      setState(res);
+      setMsg('Anahtar silindi.', 'ok');
+      S.arz = null; TASKS.arz.next = 0; loadArz();
+    } catch (er) {
+      setMsg(errText(er), 'err');
+    } finally {
+      delBtn.disabled = false;
+    }
+  });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape' && modal?.classList.contains('open')) closeCg(); });
+}
+$('#oz').addEventListener('click', e => {
+  if (e.target.closest('.cc-pop')) openCardWin();
+  else if (e.target.closest('.cg-btn, .cg-open')) openCgModal();
+});
 globalThis.TerminalWorkspace?.mount({ root: $('#workspace'), grid: $('#grid'), store });
 if (globalThis.TerminalAlarmUI && globalThis.TerminalAlarms) {
   ALM = globalThis.TerminalAlarmUI.create({

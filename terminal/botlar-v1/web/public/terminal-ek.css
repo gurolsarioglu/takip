@@ -41,10 +41,39 @@
 .oz .cn .cc-pop { margin-left: 6px; padding: 0 5px; font-size: 12px; line-height: 17px; vertical-align: 1px; color: var(--acc); background: transparent; border: 1px solid var(--line); border-radius: 3px; cursor: pointer; }
 .oz .cn .cc-pop:hover { border-color: var(--acc); background: var(--accent-fill); }
 
-/* V1.21.0: piyasa özetinde CoinGecko arz ve değer bölümü */
-.oz .oh { display: flex; justify-content: space-between; align-items: baseline; margin: 9px 0 1px; padding-top: 6px; border-top: 1px solid var(--line); color: var(--acc); font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+/* V1.21.0 / V1.24.1: piyasa özetinde CoinGecko arz ve değer bölümü + uygulama içi anahtar penceresi */
+.oz .oh { display: flex; justify-content: space-between; align-items: center; margin: 9px 0 1px; padding-top: 6px; border-top: 1px solid var(--line); color: var(--acc); font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+.oz .oh .oh-r { display: inline-flex; align-items: center; gap: 5px; }
 .oz .oh span { color: var(--mut); font-weight: 400; letter-spacing: 0; cursor: help; }
+.oz .oh .cg-btn { padding: 0 4px; font-size: 11px; line-height: 15px; color: var(--mut); background: transparent; border: 1px solid transparent; border-radius: 3px; cursor: pointer; }
+.oz .oh .cg-btn:hover { color: var(--acc); border-color: var(--line); background: var(--panel2); }
+.oz .ln.cg-empty { align-items: center; }
+.oz .cg-open { padding: 1px 7px; font-size: 10.5px; line-height: 16px; color: var(--acc); background: var(--accent-fill); border: 1px solid var(--acc); border-radius: 4px; cursor: pointer; }
+.oz .cg-open:hover { filter: brightness(1.15); }
 .oz .ln b.wa { color: var(--warn); }
+
+.cg-modal { position: fixed; z-index: 85; right: 14px; top: 52px; width: 350px; max-width: calc(100vw - 24px); padding: 12px 14px; border-radius: 10px; background: #14171c; border: 1px solid #2b303a; box-shadow: 0 12px 32px rgba(0, 0, 0, .75); color: var(--tx); font-size: 12px; display: none; }
+:root[data-theme="black"] .cg-modal { background: #0b0c0e; border-color: #262930; }
+.cg-modal.open { display: block; }
+.cg-modal h3 { margin: 0 0 8px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--acc); display: flex; justify-content: space-between; align-items: center; }
+.cg-desc { margin: 0 0 8px; line-height: 1.45; color: var(--mut); font-size: 11.5px; }
+.cg-desc a { color: var(--acc); text-decoration: underline; }
+.cg-state { margin-bottom: 9px; padding: 5px 8px; border-radius: 5px; background: var(--panel2); border: 1px solid var(--line); font-size: 11.5px; color: var(--tx); }
+.cg-state code { font-family: var(--mono); color: var(--up); }
+.cg-form { display: grid; gap: 8px; }
+.cg-inp-row { display: flex; gap: 6px; }
+.cg-inp-row input { flex: 1 1 auto; min-width: 0; padding: 6px 8px; border-radius: 5px; border: 1px solid var(--line); background: var(--bg); color: var(--tx); font: 12px var(--mono); }
+.cg-inp-row input:focus { outline: none; border-color: var(--acc); }
+.cg-eye { flex: 0 0 auto; padding: 4px 8px; font-size: 11px; border-radius: 5px; }
+.cg-act { display: flex; gap: 6px; align-items: center; }
+.cg-pri { flex: 1 1 auto; padding: 6px 10px; border-radius: 5px; font-weight: 600; color: #141617; background: var(--acc); border: 1px solid var(--acc); cursor: pointer; }
+.cg-pri:hover { filter: brightness(1.08); }
+.cg-pri:disabled { opacity: .6; cursor: wait; }
+.cg-del { padding: 6px 10px; border-radius: 5px; color: var(--dn); border-color: rgba(246, 70, 93, .45); background: rgba(246, 70, 93, .1); cursor: pointer; }
+.cg-del:hover { background: rgba(246, 70, 93, .2); }
+.cg-msg { min-height: 16px; font-size: 11.5px; color: var(--mut); }
+.cg-msg.ok { color: var(--up); }
+.cg-msg.err { color: var(--dn); }
 
 /* Siyah ekran (OLED dark) teması — üst çubuktan Siyah / Koyu geçişi */
 .theme-btn { margin-left: auto; font-size: 11.5px; padding: 3px 8px; white-space: nowrap; }

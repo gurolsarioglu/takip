@@ -97,11 +97,11 @@ const cfg = {
 fs.writeFileSync("/app/db/baglanti.json", JSON.stringify(cfg, null, 2) + "\n", { mode: 0o600 });
 '
 
-# İsteğe bağlı CoinGecko anahtarı (imajda gömülü değildir; kullanıcı isterse env veya /data/coingecko.json ile verir)
+# İsteğe bağlı CoinGecko anahtarı (imajda gömülü değildir; kalıcı /data/coingecko.json dosyasında tutulur)
+# Kullanıcı isterse terminal arayüzünden (Piyasa özeti → Arz ve değer → Anahtar gir / ⚙) veya COINGECKO_API_KEY ile verebilir.
+export COINGECKO_KEY_FILE="${COINGECKO_KEY_FILE:-/data/coingecko.json}"
 if [ -n "${COINGECKO_API_KEY:-}" ]; then
-  node -e 'require("node:fs").writeFileSync("/app/db/coingecko.json", JSON.stringify({ key: process.env.COINGECKO_API_KEY }) + "\n", { mode: 0o600 });'
-elif [ -f /data/coingecko.json ]; then
-  ln -sf /data/coingecko.json /app/db/coingecko.json
+  node -e 'require("node:fs").writeFileSync(process.env.COINGECKO_KEY_FILE, JSON.stringify({ key: process.env.COINGECKO_API_KEY }) + "\n", { mode: 0o600 });'
 fi
 
 # 6) Zarif kapanış (docker stop → önce denetçi + 7 servis, sonra PostgreSQL)

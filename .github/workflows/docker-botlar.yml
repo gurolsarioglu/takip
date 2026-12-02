@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   unit-tests:
-    name: Birim Testleri (9 Paket)
+    name: Birim Testleri (10 Paket)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -42,6 +42,7 @@ jobs:
         run: |
           for t in \
             db/test-terminal.cjs \
+            db/test-coingecko.cjs \
             db/test-drawing.cjs \
             db/test-alarm.cjs \
             db/test-position.cjs \
@@ -129,7 +130,8 @@ jobs:
             "/api/t/izleme" \
             "/api/t/cizim?symbol=BTCUSDT" \
             "/api/t/alarm" \
-            "/api/t/pozisyon"; do
+            "/api/t/pozisyon" \
+            "/api/t/coingecko-key"; do
             code="$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:3200${ep}")"
             echo "GET ${ep} -> HTTP ${code}"
             [ "$code" -eq 200 ]

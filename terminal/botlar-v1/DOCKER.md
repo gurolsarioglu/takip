@@ -80,4 +80,10 @@ docker load -i botlar-v1.tar
 
 ## 6. İsteğe Bağlı: CoinGecko Arz & FDV Anahtarı
 
-Piyasa özetindeki CoinGecko bölümünü etkinleştirmek isterseniz başlatırken `-e COINGECKO_API_KEY="CG-..."` eklemeniz yeterlidir (anahtar imajda tutulmaz).
+Piyasa özetindeki **Arz ve değer** (piyasa değeri, FDV, dolaşım arzı, ATH) bölümünü açmak için hiçbir terminal komutuna gerek yoktur:
+
+1. Tarayıcıda **Piyasa özeti → Arz ve değer** bölümündeki **Anahtar gir** (veya `⚙`) düğmesine tıklayın.
+2. Ücretsiz CoinGecko Demo API anahtarınızı (`CG-...`) yapıştırıp **Doğrula ve Kaydet** deyin.
+3. Anahtar doğrulandıktan sonra kalıcı olarak `/data/coingecko.json` içine (`botlar-veri` volume'u) kaydedilir; konteyner güncellense bile silinmez ve tarayıcıya geri gönderilmez.
+
+*(İsterseniz başlatırken `-e COINGECKO_API_KEY="CG-..."` ortam değişkeniyle de verebilirsiniz.)*

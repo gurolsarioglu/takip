@@ -76,3 +76,94 @@ test('30 dk sonra yalnız eşleşen coinler tazelenir; istekler arası en az 2,5
   const m = calls.length; c.get('BTCUSDT', f, async () => PRICES); await until(c); assert.equal(calls.length, m, '429 sonrası bekleme süresinde istek yok');
   t += 91e3; c.get('BTCUSDT', f, async () => PRICES); await until(c); assert.equal(calls.length, m + 1);
 });
+
+test('saveKey / status / clearKey: doğrulama, maskeleme, atomik yazım ve hatalı anahtarda eskisini koruma', async () => {
+  const d = tmp(), kf = path.join(d, 'alt', 'coingecko.json'), cf = path.join(d, 'c.json');
+  const logs = [];
+  const c = CG.create({ keyFile: kf, cacheFile: cf, log: (...a) => logs.push(a.join(' ')) });
+
+  assert.equal(CG.maskKey('CG-abcdef1234567890'), 'CG-a…7890');
+  assert.equal(CG.cleanKey('  CG-abcdef123456  '), 'CG-abcdef123456');
+  assert.equal(CG.cleanKey('kisa'), null);
+  assert.equal(CG.cleanKey('CG-bosluk icerir'), null);
+
+  assert.equal(c.status().hasKey, false);
+  assert.equal(c.status().masked, null);
+
+  // biçim hatası → 400, dosya oluşmaz
+  await assert.rejects(() => c.saveKey('kisa', async () => { throw new Error('çağrılmamalı'); }), e => e.code === 400);
+  assert.equal(fs.existsSync(kf), false);
+
+  // geçerli anahtar → /ping doğrulaması + atomik kayıt + maskeli yanıt (ham anahtar dönmez ve loga yazılmaz)
+  const pings = [];
+  const pingOk = async (url, init) => {
+    pings.push({ url, key: init.headers['x-cg-demo-api-key'] });
+    return new Response(JSON.stringify({ gecko_says: '(V3) To the Moon!' }), { status: 200 });
+  };
+  const saved = await c.saveKey('  CG-SecretDemoKey9876  ', pingOk);
+  assert.equal(saved.ok, true);
+  assert.equal(saved.hasKey, true);
+  assert.equal(saved.masked, 'CG-S…9876');
+  assert.ok(!JSON.stringify(saved).includes('SecretDemoKey'), 'ham anahtar yanıtta olmamalı');
+  assert.ok(logs.every(l => !l.includes('SecretDemoKey')), 'ham anahtar loga yazılmamalı');
+  assert.equal(pings.length, 1);
+  assert.ok(pings[0].url.endsWith('/ping'));
+  assert.equal(pings[0].key, 'CG-SecretDemoKey9876');
+  assert.equal(JSON.parse(fs.readFileSync(kf, 'utf8')).key, 'CG-SecretDemoKey9876');
+
+  // geçersiz anahtar (HTTP 401) → 400 ve mevcut anahtar korunur
+  const ping401 = async () => new Response('{}', { status: 401 });
+  await assert.rejects(() => c.saveKey('CG-YanlisAnahtar0000', ping401), e => e.code === 400);
+  assert.equal(JSON.parse(fs.readFileSync(kf, 'utf8')).key, 'CG-SecretDemoKey9876');
+
+  // 429 → 502 ve mevcut anahtar korunur
+  const ping429 = async () => new Response('{}', { status: 429 });
+  await assert.rejects(() => c.saveKey('CG-LimitAnahtar0000', ping429), e => e.code === 502);
+  assert.equal(JSON.parse(fs.readFileSync(kf, 'utf8')).key, 'CG-SecretDemoKey9876');
+
+  // clearKey → dosyayı siler, tekrar çağrılınca hata vermez
+  const del1 = c.clearKey();
+  assert.equal(del1.ok, true);
+  assert.equal(del1.hasKey, false);
+  assert.equal(fs.existsSync(kf), false);
+  assert.equal(c.clearKey().hasKey, false);
+});
+
+test('/api/t/coingecko-key HTTP uçları (GET / POST / DELETE)', async () => {
+  const terminal = require('../web/terminal.cjs');
+  const d = tmp(), kf = path.join(d, 'coingecko.json'), cf = path.join(d, 'c.json');
+  const T = terminal._test.create({ coingecko: { keyFile: kf, cacheFile: cf } });
+
+  const call = (method, body, fetchFn) => new Promise(resolve => {
+    const req = { method };
+    const u = new URL('http://127.0.0.1:3200/api/t/coingecko-key');
+    const handled = T.handle(req, {}, u, {
+      send: (_res, code, data) => resolve({ code, data }),
+      readBody: async () => body,
+      fetch: fetchFn,
+      log() {},
+    });
+    assert.equal(handled, true);
+  });
+
+  const g0 = await call('GET');
+  assert.equal(g0.code, 200);
+  assert.equal(g0.data.hasKey, false);
+
+  const pBad = await call('POST', { key: 'x' }, async () => new Response('{}', { status: 200 }));
+  assert.equal(pBad.code, 400);
+
+  const pOk = await call('POST', { key: 'CG-ApiRouteTest1234' }, async () => new Response('{"gecko_says":"ok"}', { status: 200 }));
+  assert.equal(pOk.code, 200);
+  assert.equal(pOk.data.hasKey, true);
+  assert.equal(pOk.data.masked, 'CG-A…1234');
+
+  const g1 = await call('GET');
+  assert.equal(g1.code, 200);
+  assert.equal(g1.data.hasKey, true);
+  assert.equal(g1.data.masked, 'CG-A…1234');
+
+  const del = await call('DELETE');
+  assert.equal(del.code, 200);
+  assert.equal(del.data.hasKey, false);
+});

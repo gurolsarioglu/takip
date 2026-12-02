@@ -416,7 +416,10 @@ function create(opt = {}) {
                       : p === '/api/t/alarm' && req.method === 'DELETE' ? () => ALARM.remove(u.searchParams, d.q)
                         : p === '/api/t/pozisyon' && req.method === 'GET' ? () => POZ.list(d.q, livePriceOf)
                           : p === '/api/t/pozisyon' && req.method === 'POST' ? () => d.readBody(req).catch(() => { throw err(400, 'Gövde JSON değil'); }).then(b => POZ.save(b, d.q))
-                            : p === '/api/t/pozisyon' && req.method === 'DELETE' ? () => POZ.remove(u.searchParams, d.q) : null;
+                            : p === '/api/t/pozisyon' && req.method === 'DELETE' ? () => POZ.remove(u.searchParams, d.q)
+                              : p === '/api/t/coingecko-key' && req.method === 'GET' ? () => CG.status()
+                                : p === '/api/t/coingecko-key' && req.method === 'POST' ? () => d.readBody(req).catch(() => { throw err(400, 'Gövde JSON değil'); }).then(b => CG.saveKey(b && b.key, d.fetch || globalThis.fetch))
+                                  : p === '/api/t/coingecko-key' && req.method === 'DELETE' ? () => CG.clearKey() : null;
     if (!route) return false;
     Promise.resolve().then(route).then(data => d.send(res, 200, data), e => {
       const code = e && e.code ? e.code : 500, o = { error: (e && e.message) || 'hata' };
