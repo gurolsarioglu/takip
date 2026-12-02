@@ -39,6 +39,7 @@ function create(opt = {}) {
   const CG = require('./coingecko.cjs').create(Object.assign({ now: opt.now }, opt.coingecko || {}));
   const CIZIM = require('./cizim.cjs').create();
   const ALARM = require('./alarm.cjs').create({ now: opt.now });
+  const POZ = require('./pozisyon.cjs').create();
   const now = opt.now || Date.now, sleep = opt.sleep || (ms => new Promise(r => setTimeout(r, ms))), timeoutMs = opt.timeoutMs || 10e3;
   // ---------- Binance kuyruğu ----------
   const B = { queue: [], busy: false, lastAt: -1e15, lastFdAt: -1e15, weight: 0, weightUntil: 0, blockUntil: 0, blockWhy: '', sent: 0 };
@@ -412,7 +413,10 @@ function create(opt = {}) {
                       fetchKlines: (sym, iv) => klines(new URLSearchParams({ symbol: sym, interval: iv, limit: '220' }), d),
                     })
                     : p === '/api/t/alarm' && req.method === 'POST' ? () => d.readBody(req).catch(() => { throw err(400, 'Gövde JSON değil'); }).then(b => ALARM.save(b, d.q))
-                      : p === '/api/t/alarm' && req.method === 'DELETE' ? () => ALARM.remove(u.searchParams, d.q) : null;
+                      : p === '/api/t/alarm' && req.method === 'DELETE' ? () => ALARM.remove(u.searchParams, d.q)
+                        : p === '/api/t/pozisyon' && req.method === 'GET' ? () => POZ.list(d.q, livePriceOf)
+                          : p === '/api/t/pozisyon' && req.method === 'POST' ? () => d.readBody(req).catch(() => { throw err(400, 'Gövde JSON değil'); }).then(b => POZ.save(b, d.q))
+                            : p === '/api/t/pozisyon' && req.method === 'DELETE' ? () => POZ.remove(u.searchParams, d.q) : null;
     if (!route) return false;
     Promise.resolve().then(route).then(data => d.send(res, 200, data), e => {
       const code = e && e.code ? e.code : 500, o = { error: (e && e.message) || 'hata' };

@@ -10,10 +10,14 @@
     arrow: '<svg viewBox="0 0 24 24"><path d="M5 19L19 5"/><path d="M11 5h8v8"/></svg>',
     trend: '<svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="6" r="2.2"/><path d="M6.8 16.5L17.2 7.5"/></svg>',
     text: '<svg viewBox="0 0 24 24"><path d="M5 6h14"/><path d="M12 6v13"/><path d="M9 19h6"/></svg>',
+    long: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="9" rx="1.5" stroke="#73d5a5"/><rect x="4" y="13" width="16" height="7" rx="1.5" stroke="#ff8990"/><path d="M4 13h16"/></svg>',
+    short: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="1.5" stroke="#ff8990"/><rect x="4" y="11" width="16" height="9" rx="1.5" stroke="#73d5a5"/><path d="M4 11h16"/></svg>',
+    magnet: '<svg viewBox="0 0 24 24"><path d="M6 4v8a6 6 0 0 0 12 0V4"/><path d="M6 8h4"/><path d="M14 8h4"/></svg>',
     eye: '<svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>',
     eyeOff: '<svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 10.6a2.5 2.5 0 0 0 3.4 3.4"/><path d="M9.5 5.2A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a16.8 16.8 0 0 1-3.3 4.2"/><path d="M6.3 6.7C3.8 8.4 2 12 2 12s3.5 7 10 7c1.4 0 2.7-.3 3.9-.8"/></svg>',
     lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
     unlock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.4-2"/></svg>',
+    alarm: '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/></svg>',
     trash: '<svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/><path d="M9 7V4h6v3"/></svg>',
     lineSolid: '<svg viewBox="0 0 24 24"><path d="M3 12h18"/></svg>',
     lineDashed: '<svg viewBox="0 0 24 24"><path d="M3 12h5m3 0h5m3 0h2"/></svg>',
@@ -22,13 +26,17 @@
 
   function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
 
-  function create({ engine, getCharts, getIvMs, store, api }) {
+  function create({ engine, getCharts, getIvMs, store, api, onTrendAlarm, hasTrendAlarm, onDrawingChange, onDrawingDelete }) {
     const state = {
       symbol: null,
       items: [],
-      tool: null,          // null | 'measure' | 'arrow' | 'trend' | 'text'
+      tool: null,          // null | 'measure' | 'arrow' | 'trend' | 'text' | 'long' | 'short'
       draft: null,
       draftChart: null,
+      quickRuler: false,   // Shift+Sürükle geçici % cetvel (kaydedilmez)
+      magnet: store.get('drw.magnet', false) === true,
+      snap: null,          // { chart, x, y }
+      capital: 0,          // /api/kasa aktif sermaye (Long/Short $ hesabı için)
       selectedId: null,
       selectedChart: null,
       hidden: false,
@@ -39,6 +47,18 @@
 
     const redrawAll = () => { for (const c of getCharts()) c.requestDraw(); };
     const getSelected = () => state.selectedId ? state.items.find(x => x.id === state.selectedId) || null : null;
+
+    // Aktif Kasa sermayesini sessizce yükle (Long/Short $ kâr-zarar hesabı için)
+    api('/api/kasa').then(k => { if (k && k.sum && Number.isFinite(k.sum.current)) state.capital = k.sum.current; }).catch(() => { });
+
+    function resolvePoint(chart, pg, x, y) {
+      if (state.magnet && pg.pane === 'price') {
+        const sn = engine.snapToCandle(chart.data, getIvMs(chart), pg, x, y, 16);
+        if (sn) { state.snap = { chart, x: sn.x, y: sn.y }; return sn.point; }
+      }
+      state.snap = null;
+      return engine.screenToPoint(chart.data, getIvMs(chart), pg, x, y);
+    }
 
     // ---------- Bildirim ----------
     const toastEl = document.createElement('div');
@@ -94,6 +114,7 @@
       if (it.locked) { toast('Bu çizim kilitli — önce kilidi açın'); return; }
       state.items = state.items.filter(x => x.id !== id);
       if (state.selectedId === id) { state.selectedId = null; state.selectedChart = null; hideProp(); }
+      if (typeof onDrawingDelete === 'function') onDrawingDelete(id);
       redrawAll();
       if (!state.symbol) return;
       try {
@@ -108,6 +129,7 @@
       const unlocked = state.items.filter(x => !x.locked);
       if (!unlocked.length) { toast('Kilitli olmayan çizim yok'); return; }
       state.items = state.items.filter(x => x.locked);
+      if (typeof onDrawingDelete === 'function') for (const u of unlocked) onDrawingDelete(u.id);
       if (state.selectedId && !state.items.some(x => x.id === state.selectedId)) {
         state.selectedId = null; state.selectedChart = null; hideProp();
       }
@@ -132,8 +154,11 @@
         <button type="button" class="drw-btn" data-tool="measure" title="% Artış / Düşüş Ölçümü">${ICONS.measure}<span>% Ölçüm</span></button>
         <button type="button" class="drw-btn" data-tool="arrow" title="Yönlü Ok">${ICONS.arrow}<span>Ok</span></button>
         <button type="button" class="drw-btn" data-tool="trend" title="Trend Çizgisi">${ICONS.trend}<span>Trend</span></button>
+        <button type="button" class="drw-btn" data-tool="long" title="Long Pozisyon Kutusu (5x/10x ROE & R:R)">${ICONS.long}<span>Long</span></button>
+        <button type="button" class="drw-btn" data-tool="short" title="Short Pozisyon Kutusu (5x/10x ROE & R:R)">${ICONS.short}<span>Short</span></button>
         <button type="button" class="drw-btn" data-tool="text" title="Metin / Not">${ICONS.text}<span>Metin</span></button>
         <span class="drw-sep"></span>
+        <button type="button" class="drw-btn" data-magnet title="Mıknatıs: mum fitillerine yapış (Kısayol: M)">${ICONS.magnet}</button>
         <button type="button" class="drw-btn" data-hide title="Tüm çizimleri gizle / göster">${ICONS.eye}</button>
         <button type="button" class="drw-btn danger" data-clear title="Bu coindeki kilitli olmayan çizimleri sil">${ICONS.trash}</button>
       </div>`;
@@ -155,9 +180,19 @@
       for (const b of dock.querySelectorAll('[data-tool]')) {
         b.classList.toggle('on', b.dataset.tool === state.tool);
       }
+      const mb = dock.querySelector('[data-magnet]');
+      if (mb) mb.classList.toggle('on', state.magnet);
       const hb = dock.querySelector('[data-hide]');
       hb.innerHTML = state.hidden ? ICONS.eyeOff : ICONS.eye;
       hb.classList.toggle('warn-on', state.hidden);
+    }
+
+    function toggleMagnet() {
+      state.magnet = !state.magnet;
+      if (!state.magnet) state.snap = null;
+      store.set('drw.magnet', state.magnet);
+      syncDockUI();
+      redrawAll();
     }
 
     function setTool(tool) {
@@ -208,6 +243,7 @@
     dock.addEventListener('click', e => {
       const tb = e.target.closest('[data-tool]');
       if (tb) { setTool(tb.dataset.tool); return; }
+      if (e.target.closest('[data-magnet]')) { toggleMagnet(); return; }
       if (e.target.closest('[data-hide]')) {
         state.hidden = !state.hidden;
         if (state.hidden) { state.selectedId = null; hideProp(); }
@@ -225,7 +261,9 @@
       <button type="button" class="drw-btn has-bar" data-p="text" title="Metin ve yazı rengi">${ICONS.text}<span class="drw-swatch-bar" data-bar="textColor"></span></button>
       <button type="button" class="drw-btn" data-p="width" title="Çizgi kalınlığı">${ICONS.lineSolid}<span class="drw-wval" data-wval>2px</span></button>
       <button type="button" class="drw-btn" data-p="style" title="Çizgi stili (düz / kesikli / noktalı)" data-sbtn>${ICONS.lineSolid}</button>
+      <button type="button" class="drw-btn" data-p="lev" title="Kaldıraç ve marjin ($)" data-levbtn style="display:none"><span class="drw-wval" data-levval>10x</span></button>
       <span class="drw-sep"></span>
+      <button type="button" class="drw-btn" data-p="alarm" title="Trend çizgisine kırılım alarmı kur / kaldır" data-abtn style="display:none">${ICONS.alarm}</button>
       <button type="button" class="drw-btn" data-p="lock" title="Kilitle / kilidi aç" data-lbtn>${ICONS.unlock}</button>
       <button type="button" class="drw-btn danger" data-p="delete" title="Seçili çizimi sil (Delete)" data-dbtn>${ICONS.trash}</button>`;
     document.body.appendChild(prop);
@@ -249,6 +287,20 @@
       prop.querySelector('[data-bar="textColor"]').style.background = it.textColor;
       prop.querySelector('[data-wval]').textContent = it.lineWidth + 'px';
       prop.querySelector('[data-sbtn]').innerHTML = styleIcon(it.lineStyle);
+      const levBtn = prop.querySelector('[data-levbtn]');
+      if (levBtn) {
+        const isPos = it.type === 'long' || it.type === 'short';
+        levBtn.style.display = isPos ? '' : 'none';
+        if (isPos) prop.querySelector('[data-levval]').textContent = (it.leverage || 10) + 'x' + (it.margin > 0 ? ` · $${it.margin}` : '');
+      }
+      const ab = prop.querySelector('[data-abtn]');
+      if (ab) {
+        const isTrend = it.type === 'trend' && typeof onTrendAlarm === 'function';
+        ab.style.display = isTrend ? '' : 'none';
+        const armed = isTrend && typeof hasTrendAlarm === 'function' && hasTrendAlarm(it.id);
+        ab.classList.toggle('warn-on', armed);
+        ab.title = armed ? 'Trend çizgisi alarmı aktif — kaldırmak için tıkla' : 'Bu trend çizgisine kırılım alarmı kur';
+      }
       const lb = prop.querySelector('[data-lbtn]');
       lb.innerHTML = it.locked ? ICONS.lock : ICONS.unlock;
       lb.classList.toggle('warn-on', it.locked);
@@ -322,6 +374,15 @@
       } else if (kind === 'style') {
         const opts = [['solid', 'Düz', ICONS.lineSolid], ['dashed', 'Kesikli', ICONS.lineDashed], ['dotted', 'Noktalı', ICONS.lineDotted]];
         pop.innerHTML = `<div class="drw-row">${opts.map(([k, lbl, ic]) => `<button type="button" class="drw-btn${it.lineStyle === k ? ' on' : ''}" data-pick-st="${k}" title="${lbl}">${ic}<span>${lbl}</span></button>`).join('')}</div>`;
+      } else if (kind === 'lev') {
+        pop.innerHTML = `
+          <div class="drw-row">${[5, 10, 20, 50].map(lv => `<button type="button" class="drw-btn${(it.leverage || 10) === lv ? ' on' : ''}" data-pick-lev="${lv}">${lv}x</button>`).join('')}</div>
+          <div class="drw-row">
+            <input type="text" inputmode="decimal" data-mg-in placeholder="Marjin $ (boş = Kasa)" style="width:140px">
+            <button type="button" class="drw-btn drw-ok" data-mg-ok>Kaydet</button>
+          </div>`;
+        const inp = pop.querySelector('[data-mg-in]');
+        inp.value = it.margin > 0 ? String(it.margin) : '';
       }
       pop.classList.add('open');
       const br = (anchorBtn || prop).getBoundingClientRect();
@@ -346,6 +407,7 @@
       if (!btn) return;
       const p = btn.dataset.p, it = getSelected();
       if (!it) return;
+      if (p === 'alarm') { closePop(); if (typeof onTrendAlarm === 'function') onTrendAlarm(it); syncPropUI(); return; }
       if (p === 'lock') { closePop(); updateSelected({ locked: !it.locked }); return; }
       if (p === 'delete') { closePop(); deleteItem(it.id); return; }
       openPop(p, btn);
@@ -360,6 +422,15 @@
       if (w) { updateSelected({ lineWidth: Number(w.dataset.pickW) }); closePop(); return; }
       const st = e.target.closest('[data-pick-st]');
       if (st) { updateSelected({ lineStyle: st.dataset.pickSt }); closePop(); return; }
+      const lv = e.target.closest('[data-pick-lev]');
+      if (lv) { updateSelected({ leverage: Number(lv.dataset.pickLev) }); return; }
+      if (e.target.closest('[data-mg-ok]')) {
+        const inp = pop.querySelector('[data-mg-in]');
+        const v = Number(String(inp ? inp.value : '').replace(',', '.'));
+        updateSelected({ margin: Number.isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : 0 });
+        closePop();
+        return;
+      }
       if (e.target.closest('[data-txt-ok]')) {
         const inp = pop.querySelector('[data-txt-in]');
         updateSelected({ text: (inp ? inp.value : '').trim().slice(0, 200) });
@@ -383,6 +454,21 @@
       if (x < 0 || x >= chart.g.plotW || y < 0 || y > chart.g.plotH) return false;
       closePop();
 
+      // Shift + Sürükle: araç seçmeden geçici % Ölçüm cetveli (fare bırakılınca kaybolur, DB'ye yazılmaz)
+      if (!state.tool && e.shiftKey) {
+        const pane = engine.paneAtY(chart.g, y);
+        if (!pane) return false;
+        const pg = engine.paneGeo(chart.g, pane);
+        if (!pg) return false;
+        const pt = resolvePoint(chart, pg, x, y);
+        if (!pt) return false;
+        state.draft = engine.createItem('measure', pt, { ...pt }, { pane, iv: pane !== 'price' ? chart.iv : null });
+        state.draftChart = chart;
+        state.quickRuler = true;
+        redrawAll();
+        return true;
+      }
+
       // A) Aktif çizim aracı varsa: yeni çizim başlat veya bitir (fiyat veya alt gösterge bölmesi)
       if (state.tool) {
         if (state.draft) {
@@ -391,13 +477,20 @@
           const pg = engine.paneGeo(targetChart.g, state.draft.pane);
           if (!pg) return false;
           const cy = clamp(y, pg.clipTop, pg.clipBot);
-          const pt = engine.screenToPoint(targetChart.data, getIvMs(targetChart), pg, clamp(x, 0, pg.plotW), cy);
+          const pt = resolvePoint(targetChart, pg, clamp(x, 0, pg.plotW), cy);
           if (!pt) return false;
-          state.draft.points[1] = pt;
+          if (state.draft.type === 'long' || state.draft.type === 'short') {
+            const eP = state.draft.points[0].p;
+            state.draft.points[1] = pt;
+            state.draft.points[2] = { t: pt.t, p: eP - (pt.p - eP) * 0.5 };
+          } else {
+            state.draft.points[1] = pt;
+          }
           const done = engine.normalizeItem(state.draft);
           state.draft = null;
           state.draftChart = null;
           state.tool = null;
+          state.snap = null;
           if (done) {
             state.items.push(done);
             state.selectedId = done.id;
@@ -412,13 +505,20 @@
         }
         const pane = engine.paneAtY(chart.g, y);
         if (!pane) return false;
-        const pt = engine.screenToPoint(chart.data, getIvMs(chart), chart.g, x, y, pane);
+        if ((state.tool === 'long' || state.tool === 'short') && pane !== 'price') {
+          toast('Long / Short pozisyon kutusu fiyat grafiğine çizilir');
+          return true;
+        }
+        const pg = engine.paneGeo(chart.g, pane);
+        if (!pg) return false;
+        const pt = resolvePoint(chart, pg, x, y);
         if (!pt) return false;
-        const meta = { pane, iv: pane !== 'price' ? chart.iv : null };
+        const meta = { pane, iv: pane !== 'price' ? chart.iv : null, spanMs: getIvMs(chart) * 10 };
         if (state.tool === 'text') {
           const created = engine.createItem('text', pt, null, { ...meta, text: 'Not' });
           state.items.push(created);
           state.tool = null;
+          state.snap = null;
           state.selectedId = created.id;
           state.selectedChart = chart;
           state.propPinned = null;
@@ -429,7 +529,7 @@
           openPop('text', prop.querySelector('[data-p="text"]'));
           return true;
         }
-        state.draft = engine.createItem(state.tool, pt, { ...pt }, meta);
+        state.draft = engine.createItem(state.tool, pt, (state.tool === 'long' || state.tool === 'short') ? null : { ...pt }, meta);
         state.draftChart = chart;
         redrawAll();
         return true;
@@ -474,9 +574,26 @@
       if (state.draft && state.draftChart === chart && chart.g && chart.data.length) {
         const pg = engine.paneGeo(chart.g, state.draft.pane);
         if (!pg) return false;
-        const pt = engine.screenToPoint(chart.data, getIvMs(chart), pg, clamp(e.offsetX, 0, pg.plotW), clamp(e.offsetY, pg.clipTop, pg.clipBot));
-        if (pt) { state.draft.points[1] = pt; redrawAll(); }
+        const pt = resolvePoint(chart, pg, clamp(e.offsetX, 0, pg.plotW), clamp(e.offsetY, pg.clipTop, pg.clipBot));
+        if (pt) {
+          if (state.draft.type === 'long' || state.draft.type === 'short') {
+            const eP = state.draft.points[0].p;
+            state.draft.points[1] = pt;
+            state.draft.points[2] = { t: pt.t, p: eP - (pt.p - eP) * 0.5 };
+          } else {
+            state.draft.points[1] = pt;
+          }
+          redrawAll();
+        }
         return true;
+      }
+      if (state.tool && state.magnet && chart.g && chart.data.length && e.offsetY <= chart.g.bot1 + 3) {
+        const pg = engine.paneGeo(chart.g, 'price');
+        resolvePoint(chart, pg, e.offsetX, e.offsetY);
+        redrawAll();
+      } else if (state.snap && state.snap.chart === chart) {
+        state.snap = null;
+        redrawAll();
       }
       return false;
     }
@@ -518,20 +635,39 @@
         it.points = D.origScreen.map((s, idx) => engine.screenToPoint(ch.data, ivMs, pg, s.x + dx, s.y + dy) || D.origPts[idx]);
       } else {
         const s = D.origScreen[D.index];
-        const np = engine.screenToPoint(ch.data, ivMs, pg, s.x + dx, clamp(s.y + dy, pg.clipTop, pg.clipBot));
-        if (np) it.points[D.index] = np;
+        const np = resolvePoint(ch, pg, s.x + dx, clamp(s.y + dy, pg.clipTop, pg.clipBot));
+        if (np) {
+          it.points[D.index] = np;
+          // Long/Short pozisyonda TP (1) veya SL (2) sağ kenarı birlikte hizalı kalsın
+          if ((it.type === 'long' || it.type === 'short') && (D.index === 1 || D.index === 2)) {
+            const other = D.index === 1 ? 2 : 1;
+            it.points[other] = { t: np.t, p: it.points[other].p };
+          }
+        }
       }
       positionProp();
       redrawAll();
     });
 
     window.addEventListener('mouseup', () => {
+      if (state.quickRuler) {
+        state.quickRuler = false;
+        state.draft = null;
+        state.draftChart = null;
+        state.snap = null;
+        redrawAll();
+        return;
+      }
       const D = state.editDrag;
       if (!D) return;
       state.editDrag = null;
+      state.snap = null;
       if (D.moved) {
         const it = state.items.find(x => x.id === D.id);
-        if (it) persistItem(it);
+        if (it) {
+          persistItem(it);
+          if (typeof onDrawingChange === 'function') onDrawingChange(it);
+        }
       }
       positionProp();
     });
@@ -539,6 +675,11 @@
     window.addEventListener('keydown', e => {
       const tag = e.target && e.target.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.altKey && !e.metaKey) {
+        toggleMagnet();
+        toast(state.magnet ? '🧲 Mıknatıs açık (fitile yapış)' : 'Mıknatıs kapalı');
+        return;
+      }
       if (e.key === 'Escape') {
         if (popKind) { closePop(); return; }
         if (state.draft) { state.draft = null; state.draftChart = null; redrawAll(); return; }
@@ -562,6 +703,8 @@
         selectedId: state.selectedId,
         hidden: state.hidden,
         chartIv: chart.iv,
+        capital: state.capital,
+        snap: state.snap && state.snap.chart === chart ? state.snap : null,
       });
       if (state.selectedChart === chart && state.selectedId && !state.propPinned) {
         positionProp();
@@ -569,7 +712,7 @@
     }
 
     syncDockUI();
-    return { load, drawChart, onChartMouseDown, onChartMouseMove, onChartDblClick, cursorFor, isBusy: () => !!(state.tool || state.editDrag) };
+    return { load, drawChart, onChartMouseDown, onChartMouseMove, onChartDblClick, cursorFor, toggleMagnet, isBusy: () => !!(state.tool || state.editDrag || state.quickRuler) };
   }
 
   globalThis.TerminalDrawingUI = { create };

@@ -3,7 +3,7 @@
 // terminal.cjs içinden /api/t/cizim (GET, POST, DELETE) uçları için çağrılır.
 // Testler: node db/test-drawing.cjs
 
-const TYPES = new Set(['trend', 'arrow', 'measure', 'text']);
+const TYPES = new Set(['trend', 'arrow', 'measure', 'text', 'long', 'short']);
 const STYLES = new Set(['solid', 'dashed', 'dotted']);
 const IVS = new Set(['5m', '15m', '1h', '4h', '1d', '1w', '1M']);
 const MAX_PER_SYM = 200;
@@ -38,7 +38,7 @@ function validateItem(raw) {
   if (!id) throw err(400, 'Geçersiz çizim kimliği');
   const type = String(raw.type || '');
   if (!TYPES.has(type)) throw err(400, 'Geçersiz çizim türü');
-  const need = type === 'text' ? 1 : 2;
+  const need = type === 'text' ? 1 : (type === 'long' || type === 'short') ? 3 : 2;
   if (!Array.isArray(raw.points) || raw.points.length !== need) throw err(400, 'Geçersiz çizim noktaları');
   const points = raw.points.map(pt => {
     const t = Number(pt && pt.t), p = Number(pt && pt.p);
@@ -48,13 +48,20 @@ function validateItem(raw) {
   const lw = Math.round(Number(raw.lineWidth));
   const lineWidth = Number.isFinite(lw) ? Math.min(6, Math.max(1, lw)) : 2;
   const lineStyle = STYLES.has(raw.lineStyle) ? raw.lineStyle : 'solid';
-  const color = cleanColor(raw.color, type === 'measure' ? '#73d5a5' : '#facc15');
+  const color = cleanColor(raw.color, type === 'measure' || type === 'long' ? '#73d5a5' : type === 'short' ? '#ff8990' : '#facc15');
   const textColor = cleanColor(raw.textColor, '#eeebe5');
   const text = String(raw.text == null ? '' : raw.text).slice(0, 200);
   const locked = raw.locked === true;
   const pane = cleanPane(raw.pane);
   const iv = pane !== 'price' && IVS.has(raw.iv) ? raw.iv : null;
-  return { id, type, pane, iv, points, color, textColor, lineWidth, lineStyle, text, locked };
+  const out = { id, type, pane, iv, points, color, textColor, lineWidth, lineStyle, text, locked };
+  if (type === 'long' || type === 'short') {
+    const lev = Math.round(Number(raw.leverage));
+    out.leverage = Number.isFinite(lev) ? Math.min(125, Math.max(1, lev)) : 10;
+    const mg = Number(raw.margin);
+    out.margin = Number.isFinite(mg) && mg >= 0 ? Math.min(1e8, Math.round(mg * 100) / 100) : 0;
+  }
+  return out;
 }
 
 function create() {

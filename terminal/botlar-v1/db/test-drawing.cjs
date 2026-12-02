@@ -202,6 +202,29 @@ function mockCtx() {
     assert.ok(ctx.calls.some(([fn, a]) => fn === 'rect' && a[1] === 220));
   });
 
+  await test('Mıknatıs (snapToCandle) ve Long/Short 5x-10x pozisyon hesabı', () => {
+    const x5 = D.timeToX(candles, iv, g, candles[5][0]);
+    const yHigh5 = D.priceToY(g, candles[5][2]);
+    const sn = D.snapToCandle(candles, iv, g, x5 + 3, yHigh5 - 3, 16);
+    assert.ok(sn && sn.snapped === true);
+    assert.equal(sn.point.t, candles[5][0]);
+    assert.equal(sn.point.p, candles[5][2]); // mum 5'in fitil tepesi (High)
+
+    const lng = D.createItem('long', { t: candles[2][0], p: 100 }, { t: candles[10][0], p: 105 }, { sl: 98, leverage: 10, margin: 200 });
+    assert.equal(lng.points.length, 3);
+    assert.equal(lng.leverage, 10);
+    const calc = D.calcPosition(lng);
+    assert.equal(Math.round(calc.tpPct * 100) / 100, 5);
+    assert.equal(Math.round(calc.tpRoe * 100) / 100, 50);
+    assert.equal(Math.round(calc.tpUsd * 100) / 100, 100);
+    assert.equal(Math.round(calc.slRoe * 100) / 100, -20);
+    assert.equal(Math.round(calc.rr * 100) / 100, 2.5);
+
+    const ctx = mockCtx();
+    D.drawAll(ctx, [lng], null, candles, iv, g, { selectedId: lng.id, snap: sn });
+    assert.ok(ctx.calls.some(([fn, a]) => fn === 'fillText' && String(a[0]).includes('LONG 10x')));
+  });
+
   console.log('\nVeritabanı API (cizim.cjs + terminal.cjs)');
 
   await test('doğrulama: geçersiz sembol/tür/nokta → 400', async () => {

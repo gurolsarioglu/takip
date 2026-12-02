@@ -1,0 +1,180 @@
+/* Botlar Terminal — taşınabilir canlı pozisyon takip düğmesi ve Kasa entegrasyonu paneli */
+.pos-dock {
+  position: fixed;
+  z-index: 66;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
+  border-radius: 10px;
+  background: #14171c;
+  border: 1px solid #2b303a;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .58);
+  color: var(--tx, #eeebe5);
+  font: 12px/1.2 "Bahnschrift", "Trebuchet MS", sans-serif;
+  user-select: none;
+  touch-action: none;
+}
+:root[data-theme="black"] .pos-dock,
+:root[data-theme="black"] .pos-panel {
+  background: #0b0c0e;
+  border-color: #262930;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .88);
+}
+
+.pos-grip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 28px;
+  color: #6b7280;
+  cursor: grab;
+  border-radius: 5px;
+}
+.pos-grip:hover { color: var(--tx, #eeebe5); }
+.pos-grip:active { cursor: grabbing; }
+
+.pos-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, .04);
+  color: var(--tx, #eeebe5);
+  font: 600 12px "Bahnschrift", "Trebuchet MS", sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pos-btn:hover { background: rgba(255, 255, 255, .08); border-color: var(--up, #73d5a5); }
+.pos-btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.pos-pill {
+  display: none;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font: 700 11px var(--mono, monospace);
+}
+.pos-pill.show { display: inline-flex; }
+.pos-pill.up { background: rgba(34, 201, 147, .2); color: #73d5a5; }
+.pos-pill.dn { background: rgba(246, 70, 93, .22); color: #ff8990; }
+
+.pos-panel {
+  position: fixed;
+  z-index: 68;
+  display: none;
+  flex-direction: column;
+  width: 368px;
+  max-width: calc(100vw - 16px);
+  max-height: min(520px, calc(100vh - 80px));
+  border-radius: 11px;
+  background: #14171c;
+  border: 1px solid #2b303a;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .72);
+  color: var(--tx, #eeebe5);
+  font: 12px/1.35 "Bahnschrift", "Trebuchet MS", sans-serif;
+  overflow: hidden;
+}
+.pos-panel.open { display: flex; }
+
+.pos-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-bottom: 1px solid #242830;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--acc, #dda479);
+}
+.pos-head span { color: var(--mut, #9a9a9a); font-weight: 400; letter-spacing: 0; text-transform: none; }
+
+.pos-form {
+  display: grid;
+  grid-template-columns: 78px 1fr 78px 66px;
+  gap: 5px;
+  padding: 8px 10px;
+  border-bottom: 1px solid #242830;
+  background: rgba(255, 255, 255, .02);
+}
+.pos-form select,
+.pos-form input {
+  height: 27px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid #2b303a;
+  background: #0a0c0f;
+  color: var(--tx, #eeebe5);
+  font: 11.5px var(--mono, monospace);
+  min-width: 0;
+}
+.pos-form .pos-note { grid-column: 1 / 4; font-family: "Bahnschrift", sans-serif; }
+.pos-form .pos-add {
+  height: 27px;
+  border-radius: 5px;
+  border: 1px solid #22c993;
+  background: #22c993;
+  color: #041b12;
+  font: 700 11.5px "Bahnschrift", sans-serif;
+  cursor: pointer;
+}
+.pos-form .pos-add:hover { filter: brightness(1.08); }
+
+.pos-body {
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  scrollbar-width: thin;
+}
+.pos-empty { color: var(--mut, #9a9a9a); font-size: 11.5px; padding: 6px 4px; }
+
+.pos-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 9px;
+  border-radius: 8px;
+  border: 1px solid #242830;
+  background: rgba(255, 255, 255, .025);
+  cursor: pointer;
+}
+.pos-item:hover { border-color: var(--acc, #dda479); background: rgba(255, 255, 255, .04); }
+.pos-top { display: flex; align-items: center; gap: 6px; }
+.pos-sym { font: 700 13px var(--mono, monospace); color: #fff; }
+.pos-badge {
+  font: 700 10px var(--mono, monospace);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.pos-badge.long { background: rgba(34, 201, 147, .2); color: #73d5a5; }
+.pos-badge.short { background: rgba(246, 70, 93, .22); color: #ff8990; }
+.pos-pnl { margin-left: auto; font: 700 12.5px var(--mono, monospace); }
+.pos-pnl.up { color: #73d5a5; }
+.pos-pnl.dn { color: #ff8990; }
+.pos-meta { font: 11px var(--mono, monospace); color: var(--mut, #b2aba0); }
+.pos-acts { display: flex; gap: 5px; }
+.pos-acts button {
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 5px;
+  border: 1px solid #2b303a;
+  background: rgba(255, 255, 255, .04);
+  color: var(--tx, #eeebe5);
+  font: 600 11px "Bahnschrift", sans-serif;
+  cursor: pointer;
+}
+.pos-acts .pos-close {
+  border-color: rgba(221, 164, 121, .55);
+  background: rgba(221, 164, 121, .14);
+  color: #ffdfc2;
+  flex: 1;
+}
+.pos-acts .pos-close:hover { background: rgba(221, 164, 121, .26); }
+.pos-acts .pos-del:hover { border-color: #f6465d; color: #ff8990; }

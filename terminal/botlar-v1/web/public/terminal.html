@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="/terminal-ek.css">
 <link rel="stylesheet" href="/drawing-ui.css">
 <link rel="stylesheet" href="/alarm-ui.css">
+<link rel="stylesheet" href="/position-overlay.css">
 </head>
 <body>
 <header class="workspace-top">
@@ -16,6 +17,7 @@
   <a class="btn" href="/">← Sinyaller</a>
   <div class="sum" id="sum" role="group" aria-label="Seçili sözleşme ve piyasa verileri"></div>
   <span class="warn" id="warn" role="status" style="display:none"></span>
+  <button class="kbd-btn" id="kbdBtn" type="button" title="Klavye kısayolları (?)">?</button>
   <button class="theme-btn" id="themeBtn" type="button" title="Tema değiştir: Siyah ekran / Koyu">● Siyah</button>
 </header>
 <div class="wrap" id="workspace">
@@ -58,6 +60,19 @@
   </aside>
 </div>
 <div class="tip" id="tip"></div>
+<div class="kbd-modal" id="kbdModal" role="dialog" aria-label="Klavye kısayolları">
+  <h3>Klavye Kısayolları <button type="button" id="kbdClose" style="border:0;background:none;color:var(--mut);padding:0 4px">×</button></h3>
+  <table>
+    <tr><td><kbd>↑</kbd> / <kbd>↓</kbd></td><td>Listede önceki / sonraki coin</td></tr>
+    <tr><td><kbd>1</kbd>–<kbd>4</kbd></td><td>Grafiği büyüt / 4'lü düzene dön</td></tr>
+    <tr><td><kbd>Shift</kbd> + Sürükle</td><td>Geçici % Ölçüm cetveli</td></tr>
+    <tr><td><kbd>Alt</kbd> + <kbd>A</kbd></td><td>İmleçteki seviyeye hızlı alarm</td></tr>
+    <tr><td><kbd>M</kbd></td><td>Mıknatıs (fitile yapış) aç / kapat</td></tr>
+    <tr><td><kbd>Delete</kbd></td><td>Seçili çizimi sil</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>Aktif aracı / paneli kapat</td></tr>
+    <tr><td><kbd>?</kbd></td><td>Bu kısayol penceresini aç / kapat</td></tr>
+  </table>
+</div>
 <script src="/indicator-engine.js"></script>
 <script src="/terminal-indicators.js"></script>
 <script src="/workspace.js"></script>
@@ -65,11 +80,12 @@
 <script src="/drawing-ui.js"></script>
 <script src="/alarm-engine.js"></script>
 <script src="/alarm-ui.js"></script>
+<script src="/position-overlay.js"></script>
 <script src="/signal-panel.js" id="signal-panel-script"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
-let DRW = null, ALM = null;
+let DRW = null, ALM = null, POS = null;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const COL = {};
@@ -574,6 +590,7 @@ class Chart {
     }
     if (K && DRW) DRW.drawChart(this);
     if (K && ALM) ALM.drawChart(this);
+    if (K && POS) POS.drawChart(this);
     if (!K && vmax > 0) this.text('$' + fmtBig(vmax), plotW + 4, top2 + 6, COL.mut);
     // artı imleci
     if (hov >= 0) {
@@ -1168,6 +1185,7 @@ function select(sym) {
   signalPanel?.setSymbol(sym);
   DRW?.load(sym);
   ALM?.onSymbolChange();
+  POS?.onSymbolChange();
 }
 async function checkVer() { try { const v = await api('/api/version'); $('#ver').textContent = 'V' + v.version; if (S.stamp && S.stamp !== v.stamp) location.reload(); S.stamp = v.stamp; } catch (e) { } }
 // Binance'e giden yoklamalar sınır beklemesinde ve sekme gizliyken durur; yerel uçlar (sinyal, sürüm) yalnız sekme gizliyken durur.
@@ -1177,6 +1195,7 @@ function loop() {
   { const ti = $('#tapeIn'); if (ti && !document.hidden && (!ti.innerHTML || Date.now() - S.tapeAt > 120e3)) renderTape(); }
   renderWarn(); const cd = $('#cd'); if (cd) cd.textContent = cdText(S.coin && S.coin.nextFunding); const cd2 = $('#cd2'); if (cd2) cd2.textContent = cdText(S.coin && S.coin.nextFunding);
   ALM?.checkLive();
+  POS?.onLiveTick();
   if (document.hidden) return;
   const now = Date.now(), pz = paused();
   for (const t of Object.values(TASKS)) if (now >= t.next && !t.busy && (t.local || !pz)) { t.next = now + t.ms; t.busy = true; Promise.resolve().then(t.fn).catch(() => { }).finally(() => { t.busy = false; }); }
@@ -1199,15 +1218,6 @@ buildPanes(); buildOi(); renderLay(); applyCols();
 $('#market-summary').addEventListener('toggle', () => { if ($('#market-summary').open) { renderOz(); loop(); } });
 $('#oz').addEventListener('click', e => { if (e.target.closest('.cc-pop')) openCardWin(); });
 globalThis.TerminalWorkspace?.mount({ root: $('#workspace'), grid: $('#grid'), store });
-if (globalThis.TerminalDrawingUI && globalThis.TerminalDrawings) {
-  DRW = globalThis.TerminalDrawingUI.create({
-    engine: globalThis.TerminalDrawings,
-    getCharts: () => P.map(p => p.ch),
-    getIvMs: ch => IVMS[ch.iv] || 300e3,
-    store,
-    api,
-  });
-}
 if (globalThis.TerminalAlarmUI && globalThis.TerminalAlarms) {
   ALM = globalThis.TerminalAlarmUI.create({
     engine: globalThis.TerminalAlarms,
@@ -1217,6 +1227,64 @@ if (globalThis.TerminalAlarmUI && globalThis.TerminalAlarms) {
     onSelectSymbol: select,
     store,
     api,
+  });
+}
+if (globalThis.TerminalDrawingUI && globalThis.TerminalDrawings) {
+  DRW = globalThis.TerminalDrawingUI.create({
+    engine: globalThis.TerminalDrawings,
+    getCharts: () => P.map(p => p.ch),
+    getIvMs: ch => IVMS[ch.iv] || 300e3,
+    store,
+    api,
+    onTrendAlarm: it => ALM?.toggleTrendAlarm(it),
+    hasTrendAlarm: id => !!ALM?.hasTrendAlarm(id),
+    onDrawingChange: it => ALM?.syncDrawingPoints(it),
+    onDrawingDelete: id => ALM?.deleteByDrawing(id),
+  });
+}
+if (globalThis.TerminalPositions) {
+  POS = globalThis.TerminalPositions.create({
+    getCharts: () => P.map(p => p.ch),
+    getSymbol: () => S.sym,
+    getLivePrice: () => S.livePx,
+    onSelectSymbol: select,
+    store,
+    api,
+  });
+}
+// #5 Trader klavye kısayolları: ↑/↓ coin gez, 1–4 grafik büyüt, Alt+A hızlı alarm, ? yardım
+{
+  const kbdModal = $('#kbdModal');
+  const toggleKbd = force => kbdModal?.classList.toggle('open', force != null ? force : !kbdModal.classList.contains('open'));
+  $('#kbdBtn')?.addEventListener('click', () => toggleKbd());
+  $('#kbdClose')?.addEventListener('click', () => toggleKbd(false));
+  window.addEventListener('keydown', e => {
+    const tag = e.target && e.target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
+    if (e.key === 'Escape' && kbdModal?.classList.contains('open')) { toggleKbd(false); return; }
+    if (e.key === '?' && !e.ctrlKey && !e.altKey && !e.metaKey) { e.preventDefault(); toggleKbd(); return; }
+    if (e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'a' || e.key === 'A')) {
+      if (ALM?.quickAlarmAtCursor()) e.preventDefault();
+      return;
+    }
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      const rows = [...document.querySelectorAll('#wl .row[data-s]')];
+      if (!rows.length) return;
+      e.preventDefault();
+      const idx = rows.findIndex(r => r.dataset.s === S.sym);
+      const next = e.key === 'ArrowDown' ? (idx < 0 ? 0 : (idx + 1) % rows.length) : (idx <= 0 ? rows.length - 1 : idx - 1);
+      const target = rows[next];
+      if (target && target.dataset.s) {
+        select(target.dataset.s);
+        target.scrollIntoView({ block: 'nearest' });
+      }
+      return;
+    }
+    if (e.key >= '1' && e.key <= '4') {
+      const p = P[Number(e.key) - 1];
+      if (p && p.maxButton) { e.preventDefault(); p.maxButton.click(); }
+    }
   });
 }
 mountSignals();

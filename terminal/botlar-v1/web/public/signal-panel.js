@@ -11,6 +11,38 @@
   const setText = (node, value) => { if (node.textContent !== value) node.textContent = value; };
   let instance = 0;
 
+  // Saf "Yorulma (Ters Yön)" sınıflandırıcısı (M1 / M1 Premium ham mesaj alanlarından):
+  // Aşırı RSI + ters yönde Divergence / WT Cross çakışmalarını öne çıkarır.
+  function classifyYorulma(item) {
+    if (!item || (item.dir !== 'up' && item.dir !== 'down')) {
+      return { yorulma: false, reverseSide: null, score: 0, label: '', reasons: [] };
+    }
+    const text = String(item.text || '');
+    const hasDiv = /Divergence:\s*[^\n]*✅/i.test(text);
+    const hasWt = /WT Cross:\s*[^\n]*(?:🟢|🔴)/i.test(text);
+    let hasExtremeRsi = /RSI:[^\n]*(?:❗️|⚠️)/i.test(text);
+    if (!hasExtremeRsi && item.rsi && typeof item.rsi === 'object') {
+      const vals = Object.values(item.rsi).map(Number).filter(Number.isFinite);
+      hasExtremeRsi = item.dir === 'down' ? vals.some(v => v <= 30) : vals.some(v => v >= 70);
+    }
+    const hasStar = text.includes('⭐️') || text.includes('⭐');
+    const reasons = [];
+    if (hasDiv) reasons.push('Div');
+    if (hasWt) reasons.push('WT');
+    if (hasExtremeRsi) reasons.push('RSI');
+    if (hasStar) reasons.push('⭐');
+    const score = (hasDiv ? 1 : 0) + (hasWt ? 1 : 0) + (hasExtremeRsi ? 1 : 0);
+    const yorulma = (hasDiv || hasWt) && score >= 2;
+    const reverseSide = item.dir === 'down' ? 'LONG' : 'SHORT';
+    return {
+      yorulma,
+      reverseSide,
+      score,
+      label: yorulma ? `🔥 Ters ${reverseSide}` : '',
+      reasons,
+    };
+  }
+
   function mount({ root, api, getSymbol, onSelectSymbol }) {
     const doc = root.ownerDocument, win = doc.defaultView;
     const prefix = `terminal-sp-${++instance}`;
@@ -68,7 +100,9 @@
     controls.setAttribute('aria-label', 'Sinyal kaynağı');
     const live = button('sp-mode sp-live', 'Canlı', () => switchMode('live'));
     const archive = button('sp-mode sp-archive', 'Arşiv', () => switchMode('archive'));
-    controls.append(live, archive);
+    const yorulmaBtn = button('sp-mode sp-yorulma', '🔥 Yorulma', () => toggleYorulma());
+    yorulmaBtn.title = 'Yalnızca yorulma (ters yön: Divergence / WT Cross + aşırı RSI) sinyallerini göster';
+    controls.append(live, archive, yorulmaBtn);
     const status = make('p', 'sp-status');
     status.setAttribute('role', 'status');
     const list = make('ul', 'sp-list');
@@ -96,7 +130,7 @@
     });
 
     const headers = new Map(), rows = new Map();
-    let bot = '', mode = 'live', symbol = symbolOf(getSymbol()), opened = null;
+    let bot = '', mode = 'live', symbol = symbolOf(getSymbol()), opened = null, onlyYorulma = false;
     let registryReady = false, registryError = false, loaded = false, loadError = false;
     let stream = null, renderedEpoch = null, health = null, lastOk = null;
     let archiveCursor = null, archiveJob = null, archiveRetry = null, archiveCapped = false;
@@ -130,6 +164,7 @@
       if (mode === 'archive' && archiveCapped) notes.push(`Gösterim sınırı: ${ARCHIVE_CAP} kayıt.`);
       status.setAttribute('data-tone', tone);
       setText(status, notes.join(' '));
+      yorulmaBtn.setAttribute('aria-pressed', String(onlyYorulma));
       const hideMore = mode !== 'archive' || (!archiveCursor && !archiveRetry);
       const focusWasMore = doc.activeElement === more;
       more.hidden = hideMore;
@@ -160,6 +195,18 @@
       if (mode === next) return;
       mode = next;
       changeFilter();
+    }
+
+    function applyYorulmaFilter() {
+      yorulmaBtn.setAttribute('aria-pressed', String(onlyYorulma));
+      for (const row of rows.values()) {
+        row.node.hidden = onlyYorulma && !row.yorulmaInfo?.yorulma;
+      }
+    }
+
+    function toggleYorulma() {
+      onlyYorulma = !onlyYorulma;
+      applyYorulmaFilter();
     }
 
     function changeFilter() {
@@ -223,7 +270,9 @@
       row.time = make('time', 'sp-time');
       row.symbol = make('span', 'sp-symbol');
       row.dir = make('span', 'sp-dir');
-      row.select.append(row.time, row.symbol, row.dir);
+      row.yorulma = make('span', 'sp-ybadge');
+      row.yorulma.hidden = true;
+      row.select.append(row.time, row.symbol, row.dir, row.yorulma);
       row.text = make('div', 'sp-text');
       row.node.append(row.select, row.text);
       return row;
@@ -232,12 +281,22 @@
     function updateRow(row, item) {
       const direction = item.dir === 'up' ? 'Yukarı' : item.dir === 'down' ? 'Aşağı' : 'Yönsüz';
       row.item = item;
+      const yInfo = classifyYorulma(item);
+      row.yorulmaInfo = yInfo;
       row.time.dateTime = new Date(item.t).toISOString();
       row.select.title = `${item.symbol} · ${row.time.dateTime}`;
       setText(row.time, shortTime(item.t));
       setText(row.symbol, item.symbol);
       setText(row.dir, direction);
       row.dir.setAttribute('data-dir', item.dir === 'up' || item.dir === 'down' ? item.dir : 'none');
+      row.yorulma.hidden = !yInfo.yorulma;
+      if (yInfo.yorulma) {
+        setText(row.yorulma, yInfo.label);
+        row.yorulma.setAttribute('data-rev', yInfo.reverseSide === 'LONG' ? 'long' : 'short');
+        row.yorulma.title = `Yorulma (${yInfo.reasons.join(' + ')})`;
+      }
+      row.node.classList.toggle('is-yorulma', yInfo.yorulma);
+      row.node.hidden = onlyYorulma && !yInfo.yorulma;
       row.select.setAttribute('aria-label', `${item.symbol} grafiğini aç · ${shortTime(item.t)} · ${direction}`);
       if (row.shown !== item.text) { row.shown = item.text; richText(row.text, item.text || 'Mesaj metni yok.'); }
       markCurrent(row);
@@ -428,5 +487,7 @@
     return { setSymbol };
   }
 
-  global.TerminalSignalPanel = { mount };
+  const exported = { mount, classifyYorulma };
+  global.TerminalSignalPanel = exported;
+  if (typeof module === 'object' && module.exports) module.exports = exported;
 })(typeof window === 'undefined' ? globalThis : window);

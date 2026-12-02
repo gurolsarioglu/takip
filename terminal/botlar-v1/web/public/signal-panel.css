@@ -200,3 +200,21 @@
 }
 #signal-panel .sp-text b { font-weight: 700; }
 #signal-panel .sp-text code { color: var(--sp-copper); }
+
+/* #4 Yorulma (Ters Yön) süzgeci ve rozeti */
+#signal-panel .sp-yorulma { margin-left: auto; }
+#signal-panel .sp-yorulma[aria-pressed='true'] {
+  color: #fde68a;
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, .2);
+}
+#signal-panel .sp-ybadge {
+  margin-left: auto;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font: 700 10px Consolas, monospace;
+  white-space: nowrap;
+}
+#signal-panel .sp-ybadge[data-rev='long'] { background: rgba(34, 201, 147, .22); color: #73d5a5; border: 1px solid rgba(34, 201, 147, .45); }
+#signal-panel .sp-ybadge[data-rev='short'] { background: rgba(246, 70, 93, .22); color: #ff8990; border: 1px solid rgba(246, 70, 93, .45); }
+#signal-panel .sp-row.is-yorulma .sp-text { border-inline-start-color: #f59e0b; }

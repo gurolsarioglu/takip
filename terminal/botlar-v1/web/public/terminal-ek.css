@@ -82,3 +82,14 @@
 :root[data-theme="black"] .oz .bar { background: #0d0d0d; }
 :root[data-theme="black"] .splitter::before { background: #262626; opacity: .8; }
 :root[data-theme="black"] .splitter::after { background: #4a3d34; }
+
+/* #5 Kısayol yardım penceresi */
+.kbd-btn { font-size: 12px; font-weight: 700; padding: 3px 8px; }
+.kbd-modal { position: fixed; z-index: 80; right: 14px; top: 52px; width: 320px; max-width: calc(100vw - 24px); padding: 11px 13px; border-radius: 10px; background: #14171c; border: 1px solid #2b303a; box-shadow: 0 12px 32px rgba(0, 0, 0, .75); color: var(--tx); font-size: 12px; display: none; }
+:root[data-theme="black"] .kbd-modal { background: #0b0c0e; border-color: #262930; }
+.kbd-modal.open { display: block; }
+.kbd-modal h3 { margin: 0 0 8px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--acc); display: flex; justify-content: space-between; align-items: center; }
+.kbd-modal table { width: 100%; border-collapse: collapse; }
+.kbd-modal td { padding: 3px 0; border-bottom: 1px solid rgba(255, 255, 255, .05); }
+.kbd-modal td:first-child { width: 108px; }
+.kbd-modal kbd { display: inline-block; padding: 1px 5px; border-radius: 4px; background: #1e222a; border: 1px solid #353b48; font: 600 11px var(--mono); color: #fde68a; }

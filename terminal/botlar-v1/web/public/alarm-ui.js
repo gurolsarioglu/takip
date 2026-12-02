@@ -138,6 +138,7 @@
           <option value="rsi">RSI</option>
           <option value="srsi">SRSI</option>
           <option value="wt">WT</option>
+          <option value="wt_cross">WT Cross</option>
         </select>
         <select data-fiv title="Zaman dilimi" style="display:none">
           <option value="5m">5dk</option>
@@ -150,7 +151,7 @@
           <option value="above">≥ Yukarı</option>
           <option value="below">≤ Aşağı</option>
         </select>
-        <input type="text" inputmode="decimal" data-ftarget placeholder="Hedef (ör. 70)">
+        <input type="text" inputmode="decimal" data-ftarget placeholder="Hedef (ör. 61500)">
         <button type="submit" class="alm-add">+ Ekle</button>
       </form>
       <div class="alm-body" data-abody></div>`;
@@ -171,10 +172,10 @@
 
     function showBanner(a) {
       state.bannerAlarm = a;
-      const where = a.pane === 'price' ? 'Fiyat' : `${engine.ivLabel(a.iv)} ${engine.paneLabel(a.pane)}`;
-      const sym = a.dir === 'above' ? '≥' : '≤';
+      const d = engine.describeAlarm(a);
+      const valNote = a.triggerVal != null ? ` (anlık: ${esc(engine.fmtVal(a.pane, a.triggerVal))})` : '';
       banner.querySelector('[data-btxt]').innerHTML =
-        `🔔 <b>${esc(a.symbol)}</b> · ${esc(where)} ${sym} <b>${esc(engine.fmtVal(a.pane, a.target))}</b> (anlık: ${esc(engine.fmtVal(a.pane, a.triggerVal))})`;
+        `🔔 <b>${esc(a.symbol)}</b> · ${esc(d.where)} <b>${esc(d.cond)}</b>${valNote}`;
       banner.classList.add('open');
       clearTimeout(state.bannerTm);
       state.bannerTm = setTimeout(() => banner.classList.remove('open'), 12000);
@@ -239,15 +240,38 @@
     const fIv = panel.querySelector('[data-fiv]');
     const fDir = panel.querySelector('[data-fdir]');
     const fTarget = panel.querySelector('[data-ftarget]');
-    fPane.addEventListener('change', () => {
+    function syncFormFields() {
+      const isCross = fPane.value === 'wt_cross';
       fIv.style.display = fPane.value === 'price' ? 'none' : '';
+      fTarget.style.display = isCross ? 'none' : '';
+      fDir.innerHTML = isCross
+        ? '<option value="cross_up">▲ Yukarı Kesişim</option><option value="cross_down">▼ Aşağı Kesişim</option>'
+        : '<option value="above">≥ Yukarı</option><option value="below">≤ Aşağı</option>';
       fTarget.placeholder = fPane.value === 'price' ? 'Fiyat (ör. 61500)' : 'Değer (ör. 70)';
-    });
+    }
+    fPane.addEventListener('change', syncFormFields);
+
+    function currentWtSkipBarT(iv, dir) {
+      const ch = getCharts().find(c => c && c.iv === iv);
+      if (!ch || !ch.data || !ch.data.length || !ch.indicators) return 0;
+      const res = ch.indicators.get('wt');
+      if (!res || !res.marks) return 0;
+      const want = dir === 'cross_up' ? 1 : -1;
+      const lastIdx = ch.data.length - 1;
+      return res.marks[lastIdx] === want ? Number(ch.data[lastIdx][0]) || 0 : 0;
+    }
 
     panel.querySelector('[data-aform]').addEventListener('submit', e => {
       e.preventDefault();
       const sym = getSymbol();
       if (!sym) return;
+      if (fPane.value === 'wt_cross') {
+        const iv = fIv.value, dir = fDir.value;
+        const skipBarT = currentWtSkipBarT(iv, dir);
+        const created = engine.createWtCrossAlarm({ symbol: sym, iv, dir, skipBarT });
+        if (created) addOrUpdate(created);
+        return;
+      }
       const val = Number(String(fTarget.value || '').replace(',', '.'));
       if (!Number.isFinite(val)) { fTarget.focus(); return; }
       const pane = fPane.value;
@@ -338,9 +362,8 @@
       const act = list.filter(x => x.status === 'active').sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
       const rowHtml = a => {
-        const where = a.pane === 'price' ? 'Fiyat' : `${engine.ivLabel(a.iv)} ${engine.paneLabel(a.pane)}`;
-        const sym = a.dir === 'above' ? '≥' : '≤';
-        const dcls = a.dir === 'above' ? 'up' : 'dn';
+        const d = engine.describeAlarm(a);
+        const dcls = d.up ? 'up' : 'dn';
         const sub = a.status === 'triggered'
           ? `Gerçekleşti: ${engine.fmtVal(a.pane, a.triggerVal)} · ${fmtClock(a.triggeredAt)}`
           : `Bekliyor · Kuruldu: ${fmtClock(a.createdAt)}`;
@@ -349,8 +372,8 @@
           <div class="alm-main">
             <div class="alm-top">
               <span class="alm-sym">${esc(a.symbol)}</span>
-              <span class="alm-tag">${esc(where)}</span>
-              <span class="alm-dir ${dcls}">${sym} ${esc(engine.fmtVal(a.pane, a.target))}</span>
+              <span class="alm-tag">${esc(d.where)}</span>
+              <span class="alm-dir ${dcls}">${esc(d.cond)}</span>
             </div>
             <div class="alm-sub">${esc(sub)}</div>
           </div>
@@ -414,6 +437,11 @@
       a.read = false;
       a.triggeredAt = null;
       a.triggerVal = null;
+      if (a.kind === 'wt_cross') a.skipBarT = currentWtSkipBarT(a.iv, a.dir);
+      if (a.kind === 'line') {
+        const lv = engine.lineValueAt(a.points, Date.now());
+        if (Number.isFinite(lv)) a.target = lv;
+      }
       state.announced.delete(a.id);
       addOrUpdate(a);
     }
@@ -437,12 +465,13 @@
       } catch { }
     }
 
-    function triggerLocal(a, val) {
+    function triggerLocal(a, val, extra) {
       if (a.status !== 'active') return;
       a.status = 'triggered';
       a.read = false;
       a.triggeredAt = Date.now();
       a.triggerVal = val;
+      if (extra) Object.assign(a, extra);
       announceTriggered([a]);
       persistAlarm(a);
       syncChrome();
@@ -483,24 +512,93 @@
       finally { state.pollBusy = false; }
     }
 
-    // Açık coinde her canlı fiyat / mum güncellemesinde anlık değerlendir
+    // Açık coinde her canlı fiyat / mum güncellemesinde anlık değerlendir (yatay + trend çizgisi + WT Cross)
     function checkLive() {
       const sym = getSymbol();
       if (!sym || !state.items.length) return;
       const charts = getCharts();
       const lp = getLivePrice();
+      const nowMs = Date.now();
       for (const a of state.items) {
         if (a.status !== 'active' || a.symbol !== sym) continue;
+        if (a.kind === 'wt_cross') {
+          const ch = charts.find(c => c && c.iv === a.iv);
+          if (!ch || !ch.data || !ch.data.length || !ch.indicators) continue;
+          const hit = engine.checkWtCross(a, ch.data, ch.indicators.get('wt'));
+          if (hit) triggerLocal(a, hit.val, { skipBarT: hit.barT });
+          continue;
+        }
         if (a.pane === 'price') {
           const px = Number.isFinite(lp) ? lp : (charts[0] && charts[0].data && charts[0].data.length ? charts[0].data[charts[0].data.length - 1][4] : NaN);
-          if (engine.checkCondition(a, px)) triggerLocal(a, px);
+          if (engine.checkCondition(a, px, nowMs)) {
+            const extra = a.kind === 'line' ? { target: engine.lineValueAt(a.points, nowMs) } : null;
+            triggerLocal(a, px, extra);
+          }
         } else {
           const ch = charts.find(c => c && c.iv === a.iv);
           if (!ch) continue;
           const v = currentValueFor(ch, a.pane);
-          if (engine.checkCondition(a, v)) triggerLocal(a, v);
+          if (engine.checkCondition(a, v, nowMs)) {
+            const extra = a.kind === 'line' ? { target: engine.lineValueAt(a.points, nowMs) } : null;
+            triggerLocal(a, v, extra);
+          }
         }
       }
+    }
+
+    // ---------- Trend çizgisi ↔ Alarm köprüsü ----------
+    function hasTrendAlarm(drawingId) {
+      return !!state.items.find(a => a.status === 'active' && a.kind === 'line' && a.drawingId === drawingId);
+    }
+
+    function toggleTrendAlarm(drawing) {
+      if (!drawing || drawing.type !== 'trend' || !Array.isArray(drawing.points) || drawing.points.length !== 2) return;
+      const existing = state.items.find(a => a.status === 'active' && a.kind === 'line' && a.drawingId === drawing.id);
+      if (existing) {
+        deleteAlarm(existing.id);
+        return;
+      }
+      const sym = getSymbol();
+      if (!sym) return;
+      const charts = getCharts();
+      const ch = drawing.pane === 'price' ? charts[0] : (charts.find(c => c && c.iv === drawing.iv) || charts[0]);
+      const cur = currentValueFor(ch, drawing.pane || 'price');
+      const created = engine.createLineAlarm({
+        symbol: sym,
+        pane: drawing.pane || 'price',
+        iv: drawing.pane && drawing.pane !== 'price' ? (drawing.iv || (ch && ch.iv) || '15m') : null,
+        drawingId: drawing.id,
+        points: drawing.points.map(p => ({ t: p.t, p: p.p })),
+        currentVal: cur,
+      });
+      if (created) addOrUpdate(created);
+    }
+
+    function syncDrawingPoints(drawing) {
+      if (!drawing || drawing.type !== 'trend') return;
+      const a = state.items.find(x => x.status === 'active' && x.kind === 'line' && x.drawingId === drawing.id);
+      if (!a) return;
+      a.points = drawing.points.map(p => ({ t: p.t, p: p.p }));
+      const lv = engine.lineValueAt(a.points, Date.now());
+      if (Number.isFinite(lv)) {
+        a.target = lv;
+        const charts = getCharts();
+        const ch = a.pane === 'price' ? charts[0] : (charts.find(c => c && c.iv === a.iv) || charts[0]);
+        const cur = currentValueFor(ch, a.pane);
+        if (Number.isFinite(cur)) a.dir = lv >= cur ? 'above' : 'below';
+      }
+      addOrUpdate(a);
+    }
+
+    async function deleteByDrawing(drawingId) {
+      const linked = state.items.filter(x => x.drawingId === drawingId);
+      if (!linked.length) return;
+      state.items = state.items.filter(x => x.drawingId !== drawingId);
+      for (const a of linked) state.announced.delete(a.id);
+      syncChrome();
+      if (state.open) renderPanel();
+      redrawAll();
+      try { await api('/api/t/alarm?drawingId=' + encodeURIComponent(drawingId), { method: 'DELETE' }); } catch { }
     }
 
     // ---------- Grafik Etkileşim Köprüsü ----------
@@ -617,7 +715,36 @@
       const sym = getSymbol();
       if (!sym) return;
       const prev = state.preview && state.preview.chart === chart ? state.preview : null;
-      engine.drawAll(chart.ctx, state.items, sym, chart.iv, chart.g, { preview: prev });
+      engine.drawAll(chart.ctx, state.items, sym, chart.iv, chart.g, { preview: prev, candles: chart.data });
+    }
+
+    function quickAlarmAtCursor() {
+      const sym = getSymbol();
+      if (!sym) return false;
+      const ch = getCharts().find(c => c && c.mouse && c.g && c.data && c.data.length);
+      if (!ch) return false;
+      const pane = engine.paneAtY(ch.g, ch.mouse.y);
+      if (!pane) return false;
+      const pg = engine.paneGeo(ch.g, pane);
+      if (!pg) return false;
+      const target = engine.yToVal(pg, ch.mouse.y);
+      const cur = currentValueFor(ch, pane);
+      const created = engine.createAlarm({
+        symbol: sym,
+        pane,
+        iv: pane !== 'price' ? ch.iv : null,
+        target,
+        currentVal: cur,
+      });
+      if (!created) return false;
+      addOrUpdate(created);
+      const d = engine.describeAlarm(created);
+      banner.querySelector('[data-btxt]').innerHTML = `🔔 Alarm kuruldu: <b>${esc(sym)}</b> · ${esc(d.where)} <b>${esc(d.cond)}</b>`;
+      state.bannerAlarm = created;
+      banner.classList.add('open');
+      clearTimeout(state.bannerTm);
+      state.bannerTm = setTimeout(() => banner.classList.remove('open'), 4000);
+      return true;
     }
 
     syncChrome();
@@ -631,6 +758,11 @@
       onChartMouseDown,
       onChartMouseMove,
       cursorFor,
+      hasTrendAlarm,
+      toggleTrendAlarm,
+      syncDrawingPoints,
+      deleteByDrawing,
+      quickAlarmAtCursor,
       onSymbolChange: () => { if (state.open) renderPanel(); redrawAll(); },
     };
   }

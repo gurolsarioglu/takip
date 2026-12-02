@@ -29,6 +29,10 @@ function mockDb() {
       return [];
     }
     if (sql.startsWith('DELETE FROM alarmlar WHERE id = $1')) { rows.delete(args[0]); return []; }
+    if (sql.includes("data->>'drawingId' = $1")) {
+      for (const [k, v] of rows) if (v.data.drawingId === args[0]) rows.delete(k);
+      return [];
+    }
     if (sql.includes("status' = 'triggered'") && sql.startsWith('DELETE')) {
       for (const [k, v] of rows) if (v.data.status === 'triggered') rows.delete(k);
       return [];
@@ -119,6 +123,46 @@ function mockCtx() {
     assert.ok(ctx.calls.some(([fn, a]) => fn === 'fillText' && String(a[0]).includes('-60.0')));
   });
 
+  await test('trend çizgisi alarmı: eğime göre ileri ekstrapolasyon, kırılım ve çizim', () => {
+    const t0 = 1796100000000, t1 = t0 + 3600e3, tNow = t0 + 7200e3;
+    const pts = [{ t: t0, p: 100 }, { t: t1, p: 110 }]; // saatte +10 yükselen trend
+    assert.equal(A.lineValueAt(pts, tNow), 120);
+
+    const al = A.createLineAlarm({ symbol: 'SOLUSDT', pane: 'price', drawingId: 'drw_tr1', points: pts, currentVal: 115, atMs: tNow });
+    assert.equal(al.kind, 'line');
+    assert.equal(al.dir, 'above');
+    assert.equal(al.target, 120);
+    assert.equal(A.checkCondition(al, 119.5, tNow), false);
+    assert.equal(A.checkCondition(al, 120.2, tNow), true);
+
+    // RSI alt bölmesinde trend çizgisi + WT Cross rozeti çizimi
+    const wtCross = A.createWtCrossAlarm({ symbol: 'SOLUSDT', iv: '15m', dir: 'cross_up' });
+    const ctx = mockCtx();
+    const gLine = { ...g, L: 0, barW: 20, lo: 90, hi: 130 };
+    const candles = [[t0, 100, 101, 99, 100], [t1, 110, 111, 109, 110]];
+    A.drawAll(ctx, [al, wtCross], 'SOLUSDT', '15m', gLine, { candles, nowMs: tNow });
+    assert.ok(ctx.calls.some(([fn, a]) => fn === 'fillText' && String(a[0]).includes('WT Cross')));
+  });
+
+  await test('WT Cross alarmı: yön kontrolü, skipBarT ve eski mum engeli', () => {
+    const t0 = 1796100000000, iv = 900e3;
+    const candles = [[t0, 1, 2, 1, 1.5], [t0 + iv, 1.5, 2, 1, 1.8], [t0 + 2 * iv, 1.8, 2.2, 1.5, 2.0]];
+    const wtRes = { series: [[-45, -35, -20], [-40, -36, -28]], marks: new Int8Array([0, 0, 1]) };
+
+    // Kurulduğu anda son mumda zaten cross varsa skipBarT ile hemen çalmaz
+    const armedSkip = A.createWtCrossAlarm({ symbol: 'BTCUSDT', iv: '15m', dir: 'cross_up', skipBarT: candles[2][0] });
+    assert.equal(A.checkWtCross(armedSkip, candles, wtRes), null);
+
+    // Yeni kesişim gelince tetiklenir
+    const armed = A.createWtCrossAlarm({ symbol: 'BTCUSDT', iv: '15m', dir: 'cross_up', skipBarT: 0 });
+    const hit = A.checkWtCross(armed, candles, wtRes);
+    assert.ok(hit && hit.hit === true && hit.val === -20 && hit.barT === candles[2][0]);
+
+    // Ters yön (cross_down) tetiklenmez
+    const dn = A.createWtCrossAlarm({ symbol: 'BTCUSDT', iv: '15m', dir: 'cross_down', skipBarT: 0 });
+    assert.equal(A.checkWtCross(dn, candles, wtRes), null);
+  });
+
   console.log('\nAlarm API (alarm.cjs + terminal.cjs)');
 
   await test('doğrulama: geçersiz sembol / yön / hedef → 400, veritabanı yok → 503', async () => {
@@ -180,6 +224,16 @@ function mockCtx() {
     assert.equal(d1.code, 200);
     const g2 = await call('GET', '/api/t/alarm');
     assert.equal(g2.data.items.length, 0);
+
+    // Trend çizgisi alarmı: çizim silinince drawingId ile bağlı alarm da silinir
+    const trAl = A.createLineAlarm({ symbol: 'ETHUSDT', pane: 'price', drawingId: 'd_link_1', points: [{ t: 1796100000000, p: 3000 }, { t: 1796103600000, p: 3050 }], currentVal: 2990, atMs: 1796103600000 });
+    const p2 = await call('POST', '/api/t/alarm', { item: trAl });
+    assert.equal(p2.code, 200);
+    assert.equal(p2.data.item.kind, 'line');
+    const d2 = await call('DELETE', '/api/t/alarm?drawingId=d_link_1');
+    assert.equal(d2.code, 200);
+    const g3 = await call('GET', '/api/t/alarm');
+    assert.equal(g3.data.items.length, 0);
   });
 
   console.log(`\n${pass} geçti, ${fail} kaldı`);

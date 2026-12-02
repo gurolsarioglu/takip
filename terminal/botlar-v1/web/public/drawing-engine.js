@@ -2,11 +2,11 @@
 // Botlar Terminal — saf çizim motoru (DOM bağımsız).
 // Tarayıcıda terminal.html yükler (globalThis.TerminalDrawings); Node testleri require ile çalıştırır.
 (function () {
-  const TYPES = ['measure', 'arrow', 'trend', 'text'];
+  const TYPES = ['measure', 'arrow', 'trend', 'text', 'long', 'short'];
   const STYLES = ['solid', 'dashed', 'dotted'];
   const IVS = new Set(['5m', '15m', '1h', '4h', '1d', '1w', '1M']);
   const PALETTE = ['#facc15', '#38bdf8', '#73d5a5', '#ff8990', '#dda479', '#eeebe5', '#c084fc'];
-  const DEFAULT_COLOR = { trend: '#facc15', arrow: '#38bdf8', measure: '#73d5a5', text: '#eeebe5' };
+  const DEFAULT_COLOR = { trend: '#facc15', arrow: '#38bdf8', measure: '#73d5a5', text: '#eeebe5', long: '#73d5a5', short: '#ff8990' };
   const DEFAULT_TEXT_COLOR = '#eeebe5';
 
   function genId() {
@@ -27,7 +27,7 @@
     if (!raw || typeof raw !== 'object') return null;
     const type = TYPES.includes(raw.type) ? raw.type : null;
     if (!type) return null;
-    const need = type === 'text' ? 1 : 2;
+    const need = type === 'text' ? 1 : (type === 'long' || type === 'short') ? 3 : 2;
     if (!Array.isArray(raw.points) || raw.points.length !== need) return null;
     const points = [];
     for (const pt of raw.points) {
@@ -39,7 +39,7 @@
     const lw = Math.round(Number(raw.lineWidth));
     const pane = cleanPane(raw.pane);
     const iv = pane !== 'price' && IVS.has(raw.iv) ? raw.iv : null;
-    return {
+    const out = {
       id,
       type,
       pane,
@@ -52,10 +52,25 @@
       text: String(raw.text == null ? '' : raw.text).slice(0, 200),
       locked: raw.locked === true,
     };
+    if (type === 'long' || type === 'short') {
+      const lev = Math.round(Number(raw.leverage));
+      out.leverage = Number.isFinite(lev) ? Math.min(125, Math.max(1, lev)) : 10;
+      const mg = Number(raw.margin);
+      out.margin = Number.isFinite(mg) && mg >= 0 ? Math.min(1e8, Math.round(mg * 100) / 100) : 0;
+    }
+    return out;
   }
 
   function createItem(type, p0, p1, opts = {}) {
-    const pts = type === 'text' ? [p0] : [p0, p1 || { ...p0 }];
+    let pts;
+    if (type === 'text') pts = [p0];
+    else if (type === 'long' || type === 'short') {
+      const sgn = type === 'long' ? 1 : -1;
+      const e = p0.p, tp = p1 ? p1.p : e * (1 + sgn * 0.02);
+      const t1 = p1 ? p1.t : p0.t + (opts.spanMs || 3600e3);
+      const sl = opts.sl != null ? opts.sl : e - (tp - e) * 0.5;
+      pts = [p0, { t: t1, p: tp }, { t: t1, p: sl }];
+    } else pts = [p0, p1 || { ...p0 }];
     const pane = cleanPane(opts.pane);
     return normalizeItem({
       id: genId(),
@@ -68,6 +83,8 @@
       lineWidth: opts.lineWidth || (type === 'trend' || type === 'arrow' ? 2 : 1),
       lineStyle: opts.lineStyle || 'solid',
       text: opts.text != null ? opts.text : (type === 'text' ? 'Not' : ''),
+      leverage: opts.leverage || 10,
+      margin: opts.margin || 0,
       locked: false,
     });
   }
@@ -163,6 +180,47 @@
     return { x: timeToX(candles, ivMs, pg, pt.t), y: priceToY(pg, pt.p) };
   }
 
+  // Mıknatıs (Magnet): fiyat alanında fareyi en yakın mumun O/H/L/C fitiline yapıştırır
+  function snapToCandle(candles, ivMs, g, x, y, maxPx = 16) {
+    if (!Array.isArray(candles) || !candles.length || !g || !g.barW) return null;
+    if (g.pane && g.pane !== 'price') return null;
+    const rawIdx = g.L + x / g.barW - 0.5;
+    const idx = Math.round(rawIdx);
+    if (idx < 0 || idx >= candles.length) return null;
+    const r = candles[idx];
+    const cx = (idx - g.L + 0.5) * g.barW;
+    if (Math.abs(x - cx) > Math.max(14, g.barW * 0.8)) return null;
+    let bestP = NaN, bestY = NaN, bestD = maxPx + 1;
+    // Öncelik fitil uçları (H, L), sonra O, C
+    for (const val of [r[2], r[3], r[1], r[4]]) {
+      if (!Number.isFinite(val)) continue;
+      const cy = priceToY(g, val);
+      const d = Math.abs(y - cy);
+      if (d < bestD) { bestD = d; bestP = val; bestY = cy; }
+    }
+    if (!Number.isFinite(bestP) || bestD > maxPx) return null;
+    return { point: { t: r[0], p: bestP }, x: cx, y: bestY, snapped: true };
+  }
+
+  // Long / Short 5x-10x pozisyon hesabı: spot %, kaldıraçlı ROE %, R:R, $ kâr/zarar, tahmini likidasyon
+  function calcPosition(item, fallbackMargin = 0) {
+    if (!item || (item.type !== 'long' && item.type !== 'short') || !Array.isArray(item.points) || item.points.length !== 3) return null;
+    const sgn = item.type === 'long' ? 1 : -1;
+    const entry = item.points[0].p, tp = item.points[1].p, sl = item.points[2].p;
+    const lev = Math.max(1, Math.min(125, Number(item.leverage) || 10));
+    const margin = Number(item.margin) > 0 ? Number(item.margin) : (Number(fallbackMargin) > 0 ? Number(fallbackMargin) : 0);
+    const tpPct = entry > 0 ? sgn * (tp - entry) / entry * 100 : 0;
+    const slPct = entry > 0 ? sgn * (sl - entry) / entry * 100 : 0;
+    const tpRoe = tpPct * lev;
+    const slRoe = slPct * lev;
+    const rr = Math.abs(slPct) > 1e-9 ? Math.abs(tpPct / slPct) : null;
+    const tpUsd = margin > 0 ? margin * (tpRoe / 100) : null;
+    const slUsd = margin > 0 ? margin * (slRoe / 100) : null;
+    const liqDistPct = 95 / lev;
+    const liqPrice = entry > 0 ? entry * (1 - sgn * liqDistPct / 100) : null;
+    return { entry, tp, sl, lev, margin, tpPct, slPct, tpRoe, slRoe, rr, tpUsd, slUsd, liqDistPct, liqPrice };
+  }
+
   // ---------- % Ölçüm hesabı ----------
   function formatDuration(ms) {
     const min = Math.round(Math.abs(ms) / 60e3);
@@ -248,6 +306,12 @@
       } else if (it.type === 'measure') {
         const x0 = Math.min(pts[0].x, pts[1].x), x1 = Math.max(pts[0].x, pts[1].x);
         const y0 = Math.min(pts[0].y, pts[1].y), y1 = Math.max(pts[0].y, pts[1].y);
+        if (mx >= x0 - 6 && mx <= x1 + 6 && my >= y0 - 6 && my <= y1 + 6) {
+          return { item: it, part: 'body' };
+        }
+      } else if (it.type === 'long' || it.type === 'short') {
+        const x0 = Math.min(pts[0].x, pts[1].x), x1 = Math.max(pts[0].x, pts[1].x);
+        const y0 = Math.min(pts[0].y, pts[1].y, pts[2].y), y1 = Math.max(pts[0].y, pts[1].y, pts[2].y);
         if (mx >= x0 - 6 && mx <= x1 + 6 && my >= y0 - 6 && my <= y1 + 6) {
           return { item: it, part: 'body' };
         }
@@ -430,6 +494,58 @@
       lines.forEach((line, idx) => {
         c.fillText(line, bx + padX, by + 4 + lh * (idx + 0.5));
       });
+    } else if (it.type === 'long' || it.type === 'short') {
+      const [pE, pT, pS] = pts;
+      const calc = calcPosition(it, g.capital || 0);
+      const x0 = Math.min(pE.x, pT.x), x1 = Math.max(pE.x, pT.x);
+      const w = Math.max(18, x1 - x0);
+      const fSgn = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
+      const fUsd = v => v == null ? '' : ` · ${v >= 0 ? '+' : '−'}$${Math.abs(v).toFixed(Math.abs(v) >= 100 ? 0 : 1)}`;
+
+      // Yeşil TP kutusu
+      const tpTop = Math.min(pE.y, pT.y), tpH = Math.abs(pT.y - pE.y);
+      c.setLineDash([]);
+      c.fillStyle = 'rgba(34,201,147,0.17)';
+      c.fillRect(x0, tpTop, w, tpH);
+      c.strokeStyle = '#22c993';
+      c.lineWidth = 1;
+      c.strokeRect(x0 + 0.5, tpTop + 0.5, Math.max(0, w - 1), Math.max(0, tpH - 1));
+
+      // Kırmızı SL kutusu
+      const slTop = Math.min(pE.y, pS.y), slH = Math.abs(pS.y - pE.y);
+      c.fillStyle = 'rgba(246,70,93,0.17)';
+      c.fillRect(x0, slTop, w, slH);
+      c.strokeStyle = '#f6465d';
+      c.strokeRect(x0 + 0.5, slTop + 0.5, Math.max(0, w - 1), Math.max(0, slH - 1));
+
+      // Giriş çizgisi
+      c.strokeStyle = '#eeebe5';
+      c.lineWidth = 1.5;
+      c.beginPath();
+      c.moveTo(x0, Math.round(pE.y) + 0.5);
+      c.lineTo(x0 + w, Math.round(pE.y) + 0.5);
+      c.stroke();
+
+      if (calc) {
+        const rrTxt = calc.rr != null ? ` · R:R ${calc.rr.toFixed(2)}` : '';
+        const tpTxt = `TP ${fSgn(calc.tpPct)}% (${calc.lev}x ${fSgn(calc.tpRoe)}% ROE${fUsd(calc.tpUsd)})${rrTxt}`;
+        const slTxt = `SL ${fSgn(calc.slPct)}% (${calc.lev}x ${fSgn(calc.slRoe)}% ROE${fUsd(calc.slUsd)})`;
+        const enTxt = `${it.type === 'long' ? 'LONG' : 'SHORT'} ${calc.lev}x · ${fmtPx(calc.entry)}${calc.liqPrice > 0 ? ` · Liq ~${fmtPx(calc.liqPrice)}` : ''}`;
+
+        const drawPill = (txt, yPos, bg, fg, bd) => {
+          c.font = '600 10.5px "Cascadia Mono",Consolas,monospace';
+          const tw = c.measureText(txt).width + 10, th = 16;
+          const bx = Math.max(4, Math.min(g.plotW - tw - 4, x0 + 4));
+          const by = Math.max(g.clipTop + 2, Math.min(g.clipBot - th - 2, yPos - th / 2));
+          c.fillStyle = bg; c.strokeStyle = bd; c.lineWidth = 1;
+          roundRect(c, bx, by, tw, th, 4); c.fill(); c.stroke();
+          c.fillStyle = fg; c.textAlign = 'left'; c.textBaseline = 'middle';
+          c.fillText(txt, bx + 5, by + th / 2);
+        };
+        drawPill(tpTxt, pT.y < pE.y ? pT.y - 10 : pT.y + 10, 'rgba(10,36,28,0.92)', '#73d5a5', '#22c993');
+        drawPill(slTxt, pS.y > pE.y ? pS.y + 10 : pS.y - 10, 'rgba(48,14,20,0.92)', '#ff8990', '#f6465d');
+        drawPill(enTxt, pE.y, 'rgba(14,16,22,0.92)', '#facc15', '#52525b');
+      }
     }
 
     if (selected) {
@@ -515,6 +631,7 @@
     for (const [key, entries] of groups) {
       const pg = paneGeo(g, key);
       if (!pg) continue;
+      if (opt.capital > 0) pg.capital = opt.capital;
       ctx.save();
       ctx.beginPath();
       ctx.rect(0, pg.clipTop, pg.plotW, Math.max(1, pg.clipBot - pg.clipTop));
@@ -522,6 +639,21 @@
       for (const { it, isDraft } of entries) {
         drawOne(ctx, it, candles, ivMs, pg, isDraft || it.id === selectedId, isDraft);
       }
+      ctx.restore();
+    }
+
+    // Mıknatıs odak halkası (fiyat alanında fitile yapışma göstergesi)
+    if (opt.snap && Number.isFinite(opt.snap.x) && Number.isFinite(opt.snap.y)) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(opt.snap.x, opt.snap.y, 6, 0, Math.PI * 2);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(opt.snap.x, opt.snap.y, 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fill();
       ctx.restore();
     }
 
@@ -552,6 +684,8 @@
     yToPrice,
     screenToPoint,
     pointToScreen,
+    snapToCandle,
+    calcPosition,
     calcMeasure,
     formatDuration,
     fmtPx,
