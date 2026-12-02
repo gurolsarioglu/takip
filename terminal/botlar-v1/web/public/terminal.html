@@ -47,16 +47,20 @@
       <h2 class="rail-head" id="watchlist-title">İzleme listesi</h2>
       <div class="addb"><input id="addq" aria-label="Coin ara veya listeye ekle" placeholder="Coin ekle (ör. SOL)" autocomplete="off" spellcheck="false"><div class="sugg" id="sugg"></div></div>
       <div class="modes"><button data-mode="all">Tümü</button><button data-mode="mine">Listem</button><div class="dd"><button id="colb" aria-controls="colm" aria-expanded="false" title="Listede görünecek sütunlar">Sütunlar ▾</button><div class="ddm" id="colm"></div></div></div>
+      <div class="radar-bar" id="radarBar" role="group" aria-label="Fırsat radarı"></div>
       <div class="linfo" id="linfo"></div>
       <div class="aerr" id="aerr" role="status"></div>
       <div class="lh" id="lh" role="group" aria-label="Sıralama"></div>
       <div class="wl" id="wl"></div>
     </section>
+    <details class="mtf-box" id="mtf-box" open><summary class="rail-head">MTF Matrisi<span class="mtf-sum" id="mtfSum"></span></summary><div class="mtf-wrap" id="mtfGrid"></div></details>
     <details class="market-summary" id="market-summary" open><summary class="rail-head">Piyasa özeti</summary><div class="oz" id="oz"></div></details>
-    <section id="signal-panel" aria-label="Bot sinyalleri">
-      <h2 class="rail-head">Bot sinyalleri</h2>
-      <p class="lnote">Sinyal paneli kullanılamıyor.</p>
-    </section>
+    <details class="signals-box" id="signals-box" open>
+      <summary class="rail-head">Bot sinyalleri</summary>
+      <section id="signal-panel" aria-label="Bot sinyalleri">
+        <p class="lnote">Sinyal paneli kullanılamıyor.</p>
+      </section>
+    </details>
   </aside>
 </div>
 <div class="tip" id="tip"></div>
@@ -81,11 +85,15 @@
 <script src="/alarm-engine.js"></script>
 <script src="/alarm-ui.js"></script>
 <script src="/position-overlay.js"></script>
+<script src="/flow-overlay.js"></script>
+<script src="/radar-filter.js"></script>
+<script src="/mtf-matrix.js"></script>
+<script src="/popout-dock.js"></script>
 <script src="/signal-panel.js" id="signal-panel-script"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
-let DRW = null, ALM = null, POS = null;
+let DRW = null, ALM = null, POS = null, POPOUT = null;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const COL = {};
@@ -106,6 +114,7 @@ function applyTheme(t, redraw = true) {
   const btn = $('#themeBtn');
   if (btn) { btn.textContent = mode === 'black' ? '● Siyah' : '◐ Koyu'; btn.classList.toggle('on', mode === 'black'); }
   try { localStorage.setItem('v1.t.theme', JSON.stringify(mode)); } catch (e) { }
+  POPOUT?.applyTheme();
   if (redraw) for (const c of HUB.charts) c.requestDraw();
 }
 { let saved = 'black'; try { const v = localStorage.getItem('v1.t.theme'); if (v != null) saved = JSON.parse(v); } catch (e) { } applyTheme(saved, false); }
@@ -121,6 +130,24 @@ const cleanSym = v => { const s = String(v || '').toUpperCase().replace(/[^A-Z0-
 const short = s => s.endsWith('USDT') && s.length > 4 ? s.slice(0, -4) : s;
 const p2 = n => String(n).padStart(2, '0');
 const trDate = t => new Date(t + TR);
+function barCountdown(barOpenMs, tf, nowMs = Date.now()) {
+  if (!Number.isFinite(barOpenMs) || !tf) return '';
+  let end;
+  if (tf === '1M') {
+    let dt = new Date(barOpenMs);
+    end = Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth() + 1, 1);
+    while (nowMs >= end) { dt = new Date(end); end = Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth() + 1, 1); }
+  } else {
+    const step = IVMS[tf];
+    if (!step) return '';
+    end = barOpenMs + step;
+    if (nowMs >= end) end = barOpenMs + (Math.floor((nowMs - barOpenMs) / step) + 1) * step;
+  }
+  const sec = Math.max(0, Math.floor((end - nowMs) / 1000));
+  if (sec >= 86400) return `${Math.floor(sec / 86400)}g ${p2(Math.floor((sec % 86400) / 3600))}s`;
+  if (sec >= 3600) return `${p2(Math.floor(sec / 3600))}:${p2(Math.floor((sec % 3600) / 60))}:${p2(sec % 60)}`;
+  return `${p2(Math.floor(sec / 60))}:${p2(sec % 60)}`;
+}
 function fmtT(t, iv, full) {
   const d = trDate(t), dm = `${p2(d.getUTCDate())}.${p2(d.getUTCMonth() + 1)}`;
   if (iv === '1M') return `${p2(d.getUTCMonth() + 1)}.${d.getUTCFullYear()}`;
@@ -303,7 +330,7 @@ class Chart {
     this.W = W; this.H = H; this.dpr = dpr; this.cv.width = Math.max(1, Math.round(W * dpr)); this.cv.height = Math.max(1, Math.round(H * dpr)); this.cv.style.width = W + 'px'; this.cv.style.height = H + 'px';
   }
   setData(rows, keep) {
-    const old = this.data, ov = this.view; this.data = rows || []; this.aw = 0;
+    const old = this.data, ov = this.view; this.data = rows || []; if (!keep) this.aw = 0;
     this.indicators?.setCandles(this.data, this.iv);
     if (keep && ov && old.length && this.data.length) {
       if (this.follow) this.view = { w: ov.w, r: this.data.length + (ov.r - old.length) };
@@ -412,8 +439,12 @@ class Chart {
     const ticks = []; for (let k = Math.ceil(lo / step), ke = Math.floor(hi / step); k <= ke && ticks.length < 50; k++) { const p = k * step; ticks.push([p, fmtA(p)]); }
     let li = n - 1; if (!K) while (li > 0 && d[li][2] == null) li--;
     const last = d[li], lastV = K ? last[4] : last[2], lastS = lastV == null ? '' : K ? fmtPx(lastV) : '$' + fmtBig(lastV);
-    let need = c.measureText(lastS).width; for (const t of ticks) need = Math.max(need, c.measureText(t[1]).width);
-    need = Math.max(46, Math.ceil(need) + 14); if (need > this.aw || need < this.aw - 12) this.aw = need;
+    const cdS = K && last ? barCountdown(last[0], this.iv) : '';
+    let need = c.measureText(lastS).width;
+    if (cdS) need = Math.max(need, c.measureText(cdS).width);
+    if (K) for (const q of [last[1], last[2], last[3]]) if (q != null) need = Math.max(need, c.measureText(fmtPx(q)).width);
+    for (const t of ticks) need = Math.max(need, c.measureText(t[1]).width);
+    need = Math.max(46, Math.ceil(need) + 14); if (need > this.aw) this.aw = need;
     const aw = this.aw, plotW = W - aw, barW = plotW / v.w, X = i => (i - L + 0.5) * barW;
     this.g = { L, barW, plotW, plotH, i0, i1, top1, bot1, top2, bot2, lo, hi, PL, PH, PT: K ? PT : null, room };
     // ızgara + fiyat ekseni
@@ -579,14 +610,41 @@ class Chart {
       });
     }
     this.g.panes = panes;
-    // son değer çizgisi
+    // son değer çizgisi + mum kapanış geri sayımı
     if (lastV != null) {
-      const y = Y(lastV), col = K ? (last[4] >= last[1] ? COL.up : COL.dn) : COL.acc;
+      const y = Y(lastV), up = K ? last[4] >= last[1] : true, col = K ? (up ? COL.up : COL.dn) : COL.acc;
       if (y >= top1 - 2 && y <= bot1 + 2) { c.strokeStyle = col; c.globalAlpha = .7; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(0, Math.round(y) + 0.5); c.lineTo(plotW, Math.round(y) + 0.5); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; }
-      let yp = clamp(y, top1, bot1);
+      const hasCd = !!(K && cdS);
+      let yp = clamp(y, top1 + 8, hasCd ? Math.max(top1 + 8, bot1 - 22) : bot1 - 8);
       const dv = TCON && T.dema ? I.dema[n - 1] : NaN;
-      if (isN(dv)) { let yd = clamp(Y(dv), top1, bot1); if (Math.abs(yd - yp) < 17) { const sg = yd <= yp ? -1 : 1, m = (yd + yp) / 2; yd = m + sg * 8.5; yp = m - sg * 8.5; } this.label(fmtPx(dv), plotW + 1, yd, '#facc15', '#1a1300'); }
-      this.label(lastS, plotW + 1, yp, col, '#fff');
+      if (isN(dv)) {
+        let yd = clamp(Y(dv), top1 + 8, bot1 - 8);
+        const pTop = yp - 8, pBot = hasCd ? yp + 22 : yp + 8;
+        if (yd + 8 > pTop && yd - 8 < pBot) {
+          const aboveY = pTop - 9, belowY = pBot + 9;
+          if (Y(dv) <= y) yd = aboveY >= top1 + 8 ? aboveY : Math.min(bot1 - 8, belowY);
+          else yd = belowY <= bot1 - 8 ? belowY : Math.max(top1 + 8, aboveY);
+        }
+        this.label(fmtPx(dv), plotW + 1, yd, '#facc15', '#1a1300');
+      }
+      if (hasCd) {
+        const w = Math.max(c.measureText(lastS).width, c.measureText(cdS).width) + 8;
+        const bx = Math.round(plotW + 1), bw = Math.ceil(w);
+        c.fillStyle = col; c.fillRect(bx, Math.round(yp - 8), bw, 16);
+        this.text(lastS, bx + 4, yp, '#fff');
+        c.fillStyle = up ? '#173d2f' : '#4a1b22'; c.fillRect(bx, Math.round(yp + 8), bw, 14);
+        c.strokeStyle = col; c.strokeRect(bx + 0.5, Math.round(yp + 8) + 0.5, bw - 1, 13);
+        c.font = '10px "Cascadia Mono",Consolas,monospace';
+        this.text(cdS, bx + 4, yp + 15, '#f0f0f0');
+        c.font = FONT;
+      } else {
+        this.label(lastS, plotW + 1, yp, col, '#fff');
+      }
+    }
+    if (K && globalThis.TerminalFlowOverlay && (T0.liq || T0.big)) {
+      globalThis.TerminalFlowOverlay.drawAll(c, d, IVMS[this.iv], this.g, {
+        liq: S.liqC, big: S.big, showLiq: !!T0.liq, showBig: !!T0.big, hits: this.hits,
+      });
     }
     if (K && DRW) DRW.drawChart(this);
     if (K && ALM) ALM.drawChart(this);
@@ -632,8 +690,8 @@ class Chart {
 }
 
 // ---------- Uygulama durumu ----------
-const S = { flow: [], flowSince: 0, big: [], liqC: [], gliq: null, oiHist: [], tapeAt: 0, uiS: null, markAt: 0, es: null, liveAt: 0, livePx: null, liveDir: 0, uiT: null, uni: null, uniErr: '', mode: store.get('mode', 'all') === 'mine' ? 'mine' : 'all', filt: '', dlOnly: false, shown: [], sym: null, list: [], listErr: '', listOk: false, tick: null, tickErr: '', coin: null, coinErr: '', gen: 0, oiGen: 0,
-  tfs: store.get('tfs', LAYOUTS.kisa.slice()), oiP: store.get('oiP', '5m'), panes: Object.assign({ cvd: true, me: false, fr: false, oi: false, tp: false }, Object.fromEntries([...INDICATOR_PANELS].map(([id, panel]) => [id, panel.enabled])), store.get('ind', true) === false ? { rsi: false, srsi: false, wt: false } : {}, store.get('panes', {})), son: null, frIv: null, ob: null, tc: Object.assign({ bs: true, tp: false, mx: true, dv: true, rib: false, rb: false, sr: true }, store.get('tc', {})), sigOn: store.get('sig', true), sigM1: store.get('m1', false),
+const S = { flow: [], flowSince: 0, big: [], liqC: [], gliq: null, oiHist: [], tapeAt: 0, uiS: null, markAt: 0, es: null, liveAt: 0, livePx: null, liveDir: 0, uiT: null, uni: null, uniErr: '', mode: store.get('mode', 'all') === 'mine' ? 'mine' : 'all', radar: null, filt: '', dlOnly: false, shown: [], sym: null, list: [], listErr: '', listOk: false, tick: null, tickErr: '', coin: null, coinErr: '', gen: 0, oiGen: 0,
+  tfs: store.get('tfs', LAYOUTS.kisa.slice()), oiP: store.get('oiP', '5m'), panes: Object.assign({ cvd: true, me: false, fr: false, oi: false, tp: false }, Object.fromEntries([...INDICATOR_PANELS].map(([id, panel]) => [id, panel.enabled])), store.get('ind', true) === false ? { rsi: false, srsi: false, wt: false } : {}, store.get('panes', {})), son: null, frIv: null, ob: null, tc: Object.assign({ bs: true, tp: false, mx: true, dv: true, rib: false, rb: false, sr: true, liq: true, big: true }, store.get('tc', {})), sigOn: store.get('sig', true), sigM1: store.get('m1', false),
   cols: (store.get('cols', null) || ['px', 'chg', 'b5', 'fr']).filter(k => ['px', 'chg', 'vol', 'm5', 'b5', 'v5', 'fr', 'lq'].includes(k)), zt: null, sort: { k: null, dir: 1 }, pauseUntil: 0, bots: {}, sigs: [], stamp: null, max: -1, oiRows: [] };
 if (!Array.isArray(S.tfs) || S.tfs.length !== 4 || !S.tfs.every(t => TFS.includes(t))) S.tfs = LAYOUTS.kisa.slice();
 if (!PERIODS.includes(S.oiP)) S.oiP = '5m';
@@ -659,6 +717,7 @@ function buildPanes() {
       p.el.classList.toggle('max', active);
       p.maxButton.setAttribute('aria-pressed', active);
     }
+    renderMtf();
   };
   for (let i = 0; i < 4; i++) {
     const el = document.createElement('div'); el.className = 'pane'; el.dataset.i = i;
@@ -679,7 +738,7 @@ function buildPanes() {
 }
 function setTf(p, tf) {
   p.tf = tf; S.tfs[p.i] = tf; store.set('tfs', S.tfs); p.el.querySelector('select').value = tf;
-  p.ch.iv = tf; p.loaded = false; p.gen++; p.busy = false; p.tbusy = false; p.oldDone = p.ch.oldDone = false; p.oldBusy = false; p.ch.loadingOld = false; p.ch.err = ''; p.ch.msg = 'Yükleniyor…'; p.ch.signals = curSigs(); p.ch.setData([]); p.ch.ext = null; p.tnext = 0; p.next = 0; if (S.sym) chartFull(p);
+  p.ch.iv = tf; p.loaded = false; p.gen++; p.busy = false; p.tbusy = false; p.oldDone = p.ch.oldDone = false; p.oldBusy = false; p.ch.loadingOld = false; p.ch.err = ''; p.ch.msg = 'Yükleniyor…'; p.ch.signals = curSigs(); p.ch.setData([]); p.ch.ext = null; p.tnext = 0; p.next = 0; scheduleMtf(); if (S.sym) chartFull(p);
 }
 async function chartFull(p) {
   if (!S.sym) return;
@@ -688,7 +747,7 @@ async function chartFull(p) {
   try {
     const rows = await api(`/api/t/klines?symbol=${sym}&interval=${tf}&limit=500`);
     if (g !== S.gen || pg !== p.gen) return;
-    p.ch.err = ''; p.ch.msg = rows.length ? '' : 'Bu coin için veri yok'; p.ch.setData(rows); p.loaded = rows.length > 0; p.oldDone = p.ch.oldDone = rows.length < 500; renderSum();
+    p.ch.err = ''; p.ch.msg = rows.length ? '' : 'Bu coin için veri yok'; p.ch.setData(rows); p.loaded = rows.length > 0; p.oldDone = p.ch.oldDone = rows.length < 500; renderSum(); scheduleMtf();
   } catch (e) { if (g !== S.gen || pg !== p.gen) return; p.ch.err = errText(e); p.ch.requestDraw(); }
   finally { if (pg === p.gen) p.busy = false; }
 }
@@ -697,7 +756,7 @@ async function chartLive(p) {
   try {
     const rows = await api(`/api/t/klines?symbol=${S.sym}&interval=${p.tf}&limit=3`);
     if (g !== S.gen || pg !== p.gen) return;
-    p.ch.err = ''; p.ch.merge(rows); if (p.i === 0 || p === fastest()) renderSum();
+    p.ch.err = ''; p.ch.merge(rows); if (p.i === 0 || p === fastest()) renderSum(); scheduleMtf();
   } catch (e) { if (g !== S.gen || pg !== p.gen) return; p.ch.err = errText(e); p.ch.requestDraw(); }
   finally { if (pg === p.gen) p.busy = false; }
 }
@@ -737,7 +796,7 @@ const periodEnd = (t, tf) => { if (tf === '1M') { const x = new Date(t); return 
 function openLive() {
   if (S.es) { S.es.close(); S.es = null; } if (!S.sym || document.hidden || typeof EventSource === 'undefined') return;
   const sym = S.sym, es = new EventSource(`/api/t/canli?symbol=${sym}`); S.es = es;
-  es.onmessage = e => { if (S.es !== es || S.sym !== sym) return; let k; try { k = JSON.parse(e.data); } catch { return; } if (!k) return; if (k.typ === 'g') { S.gliq = k; return; } if (k.s !== sym) return; if (k.typ === 'm') onMark(k); else if (k.typ === 't') onTicker(k); else if (k.typ === 'l') { S.liqC.push([k.T, k.k, k.usd]); } else onTick(k); };
+  es.onmessage = e => { if (S.es !== es || S.sym !== sym) return; let k; try { k = JSON.parse(e.data); } catch { return; } if (!k) return; if (k.typ === 'g') { S.gliq = k; return; } if (k.s !== sym) return; if (k.typ === 'm') onMark(k); else if (k.typ === 't') onTicker(k); else if (k.typ === 'l') { S.liqC.push([k.T, k.k, k.usd]); if (S.tc.liq) for (const p of P) p.ch.requestDraw(); } else onTick(k); };
   es.onerror = () => { if (S.es === es) { S.liveAt = 0; uiLive(); } };
 }
 function onTick(k) {
@@ -758,6 +817,7 @@ function onTick(k) {
   if (S.tick && S.tick[S.sym]) S.tick[S.sym][0] = k.c;
   if (!was) for (const p of P) p.next = Math.max(p.next, Date.now() + 15e3);
   uiLive();
+  scheduleMtf();
 }
 // funding (saniyede bir) ve 24s özet (saniyede bir): başlık, özet paneli, liste satırı ve Funding alt panelinin tahmini çubuğu
 function onMark(k) {
@@ -791,6 +851,7 @@ async function loadAkis() {
   S.big = r.big.concat(S.big.filter(b => b[0] > lastB)); S.liqC = r.liq.concat(S.liqC.filter(x => x[0] > lastL));
   if (kp.d15 >= 14) S.flowSince = Math.min(S.flowSince || Date.now(), Date.now() - 15 * 60e3);
   S.liqFull = kp.d60 >= 58; S.tapeAt = 0;
+  if (S.tc.liq || S.tc.big) for (const p of P) p.ch.requestDraw();
 }
 function btcItem() {
   const r = S.btc; if (!r || r.length < 17) return '';
@@ -919,7 +980,7 @@ function bindMenu(button, menu, others) {   // others: aynı anda açık kalmama
   document.addEventListener('click', () => show(false));
   b.parentElement.addEventListener('keydown', e => { if (e.key === 'Escape' && m.classList.contains('open')) { show(false); b.focus(); } });
 }
-const TCDEF = [['dema', 'DEMA 9', 'kalın sarı çizgi'], ['bs', 'Buy / Sell', 'TC Range Filter'], ['tp', 'TP / SL çizgileri', 'son Buy/Sell: SL %1, TP %1-2-3'], ['mx', 'Mild X', 'WT(9,12,4) ±53'], ['dv', 'Uyumsuzluk ▲▼', 'WT fraktal'], ['rib', 'Ribbon', 'SMA 5 / 8'], ['rb', 'Reversal Bands', '±3-6 adım'], ['sr', 'S/R bölgeleri', 'pivot 10']];
+const TCDEF = [['dema', 'DEMA 9', 'kalın sarı çizgi'], ['bs', 'Buy / Sell', 'TC Range Filter'], ['tp', 'TP / SL çizgileri', 'son Buy/Sell: SL %1, TP %1-2-3'], ['mx', 'Mild X', 'WT(9,12,4) ±53'], ['dv', 'Uyumsuzluk ▲▼', 'WT fraktal'], ['rib', 'Ribbon', 'SMA 5 / 8'], ['rb', 'Reversal Bands', '±3-6 adım'], ['sr', 'S/R bölgeleri', 'pivot 10'], ['liq', 'Tasfiyeler 💥', 'likidasyon baloncukları'], ['big', 'Balina İşlemleri 🐋', 'büyük piyasa alım/satım']];
 function renderTc() { $('#tcm').innerHTML = TCDEF.map(([k, nm, ds]) => `<label><input type="checkbox" data-tc="${k}" ${S.tc[k] ? 'checked' : ''}> ${nm}<small>${ds}</small></label>`).join('') + '<div class="ddf"><button data-all="1">Hepsi</button><button data-all="0">Hiçbiri</button></div>'; const k = TCDEF.filter(x => S.tc[x[0]]).length; $('#tcb').textContent = `Katmanlar (${k}/${TCDEF.length}) ▾`; $('#tcb').classList.toggle('on', k > 0); }
 function tcChanged() { store.set('tc', S.tc); renderTc(); for (const p of P) p.ch.requestDraw(); }
 bindMenu('#tcb', '#tcm', ['#pnm', '#colm']);
@@ -1023,20 +1084,30 @@ function renderList() {
     }
     return u[2] && nowT - u[2] < 7 * 864e5 ? { label: 'Yeni', html: '<span class="bd nw" title="Son 7 günde listelendi">YENİ</span>' } : null;
   };
-  const symbolButton = s => {
+  const symbolButton = (s, rb) => {
     const status = badge(s), name = status ? `${s}, ${status.label}` : s;
-    return `<button class="nm" aria-label="${esc(name)}"${s === S.sym ? ' aria-current="true"' : ''}><i>${esc(short(s))}</i>${status?.html || ''}</button>`;
+    const rbHtml = rb ? `<span class="rb ${rb.tone || ''}" title="${esc(rb.tip || '')}">${esc(rb.badge)}</span>` : '';
+    return `<button class="nm" aria-label="${esc(name)}"${s === S.sym ? ' aria-current="true"' : ''}><i>${esc(short(s))}</i>${rbHtml}${status?.html || ''}</button>`;
   };
   const cells = s => cols.map(k => cell(s, k)).join('');
   if (all) {
     const keys = U ? Object.keys(U) : Object.keys(T), f = S.filt, dl = U ? keys.filter(s => U[s][1]) : [];
-    const arr = sortRows(keys.filter(s => (!f || s.includes(f)) && (!S.dlOnly || (U && U[s][1]))).map((s, i) => ({ s, i })), true);
+    const baseKeys = keys.filter(s => (!f || s.includes(f)) && (!S.dlOnly || (U && U[s][1])));
+    let arr, rbMap = null;
+    if (S.radar && globalThis.TerminalRadar) {
+      const ranked = globalThis.TerminalRadar.filterAndRank(S.radar, baseKeys, { tick: T, zt: S.zt }) || [];
+      rbMap = new Map(ranked.map(r => [r.s, r]));
+      arr = ranked.map((r, i) => ({ s: r.s, i }));
+    } else {
+      arr = sortRows(baseKeys.map((s, i) => ({ s, i })), true);
+    }
     S.shown = arr.map(r => r.s);
     const inList = new Set(S.list);
     $('#wl').innerHTML = (S.uniErr && !U ? `<div class="lnote bad">Coin listesi alınamadı: ${esc(S.uniErr)}<br>Fiyat listesindeki coinler gösteriliyor; delist bilgisi yok.</div>` : '')
-      + arr.map(({ s }) => `<div class="row ${s === S.sym ? 'sel' : ''} ${U && U[s] && U[s][1] ? 'dl' : ''}" data-s="${esc(s)}" title="${esc(s)}">${symbolButton(s)}${cells(s)}<button class="st ${inList.has(s) ? 'on' : ''}" data-star="${esc(s)}" aria-label="${esc(s)} ${inList.has(s) ? 'Listemden çıkar' : 'Listeme ekle'}" title="${inList.has(s) ? 'Listemden çıkar' : 'Listeme ekle'}">${inList.has(s) ? '★' : '☆'}</button></div>`).join('')
-      + (!arr.length ? `<div class="lnote">${keys.length ? 'Eşleşen coin yok.' : 'Coin listesi yükleniyor…'}</div>` : '') + (S.tickErr ? `<div class="lnote bad">Fiyatlar güncellenemedi: ${esc(S.tickErr)}</div>` : '');
-    $('#linfo').innerHTML = `<span>${U ? S.uni.n : keys.length} coin${f || S.dlOnly ? ' · ' + arr.length + ' gösteriliyor' : ''}</span>` + (dl.length ? `<button class="chip ${S.dlOnly ? 'on' : ''}" id="dlchip" aria-pressed="${S.dlOnly}" title="Yalnız delist olacakları göster / hepsini göster">⚠ ${dl.length} delist</button>` : '') + zInfo();
+      + arr.map(({ s }) => `<div class="row ${s === S.sym ? 'sel' : ''} ${U && U[s] && U[s][1] ? 'dl' : ''}" data-s="${esc(s)}" title="${esc(s)}">${symbolButton(s, rbMap && rbMap.get(s))}${cells(s)}<button class="st ${inList.has(s) ? 'on' : ''}" data-star="${esc(s)}" aria-label="${esc(s)} ${inList.has(s) ? 'Listemden çıkar' : 'Listeme ekle'}" title="${inList.has(s) ? 'Listemden çıkar' : 'Listeme ekle'}">${inList.has(s) ? '★' : '☆'}</button></div>`).join('')
+      + (!arr.length ? `<div class="lnote">${keys.length ? (S.radar ? 'Bu radarda şu an eşleşen coin yok.' : 'Eşleşen coin yok.') : 'Coin listesi yükleniyor…'}</div>` : '') + (S.tickErr ? `<div class="lnote bad">Fiyatlar güncellenemedi: ${esc(S.tickErr)}</div>` : '');
+    const radDef = S.radar && globalThis.TerminalRadar ? globalThis.TerminalRadar.RADARS.find(x => x.id === S.radar) : null;
+    $('#linfo').innerHTML = `<span>${U ? S.uni.n : keys.length} coin${f || S.dlOnly || S.radar ? ' · ' + arr.length + (radDef ? ' ' + radDef.label : ' gösteriliyor') : ''}</span>` + (dl.length ? `<button class="chip ${S.dlOnly ? 'on' : ''}" id="dlchip" aria-pressed="${S.dlOnly}" title="Yalnız delist olacakları göster / hepsini göster">⚠ ${dl.length} delist</button>` : '') + zInfo();
   } else {
   const dlMine = U ? S.list.filter(s => !U[s] || U[s][1]).length : 0;
   $('#linfo').innerHTML = `<span>${S.list.length} coin</span>` + (dlMine ? `<span style="color:var(--dn);font-weight:600">⚠ ${dlMine} delist / kalkmış</span>` : '') + zInfo();
@@ -1062,8 +1133,8 @@ function renderList() {
     (row?.querySelector('.' + focusKind) || row?.querySelector('.nm') || $('#addq')).focus({ preventScroll: true });
   }
 }
-function zInfo() { const z = S.zt; if (!S.cols || !S.cols.some(k => COLD[k] && COLD[k].z)) return ''; if (!z) return '<span class="zinfo">5 dk verisi bekleniyor…</span>'; const m = (z.at - z.since) / 60e3; return m < 5 ? `<span class="zinfo" title="5 dk sütunları sayfa açıldığından beri toplanıyor">5 dk verisi: ${Math.max(0, m).toFixed(0)}/5 dk</span>` : ''; }
-async function loadZt() { if (!S.cols.some(k => COLD[k] && COLD[k].z)) return; try { S.zt = await api('/api/t/tarama'); } catch (e) { } renderList(); }
+function zInfo() { const z = S.zt; if (!S.radar && (!S.cols || !S.cols.some(k => COLD[k] && COLD[k].z))) return ''; if (!z) return '<span class="zinfo">5 dk verisi bekleniyor…</span>'; const m = (z.at - z.since) / 60e3; return m < 5 ? `<span class="zinfo" title="5 dk sütunları sayfa açıldığından beri toplanıyor">5 dk verisi: ${Math.max(0, m).toFixed(0)}/5 dk</span>` : ''; }
+async function loadZt() { if (!S.radar && !S.cols.some(k => COLD[k] && COLD[k].z)) return; try { S.zt = await api('/api/t/tarama'); } catch (e) { } renderList(); }
 // ---------- İzleme listesi: sütunlar (V1.15.0) ----------
 // 24s sütunları ticker'dan (20 sn); 5 dk sütunları, funding ve tasfiye /api/t/tarama'dan (sunucu Binance akışlarından toplar, 5 sn'de bir sorulur).
 const ZI = { m5: 0, b5: 1, v5: 2, fr: 3 };
@@ -1120,7 +1191,22 @@ async function listAct(action, sym) {
   try { S.list = await api('/api/t/izleme', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action, symbol: sym }) }); S.listErr = ''; S.listOk = true; renderList(); return true; }
   catch (e) { $('#aerr').textContent = (action === 'ekle' ? 'Eklenemedi: ' : 'Çıkarılamadı: ') + e.message; return false; }
 }
-document.querySelectorAll('.modes [data-mode]').forEach(b => b.onclick = () => { S.mode = b.dataset.mode; store.set('mode', S.mode); S.filt = ''; S.dlOnly = false; $('#addq').value = ''; $('#sugg').classList.remove('open'); $('#wl').scrollTop = 0; renderList(); });
+document.querySelectorAll('.modes [data-mode]').forEach(b => b.onclick = () => { S.mode = b.dataset.mode; S.radar = null; store.set('mode', S.mode); S.filt = ''; S.dlOnly = false; $('#addq').value = ''; $('#sugg').classList.remove('open'); $('#wl').scrollTop = 0; renderRadarBar(); renderList(); });
+function renderRadarBar() {
+  const bar = $('#radarBar'), R = globalThis.TerminalRadar;
+  if (!bar || !R) return;
+  bar.innerHTML = R.RADARS.map(r => `<button type="button" data-rad="${r.id}" class="${S.radar === r.id ? 'on' : ''}" aria-pressed="${S.radar === r.id}" title="${esc(r.title)}">${r.label}</button>`).join('');
+}
+$('#radarBar')?.addEventListener('click', e => {
+  const b = e.target.closest('[data-rad]'); if (!b) return;
+  const id = b.dataset.rad;
+  S.radar = S.radar === id ? null : id;
+  if (S.radar) { S.mode = 'all'; S.dlOnly = false; if (!S.zt) { TASKS.zt.next = 0; loadZt(); } }
+  $('#wl').scrollTop = 0;
+  renderRadarBar();
+  renderList();
+});
+renderRadarBar();
 $('#linfo').addEventListener('click', e => { if (e.target.closest('#dlchip')) { S.dlOnly = !S.dlOnly; $('#wl').scrollTop = 0; renderList(); } });
 // coin ekle kutusu ("Tümü" kipinde arama kutusu olarak çalışır)
 const A = { items: [], sel: 0 };
@@ -1152,23 +1238,27 @@ $('#addq').addEventListener('keydown', e => {
 });
 $('#sugg').addEventListener('mousedown', e => { const d = e.target.closest('[data-i]'); if (d) { e.preventDefault(); addPick(A.items[+d.dataset.i]); } });
 
-// ---------- Coin kartı penceresi (V1.19.0): /kart.html, coin değişince BroadcastChannel ile haber verilir ----------
+// ---------- Adres çubuksuz bağımsız pencereler (Chrome Document PiP + popup yedeği): Coin kartı (/kart.html) + Bot sinyalleri (/sinyal.html) ----------
 const cardBus = (() => { try { return new BroadcastChannel('v1-terminal'); } catch (e) { return null; } })();
-let cardWin = null;
+if (cardBus) cardBus.onmessage = e => { if (e.data && e.data.selectSym) select(e.data.selectSym); };
+POPOUT = globalThis.TerminalPopoutDock ? globalThis.TerminalPopoutDock.create({ store }) : null;
 function openCardWin() {
   if (!S.sym) return;
-  if (cardWin && !cardWin.closed) { try { cardBus?.postMessage({ sym: S.sym }); cardWin.focus(); return; } catch (e) { } }
-  // son konum/boyut (pencerenin kendisi kaydeder); başka ekrandaki konuma açmak tarayıcının pencere yönetimi iznini ister
-  const w = store.get('kartWin', null), ok = w && [w.x, w.y, w.w, w.h].every(Number.isFinite);
-  const f = `popup=yes,width=${ok ? Math.round(clamp(w.w, 280, 1200)) : 380},height=${ok ? Math.round(clamp(w.h, 300, 1400)) : 470}` + (ok ? `,left=${Math.round(w.x)},top=${Math.round(w.y)}` : '');
-  cardWin = window.open(`/kart.html?s=${encodeURIComponent(S.sym)}`, 'botlar-kart', f);
+  if (POPOUT) { POPOUT.open('kart', { sym: S.sym }); return; }
+  window.open(`/kart.html?s=${encodeURIComponent(S.sym)}`, 'botlar-kart', 'popup=yes,width=390,height=480');
+}
+function openBotWin(botId, label) {
+  if (!botId) return;
+  if (POPOUT) { POPOUT.open('sinyal', { bot: botId, label, sym: S.sym || '' }); return; }
+  const qs = `bot=${encodeURIComponent(botId)}${S.sym ? '&sym=' + encodeURIComponent(S.sym) : ''}`;
+  window.open(`/sinyal.html?${qs}`, 'botlar-sig-' + botId, 'popup=yes,width=420,height=660');
 }
 // ---------- Coin seçimi ve yoklama ----------
 let signalPanel = null;
 function mountSignals() {
   const root = $('#signal-panel'), panel = globalThis.TerminalSignalPanel;
   if (root && typeof panel?.mount === 'function') {
-    signalPanel = panel.mount({ root, api, getSymbol: () => S.sym, onSelectSymbol: select });
+    signalPanel = panel.mount({ root, api, getSymbol: () => S.sym, onSelectSymbol: select, onPopoutBot: (id, label) => openBotWin(id, label) });
   }
 }
 function select(sym) {
@@ -1181,7 +1271,7 @@ function select(sym) {
   OI.err = ''; OI.msg = 'Yükleniyor…'; OI.setData([]); S.oiGen++;
   TASKS.coin.next = TASKS.oi.next = TASKS.sig.next = TASKS.ob.next = TASKS.arz.next = 0; S.arz = null;
   S.livePx = null; S.liveAt = 0; S.flow = []; S.flowSince = 0; S.big = []; S.liqC = []; S.oiHist = []; S.tapeAt = 0; S.liqFull = false; openLive(); loadAkis();
-  renderList(); renderSum(); renderOiStats(); renderOz(); loop();
+  renderList(); renderSum(); renderOiStats(); renderOz(); if (typeof renderMtf === 'function') renderMtf(); loop();
   signalPanel?.setSymbol(sym);
   DRW?.load(sym);
   ALM?.onSymbolChange();
@@ -1197,6 +1287,7 @@ function loop() {
   ALM?.checkLive();
   POS?.onLiveTick();
   if (document.hidden) return;
+  for (const p of P) if (p.loaded && p.ch) p.ch.requestDraw();
   const now = Date.now(), pz = paused();
   for (const t of Object.values(TASKS)) if (now >= t.next && !t.busy && (t.local || !pz)) { t.next = now + t.ms; t.busy = true; Promise.resolve().then(t.fn).catch(() => { }).finally(() => { t.busy = false; }); }
   if (!S.sym) return;
@@ -1211,9 +1302,62 @@ function loop() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { for (const t of Object.values(TASKS)) t.next = 0; for (const p of P) p.next = 0; openLive(); loop(); } else if (S.es) { S.es.close(); S.es = null; S.liveAt = 0; } });
 window.addEventListener('resize', () => { for (const c of HUB.charts) c.requestResize(); });
 
+// ---------- Faz 2 #4: 4 Zaman Dilimi (MTF) Gösterge Matrisi ----------
+let mtfTimer = 0;
+function scheduleMtf() {
+  if (mtfTimer) return;
+  mtfTimer = setTimeout(() => { mtfTimer = 0; renderMtf(); }, 350);
+}
+function renderMtf() {
+  const M = globalThis.TerminalMtfMatrix, grid = $('#mtfGrid'), sumEl = $('#mtfSum'), box = $('#mtf-box');
+  if (!M || !grid || !sumEl || !P.length) return;
+  const snapshots = P.map(p => {
+    if (p.ch && p.ch.indDirty && p.ch.data.length) { p.ch.indDirty = false; p.ch.indicators?.setCandles(p.ch.data, p.ch.iv); }
+    return { i: p.i, tf: p.tf, label: TFL[p.tf] || p.tf, data: p.ch.data, indicators: p.ch.indicators };
+  });
+  const m = M.computeMatrix(snapshots);
+  sumEl.textContent = m.summary.label;
+  sumEl.className = 'mtf-sum ' + m.summary.tone;
+  sumEl.title = m.summary.tip;
+  if (box && !box.open) return;
+  let html = '<div class="mtf-grid"><span></span>';
+  for (const col of m.cols) {
+    const isMax = S.max === col.i;
+    html += `<button type="button" class="mtf-th${isMax ? ' is-max' : ''}" data-mtf-i="${col.i}" title="${esc(col.label)} grafiğini büyüt / geri al (kısayol: ${col.i + 1})">${esc(col.label)}</button>`;
+  }
+  for (const row of m.rows) {
+    html += `<span class="mtf-rl">${esc(row.label)}</span>`;
+    row.cells.forEach((cell, idx) => {
+      const isMax = S.max === idx;
+      html += `<button type="button" class="mtf-c ${esc(cell.tone)}${isMax ? ' is-max' : ''}" data-mtf-i="${idx}" title="${esc(cell.tip)}">${esc(cell.text)}</button>`;
+    });
+  }
+  html += '</div>';
+  grid.innerHTML = html;
+}
+
 // ---------- Açılış ----------
 $('#themeBtn')?.addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'black' ? 'dark' : 'black'));
 buildPanes(); buildOi(); renderLay(); applyCols();
+{
+  const mtfBox = $('#mtf-box');
+  if (mtfBox) {
+    mtfBox.open = store.get('mtfOpen', true) !== false;
+    mtfBox.addEventListener('toggle', () => { store.set('mtfOpen', mtfBox.open); if (mtfBox.open) renderMtf(); });
+  }
+  const sigBox = $('#signals-box');
+  if (sigBox) {
+    sigBox.open = store.get('signalsOpen', true) !== false;
+    sigBox.addEventListener('toggle', () => store.set('signalsOpen', sigBox.open));
+  }
+  $('#mtfGrid')?.addEventListener('click', e => {
+    const b = e.target.closest('[data-mtf-i]');
+    if (!b) return;
+    const p = P[Number(b.dataset.mtfI)];
+    if (p && p.maxButton) p.maxButton.click();
+  });
+  renderMtf();
+}
 // V1.19.0: piyasa özeti açılınca hemen doldur; ⧉ → coin kartı ayrı pencerede
 $('#market-summary').addEventListener('toggle', () => { if ($('#market-summary').open) { renderOz(); loop(); } });
 $('#oz').addEventListener('click', e => { if (e.target.closest('.cc-pop')) openCardWin(); });

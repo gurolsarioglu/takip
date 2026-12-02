@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>Bot Sinyalleri · Botlar</title>
+<link rel="stylesheet" href="/workspace.css">
+<link rel="stylesheet" href="/signal-panel.css">
+<link rel="stylesheet" href="/terminal-ek.css">
+<style>
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body { display: flex; flex-direction: column; background: var(--bg); color: var(--tx); }
+  :root[data-theme="black"] body { background: #000000; }
+  .win-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+    flex: 0 0 auto;
+  }
+  :root[data-theme="black"] .win-top { background: #000000; border-bottom-color: #1f1f1f; }
+  .win-dot { width: 3px; height: 16px; border-radius: 1px; background: var(--acc); flex: 0 0 auto; }
+  .win-bot {
+    font: 700 13px "Bahnschrift", "Trebuchet MS", sans-serif;
+    padding: 2px 6px;
+    background: var(--panel2);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    color: var(--tx);
+    max-width: 190px;
+  }
+  .win-sym {
+    margin-left: auto;
+    font: 700 11.5px var(--mono);
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--accent-fill);
+    border: 1px solid rgba(221, 164, 121, .4);
+    color: var(--acc);
+    white-space: nowrap;
+  }
+  .win-hint { font-size: 10.5px; color: var(--mut); white-space: nowrap; }
+  #signal-panel {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border: 0;
+    border-radius: 0;
+    overflow: hidden;
+  }
+  #signal-panel .sp-panel {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border-block-start: 0;
+  }
+  #signal-panel .sp-title { display: none; }
+  #signal-panel .sp-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0 8px 8px;
+  }
+  #signal-panel .sp-list {
+    flex: 1 1 auto;
+    max-height: none;
+    min-height: 0;
+  }
+  /* İkinci ekran okunabilirlik: yazı boyutu kontrolü (yalnız ayrı pencerede aktif) */
+  #signal-panel .sp-controls { align-items: center; }
+  .win-font {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: auto;
+    margin-right: 4px;
+  }
+  .win-font button {
+    min-height: 24px;
+    padding: 2px 6px;
+    border: 1px solid var(--sp-line, #2a2d34);
+    border-radius: 3px;
+    background: var(--sp-wash, #0c0c0c);
+    color: var(--sp-text, #f1e6de);
+    font: 600 11px var(--mono);
+    cursor: pointer;
+  }
+  .win-font button:hover { border-color: var(--acc); color: #fff; }
+  .win-font .win-fs-val { color: var(--acc); min-width: 32px; text-align: center; }
+  #signal-panel .sp-yorulma { margin-left: 0; }
+  #signal-panel .sp-signal { grid-template-columns: auto minmax(0, 1fr) auto; gap: 7px; }
+  #signal-panel .sp-symbol { font-size: calc(var(--win-fs, 12px) + 1px); }
+  #signal-panel .sp-time,
+  #signal-panel .sp-dir { font-size: max(10px, calc(var(--win-fs, 12px) - 1px)); }
+  #signal-panel .sp-text { font-size: var(--win-fs, 12px); line-height: 1.48; }
+  #signal-panel .sp-ybadge { font-size: max(10px, calc(var(--win-fs, 12px) - 1px)); }
+</style>
+</head>
+<body>
+<header class="win-top">
+  <span class="win-dot" aria-hidden="true"></span>
+  <select id="botSel" class="win-bot" aria-label="Bot seç"></select>
+  <span class="win-hint" title="Bir sinyale tıklayınca ana terminal grafiği o coine geçer">Tıkla → Grafik</span>
+  <span class="win-sym" id="curSym" title="Ana terminalde açık coin">—</span>
+</header>
+<section id="signal-panel" aria-label="Bot sinyalleri">
+  <p class="lnote">Yükleniyor…</p>
+</section>
+<script src="/signal-panel.js"></script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('v1.t.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('v1.t.' + k, JSON.stringify(v)); } catch { } },
+};
+function syncTheme() {
+  const mode = store.get('theme', 'black') === 'dark' ? 'dark' : 'black';
+  if (mode === 'black') document.documentElement.dataset.theme = 'black';
+  else delete document.documentElement.dataset.theme;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', mode === 'black' ? '#000000' : '#141617');
+}
+syncTheme();
+window.addEventListener('storage', e => { if (e.key === 'v1.t.theme') syncTheme(); });
+
+const qs = new URLSearchParams(location.search);
+let botId = String(qs.get('bot') || 'm1-premium').trim().toLowerCase().replace(/[^a-z0-9-]/g, '') || 'm1-premium';
+const cleanSym = v => { const s = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return s.length >= 2 && s.length <= 30 ? s : null; };
+let sym = cleanSym(qs.get('sym')) || cleanSym(store.get('sym', null)) || '';
+const botNames = new Map();
+
+function updateHeader() {
+  const nm = botNames.get(botId) || botId;
+  document.title = `${nm} · Botlar`;
+  $('#curSym').textContent = sym ? sym.replace(/USDT$/, '') : '—';
+}
+updateHeader();
+
+const bus = (() => { try { return new BroadcastChannel('v1-terminal'); } catch { return null; } })();
+
+async function api(url, opt) {
+  const r = await fetch(url, { cache: 'no-store', ...(opt || {}) });
+  const b = await r.json().catch(() => null);
+  if (!r.ok) throw new Error((b && b.error) || 'HTTP ' + r.status);
+  return b;
+}
+
+const panel = globalThis.TerminalSignalPanel.mount({
+  root: $('#signal-panel'),
+  api,
+  initialBot: botId,
+  singleBot: true,
+  getSymbol: () => sym,
+  onSelectSymbol: nextSym => {
+    const clean = cleanSym(nextSym);
+    if (!clean) return;
+    sym = clean;
+    updateHeader();
+    panel?.setSymbol(clean);
+    try { bus?.postMessage({ selectSym: clean }); } catch { }
+  },
+  onBotsLoaded: list => {
+    const sel = $('#botSel');
+    sel.replaceChildren();
+    for (const b of list) {
+      if (!b || !b.id) continue;
+      botNames.set(b.id, b.name || b.id);
+      const opt = document.createElement('option');
+      opt.value = b.id;
+      opt.textContent = b.name || b.id;
+      sel.append(opt);
+    }
+    if (botNames.has(botId)) sel.value = botId;
+    else if (sel.options.length) { botId = sel.options[0].value; sel.value = botId; }
+    updateHeader();
+  },
+});
+
+// Yazı boyutu ayarı (10px–20px, localStorage 'v1.t.sigFont' kalıcı ve çoklu pencereler arası senkron)
+const FS_MIN = 10, FS_MAX = 20, FS_DEF = 12;
+function clampFs(v) { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(FS_MAX, Math.max(FS_MIN, n)) : FS_DEF; }
+let fontSize = clampFs(store.get('sigFont', FS_DEF));
+let fsValBtn = null;
+function applyFontSize(next, save) {
+  fontSize = clampFs(next);
+  document.documentElement.style.setProperty('--win-fs', fontSize + 'px');
+  if (fsValBtn) fsValBtn.textContent = fontSize + 'px';
+  if (save) store.set('sigFont', fontSize);
+}
+function mountFontControls() {
+  if ($('#signal-panel .win-font')) return true;
+  const controls = $('#signal-panel .sp-controls');
+  if (!controls) return false;
+  const yorulma = controls.querySelector('.sp-yorulma');
+  const grp = document.createElement('div');
+  grp.className = 'win-font';
+  grp.setAttribute('role', 'group');
+  grp.setAttribute('aria-label', 'Yazı boyutu');
+  grp.innerHTML = `<button type="button" data-fs="-" title="Yazıyı küçült">A−</button><button type="button" class="win-fs-val" data-fs="0" title="Varsayılan boyuta sıfırla (${FS_DEF}px)">${fontSize}px</button><button type="button" data-fs="+" title="Yazıyı büyüt">A+</button>`;
+  fsValBtn = grp.querySelector('.win-fs-val');
+  grp.addEventListener('click', e => {
+    const b = e.target.closest('[data-fs]');
+    if (!b) return;
+    const d = b.dataset.fs;
+    applyFontSize(d === '0' ? FS_DEF : fontSize + (d === '+' ? 1 : -1), true);
+  });
+  controls.insertBefore(grp, yorulma || null);
+  return true;
+}
+applyFontSize(fontSize, false);
+if (!mountFontControls()) {
+  const mo = new MutationObserver(() => { if (mountFontControls()) mo.disconnect(); });
+  mo.observe($('#signal-panel'), { childList: true, subtree: true });
+}
+window.addEventListener('storage', e => { if (e.key === 'v1.t.sigFont') applyFontSize(store.get('sigFont', FS_DEF), false); });
+
+$('#botSel').addEventListener('change', e => {
+  const next = e.target.value;
+  if (!next || next === botId) return;
+  botId = next;
+  panel?.selectBot(botId);
+  updateHeader();
+  try { history.replaceState(null, '', `/sinyal.html?bot=${encodeURIComponent(botId)}${sym ? '&sym=' + encodeURIComponent(sym) : ''}`); } catch { }
+});
+
+if (bus) {
+  bus.onmessage = e => {
+    const next = cleanSym(e.data && e.data.sym);
+    if (next && next !== sym) {
+      sym = next;
+      updateHeader();
+      panel?.setSymbol(next);
+    }
+  };
+}
+
+// Pencere konumu ve boyutunu bot bazlı hatırla (ikinci ekran konumu dahil)
+let lastPos = '';
+function savePos() {
+  const p = { x: window.screenX, y: window.screenY, w: window.outerWidth, h: window.outerHeight };
+  const k = JSON.stringify(p);
+  if (k !== lastPos && p.w > 120 && p.h > 120) {
+    lastPos = k;
+    store.set('sigWin.' + botId, p);
+  }
+}
+setInterval(savePos, 2000);
+window.addEventListener('pagehide', savePos);
+</script>
+</body>
+</html>

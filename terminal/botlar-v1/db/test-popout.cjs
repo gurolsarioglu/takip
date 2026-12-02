@@ -1,0 +1,39 @@
+'use strict';
+// Adres çubuksuz Document PiP pencere yöneticisi (popout-dock.js) birim testleri: node db/test-popout.cjs
+const assert = require('node:assert/strict');
+const D = require('../web/public/popout-dock.js');
+
+let pass = 0, fail = 0;
+function test(name, fn) {
+  try { fn(); pass++; console.log('  ✓', name); }
+  catch (e) { fail++; console.error('  ✗', name, '→', e.message); }
+}
+
+console.log('\nAdres çubuksuz pencere yöneticisi (popout-dock.js)');
+
+test('buildPanelSpec: sinyal ve kart için mutlak aynı-köken URL üretir (about:blank güvenli)', () => {
+  const s = D.buildPanelSpec('sinyal', { bot: '4sniper', label: '4S Sniper', sym: 'rifusdt' }, 'http://localhost:3200');
+  assert.equal(s.key, 'bot:4sniper');
+  assert.equal(s.title, '4S Sniper');
+  assert.equal(s.url, 'http://localhost:3200/sinyal.html?bot=4sniper&sym=RIFUSDT');
+
+  const k = D.buildPanelSpec('kart', { sym: 'BTCUSDT' }, 'http://127.0.0.1:3200/');
+  assert.equal(k.key, 'kart');
+  assert.equal(k.url, 'http://127.0.0.1:3200/kart.html?s=BTCUSDT');
+});
+
+test('buildPanelSpec: geçersiz veya boş bot/sembol → null döner', () => {
+  assert.equal(D.buildPanelSpec('sinyal', { bot: '' }), null);
+  assert.equal(D.buildPanelSpec('kart', { sym: 'A' }), null);
+  assert.equal(D.buildPanelSpec('bilinmeyen', { bot: 'm1' }), null);
+});
+
+test('buildPanelSpec: bot kimliğindeki güvenli olmayan karakterler temizlenir', () => {
+  const s = D.buildPanelSpec('sinyal', { bot: 'M1-Premium!../', sym: 'SOL-USDT' }, 'http://localhost:3200');
+  assert.equal(s.key, 'bot:m1-premium');
+  assert.equal(s.url, 'http://localhost:3200/sinyal.html?bot=m1-premium&sym=SOLUSDT');
+});
+
+console.log(`\n${pass} geçti, ${fail} kaldı`);
+if (fail) process.exit(1);
+console.log('hepsi TAMAM');

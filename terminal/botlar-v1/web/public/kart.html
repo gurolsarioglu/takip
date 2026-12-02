@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
 <title>Coin kartı · Botlar</title>
 <style>
 /* V1.19.0: ayrı pencerede coin kartı (piyasa özetindeki ⧉ ile açılır). Tema workspace.css ile aynı renkler. */
-:root { --bg: #141617; --panel: #1a1d1f; --panel2: #222628; --line: #35393b; --tx: #eeebe5; --mut: #b2aba0; --acc: #dda479; --up: #73d5a5; --dn: #ff8990; --warn: #edc36d; --mono: "Cascadia Mono", "Consolas", monospace; }
+:root { color-scheme: dark; --bg: #141617; --panel: #1a1d1f; --panel2: #222628; --line: #35393b; --tx: #eeebe5; --mut: #b2aba0; --acc: #dda479; --up: #73d5a5; --dn: #ff8990; --warn: #edc36d; --mono: "Cascadia Mono", "Consolas", monospace; }
+:root[data-theme="black"] { --bg: #000000; --panel: #000000; --panel2: #0c0c0c; --line: #1f1f1f; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--tx); font: 13px "Segoe UI", "Bahnschrift", system-ui, sans-serif; }
 main { display: grid; gap: 8px; padding: 10px; }
@@ -46,6 +48,7 @@ const isN = v => typeof v === 'number' && Number.isFinite(v);
 const clean = v => { const s = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return s.length >= 2 && s.length <= 30 ? s : null; };
 const short = s => s.replace(/(USDT|USDC)$/, '');
 const store = { get(k, d) { try { const v = localStorage.getItem('v1.t.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('v1.t.' + k, JSON.stringify(v)); } catch (e) { } } };
+{ const syncTheme = () => { const m = store.get('theme', 'black') === 'dark' ? 'dark' : 'black'; if (m === 'black') document.documentElement.dataset.theme = 'black'; else delete document.documentElement.dataset.theme; }; syncTheme(); window.addEventListener('storage', e => { if (e.key === 'v1.t.theme') syncTheme(); }); }
 const fmtPx = v => { if (!isN(v)) return '—'; const a = Math.abs(v), d = a >= 1000 ? 2 : a >= 1 ? 4 : a >= 0.01 ? 5 : 8; return v.toFixed(d); };
 const p2 = n => String(n).padStart(2, '0');
 let sym = clean(new URLSearchParams(location.search).get('s')) || clean(store.get('sym', null)), gen = 0;

@@ -70,6 +70,8 @@
 :root[data-theme="black"] .tip { background: #0a0a0a; box-shadow: 0 8px 24px #000c; }
 :root[data-theme="black"] .watchlist,
 :root[data-theme="black"] #signal-panel,
+:root[data-theme="black"] .mtf-box,
+:root[data-theme="black"] .signals-box,
 :root[data-theme="black"] .market-summary { background: #000000; }
 :root[data-theme="black"] #signal-panel .sp-panel {
   --sp-bg: #000000;
@@ -93,3 +95,44 @@
 .kbd-modal td { padding: 3px 0; border-bottom: 1px solid rgba(255, 255, 255, .05); }
 .kbd-modal td:first-child { width: 108px; }
 .kbd-modal kbd { display: inline-block; padding: 1px 5px; border-radius: 4px; background: #1e222a; border: 1px solid #353b48; font: 600 11px var(--mono); color: #fde68a; }
+
+/* Faz 2 #3: Fırsat Radarı sekmeleri */
+.radar-bar { display: flex; flex-wrap: wrap; gap: 3px; padding: 0 8px 5px; }
+.radar-bar button { flex: 1 1 auto; font-size: 10.5px; padding: 2px 5px; border-radius: 4px; color: var(--mut); white-space: nowrap; }
+.radar-bar button:hover { color: var(--tx); border-color: var(--acc); }
+.radar-bar button.on { color: #fde68a; border-color: #f59e0b; background: rgba(245, 158, 11, .18); font-weight: 700; }
+.rb { flex: 0 0 auto; border-radius: 3px; padding: 0 4px; font: 700 9.5px/15px var(--mono); background: #1e222a; color: var(--tx); }
+.rb.up { background: rgba(34, 201, 147, .2); color: #73d5a5; }
+.rb.dn { background: rgba(246, 70, 93, .22); color: #ff8990; }
+
+/* Faz 2 #4: 4 Zaman Dilimi (MTF) Gösterge Matrisi + daraltılabilir Bot sinyalleri (Piyasa özeti ile aynı ok) */
+.mtf-box, .signals-box { min-width: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+.mtf-box > summary, .signals-box > summary { user-select: none; padding: 8px 10px 6px; }
+.signals-box #signal-panel { border: 0; border-radius: 0; background: transparent; }
+.signals-box #signal-panel .sp-panel { border-block-start: 0; }
+.signals-box #signal-panel .sp-title { display: none; }
+.mtf-sum { float: right; margin-top: -1px; font: 700 10px var(--mono); padding: 1px 5px; border-radius: 4px; letter-spacing: 0; text-transform: none; background: var(--panel2); color: var(--mut); }
+.mtf-sum.os { background: rgba(34, 201, 147, .22); color: #73d5a5; border: 1px solid rgba(34, 201, 147, .45); }
+.mtf-sum.ob { background: rgba(246, 70, 93, .22); color: #ff8990; border: 1px solid rgba(246, 70, 93, .45); }
+.mtf-sum.os-soft { background: rgba(34, 201, 147, .12); color: #73d5a5; }
+.mtf-sum.ob-soft { background: rgba(246, 70, 93, .12); color: #ff8990; }
+.mtf-wrap { padding: 0 7px 7px; }
+.mtf-grid { display: grid; grid-template-columns: 48px repeat(4, minmax(0, 1fr)); gap: 2px; font: 10.5px var(--mono); font-variant-numeric: tabular-nums; }
+.mtf-th, .mtf-rl, .mtf-c { display: flex; align-items: center; justify-content: center; min-width: 0; height: 21px; padding: 0 2px; border-radius: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mtf-th { border: 1px solid transparent; background: transparent; color: var(--mut); font: 700 10.5px var(--mono); cursor: pointer; }
+.mtf-th:hover { color: var(--tx); border-color: var(--acc); }
+.mtf-th.is-max { color: #fde68a; border-color: var(--acc); background: var(--accent-fill); }
+.mtf-rl { justify-content: flex-start; padding-left: 2px; color: var(--mut); font: 600 10px "Bahnschrift", sans-serif; }
+.mtf-c { border: 1px solid rgba(255, 255, 255, .04); background: rgba(255, 255, 255, .02); color: var(--tx); cursor: pointer; }
+.mtf-c:hover { border-color: var(--acc); }
+.mtf-c.is-max { box-shadow: inset 0 0 0 1px rgba(221, 164, 121, .45); }
+.mtf-c.os { background: rgba(34, 201, 147, .24); border-color: rgba(34, 201, 147, .48); color: #8ff0c2; font-weight: 700; }
+.mtf-c.ob { background: rgba(246, 70, 93, .24); border-color: rgba(246, 70, 93, .48); color: #ffa3aa; font-weight: 700; }
+.mtf-c.os-soft { background: rgba(34, 201, 147, .12); border-color: rgba(34, 201, 147, .3); color: #73d5a5; font-style: italic; }
+.mtf-c.ob-soft { background: rgba(246, 70, 93, .12); border-color: rgba(246, 70, 93, .3); color: #ff8990; font-style: italic; }
+.mtf-c.up { color: #73d5a5; }
+.mtf-c.dn { color: #ff8990; }
+.mtf-c.neu { color: var(--mut); }
+:root[data-theme="black"] .mtf-c { background: #090909; border-color: #181818; }
+:root[data-theme="black"] .mtf-c.os { background: rgba(34, 201, 147, .22); border-color: rgba(34, 201, 147, .45); }
+:root[data-theme="black"] .mtf-c.ob { background: rgba(246, 70, 93, .22); border-color: rgba(246, 70, 93, .45); }

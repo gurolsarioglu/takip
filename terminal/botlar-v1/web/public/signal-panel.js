@@ -43,7 +43,7 @@
     };
   }
 
-  function mount({ root, api, getSymbol, onSelectSymbol }) {
+  function mount({ root, api, getSymbol, onSelectSymbol, onPopoutBot, initialBot, singleBot, onBotsLoaded }) {
     const doc = root.ownerDocument, win = doc.defaultView;
     const prefix = `terminal-sp-${++instance}`;
     const clock = new Intl.DateTimeFormat('tr-TR', {
@@ -129,7 +129,8 @@
       if (event.key === 'Escape' && !detail.hidden) { event.preventDefault(); closeDetail(true); }
     });
 
-    const headers = new Map(), rows = new Map();
+    const headers = new Map(), botItems = new Map(), rows = new Map();
+    if (singleBot) { shell.classList.add('sp-single'); botList.hidden = true; }
     let bot = '', mode = 'live', symbol = symbolOf(getSymbol()), opened = null, onlyYorulma = false;
     let registryReady = false, registryError = false, loaded = false, loadError = false;
     let stream = null, renderedEpoch = null, health = null, lastOk = null;
@@ -174,7 +175,18 @@
     }
 
     function selectBot(id) {
-      if (bot === id) return;
+      if (bot === id) {
+        if (singleBot) return;
+        const old = headers.get(bot);
+        if (old) {
+          old.setAttribute('aria-expanded', 'false');
+          old.removeAttribute('aria-controls');
+        }
+        bot = '';
+        body.remove();
+        changeFilter();
+        return;
+      }
       const old = headers.get(bot);
       const focusWasInBody = body.contains(doc.activeElement);
       if (old) {
@@ -186,8 +198,9 @@
       head.setAttribute('aria-expanded', 'true');
       head.setAttribute('aria-controls', body.id);
       body.setAttribute('aria-labelledby', head.id);
-      head.parentNode.append(body);
-      if (focusWasInBody) head.focus();
+      if (singleBot) shell.append(body);
+      else (botItems.get(id) || head.parentNode).append(body);
+      if (focusWasInBody && !singleBot) head.focus();
       changeFilter();
     }
 
@@ -213,7 +226,7 @@
       invalidate();
       stream = renderedEpoch = health = lastOk = archiveCursor = archiveRetry = null;
       loaded = loadError = archiveCapped = false;
-      archiveJob = mode === 'archive' && isSymbol(symbol) ? { cursor: null } : null;
+      archiveJob = bot && mode === 'archive' && isSymbol(symbol) ? { cursor: null } : null;
       live.setAttribute('aria-pressed', String(mode === 'live'));
       archive.setAttribute('aria-pressed', String(mode === 'archive'));
       clearRows(mode === 'archive' ? archive : headers.get(bot));
@@ -257,7 +270,7 @@
     }
 
     function clearRows(fallback) {
-      if (list.contains(doc.activeElement) || detail.contains(doc.activeElement)) fallback.focus({ preventScroll: true });
+      if (fallback && (list.contains(doc.activeElement) || detail.contains(doc.activeElement))) fallback.focus({ preventScroll: true });
       closeDetail(false);
       list.replaceChildren();
       list.scrollTop = 0;
@@ -420,16 +433,30 @@
       for (const entry of response) {
         if (!entry || typeof entry.id !== 'string' || !entry.id || headers.has(entry.id)) continue;
         const item = make('div', 'sp-bot-item');
-        const head = button('sp-bot', entry.name || entry.id, () => selectBot(entry.id));
+        const row = make('div', 'sp-bot-row');
+        const label = entry.name || entry.id;
+        const head = button('sp-bot', label, () => selectBot(entry.id));
         head.id = `${prefix}-bot-${headers.size}`;
         head.setAttribute('aria-expanded', 'false');
         headers.set(entry.id, head);
-        item.append(head);
+        botItems.set(entry.id, item);
+        row.append(head);
+        if (typeof onPopoutBot === 'function' && !singleBot) {
+          const pop = button('sp-pop', '⧉', e => { e.stopPropagation(); onPopoutBot(entry.id, label); });
+          pop.title = `${label} sinyallerini ayrı pencerede aç (adres çubuksuz, ikinci ekrana taşınabilir)`;
+          pop.setAttribute('aria-label', `${label} ayrı pencerede aç`);
+          row.append(pop);
+        }
+        item.append(row);
         botList.append(item);
       }
       registryReady = true;
       registryError = false;
-      if (headers.size) selectBot(headers.has('m1-premium') ? 'm1-premium' : headers.keys().next().value);
+      if (typeof onBotsLoaded === 'function') onBotsLoaded(response);
+      if (headers.size) {
+        const pick = initialBot && headers.has(initialBot) ? initialBot : (headers.has('m1-premium') ? 'm1-premium' : headers.keys().next().value);
+        selectBot(pick);
+      }
     }
 
     async function pump() {
@@ -484,7 +511,7 @@
     win.addEventListener('offline', onAvailability);
     paintStatus();
     pump();
-    return { setSymbol };
+    return { setSymbol, selectBot: id => { if (headers.has(id)) selectBot(id); } };
   }
 
   const exported = { mount, classifyYorulma };
