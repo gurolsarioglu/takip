@@ -300,8 +300,8 @@ button, input {
 .drawer-field input:focus { outline: none; border-color: var(--warn); }
 
 /* ---------- 7 Grafik Otomatik Akışkan Izgara ----------
-   Dar (<620px): 1 sütun alt alta · Orta (620-925px): 2 sütun (2+2+2+1)
-   Geniş (926-1235px): 3 sütun (3+3+1) · Çok geniş (>=1236px): 4 sütun (4+3)
+   Dar (<780px): 1 sütun alt alta · Orta (780-1170px): 2 sütun (2+2+2+1)
+   Geniş (1170-1560px): 3 sütun (3+3+1) · Çok geniş (>=1560px): 4 sütun (4+3)
    Yükseklik yetiyorsa tüm 7 grafik kaydırmasız tam ekrana sığar ve uzar; yetmezse temiz dikey kaydırma açılır. */
 .grid {
   flex: 1 1 auto;
@@ -309,8 +309,8 @@ button, input {
   overflow-y: auto;
   overflow-x: hidden;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-  grid-auto-rows: minmax(150px, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  grid-auto-rows: minmax(170px, 1fr);
   gap: 6px;
   padding: 6px 8px 8px;
   align-content: stretch;
@@ -338,15 +338,25 @@ button, input {
 }
 
 .card-head {
-  flex: 0 0 auto;
+  flex: 0 0 46px;
+  height: 46px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel2);
+  overflow: hidden;
+}
+.card-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 4px 6px;
-  padding: 4px 7px;
-  border-bottom: 1px solid var(--line);
-  background: var(--panel2);
-  flex-wrap: wrap;
+  gap: 6px;
+  height: 19px;
+  min-width: 0;
+  white-space: nowrap;
 }
 .card-title {
   font-weight: 700;
@@ -356,29 +366,37 @@ button, input {
   align-items: center;
   gap: 5px;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 .card-tag {
+  flex: 0 0 auto;
   font: 600 10px var(--mono);
   padding: 0 5px;
   border-radius: 4px;
   border: 1px solid var(--line);
   color: var(--mut);
 }
+.card-tag:empty { display: none; }
 .card-tag.pass { border-color: var(--dn); color: var(--dn); background: rgba(246, 70, 93, 0.12); }
 .card-tag.warn { border-color: var(--warn); color: var(--warn); background: rgba(240, 185, 11, 0.12); }
 .card-tag.missing { border-style: dashed; color: var(--mut); }
 
 .card-vals {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font: 10.5px var(--mono);
+  display: block;
+  height: 16px;
+  line-height: 16px;
+  font: 10.5px/16px var(--mono);
+  font-variant-numeric: tabular-nums;
   color: var(--mut);
-  flex-wrap: wrap;
-  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .card-vals b { color: var(--tx); font-weight: 600; }
 .card-acts {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   gap: 3px;

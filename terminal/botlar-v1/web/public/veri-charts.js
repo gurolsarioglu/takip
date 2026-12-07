@@ -235,12 +235,22 @@
       return C.acc;
     }
 
-    function drawPill(ctx, text, x, y, color, C, maxW, maxH) {
+    function drawPill(ctx, text, x, y, color, C, maxW, maxH, placed) {
       ctx.save();
-      ctx.font = '600 10.5px "Segoe UI", system-ui, sans-serif';
+      ctx.font = '600 10px "Segoe UI", system-ui, sans-serif';
       const tw = ctx.measureText(text).width;
-      const bw = tw + 10, bh = 18;
-      const pos = clampLabelBox(x, y, bw, bh, maxW, maxH, 4);
+      const bw = tw + 10, bh = 17;
+      let pos = clampLabelBox(x, y, bw, bh, maxW, maxH, 4);
+      if (Array.isArray(placed)) {
+        const hits = (px, py) => placed.some(b => px < b.x + b.w + 3 && px + bw + 3 > b.x && py < b.y + b.h + 2 && py + bh + 2 > b.y);
+        for (let step = 0; step < 5 && hits(pos.x, pos.y); step++) {
+          const tryY = pos.y + (step % 2 === 0 ? (bh + 3) * (Math.floor(step / 2) + 1) : -(bh + 3) * (Math.floor(step / 2) + 1));
+          const cand = clampLabelBox(pos.x, tryY, bw, bh, maxW, maxH, 4);
+          if (!hits(cand.x, cand.y)) { pos = cand; break; }
+          pos = cand;
+        }
+        placed.push({ x: pos.x, y: pos.y, w: bw, h: bh });
+      }
       ctx.fillStyle = C.pillBg;
       ctx.strokeStyle = color;
       ctx.lineWidth = 1;
@@ -275,6 +285,8 @@
       if (!Array.isArray(list) || !list.length || !view) return;
       const tToX = t => plot.x + ((t - view[0]) / (view[1] - view[0])) * plot.w;
       const yMap = (v, axis) => (axis === 'left' ? yLeft : yRight)(v);
+      const placed = [];
+      const arrowStarts = new Set(list.filter(a => a.type === 'arrow').map(a => a.t1));
 
       for (const a of list) {
         const col = toneColor(C, a.tone);
@@ -291,7 +303,7 @@
           ctx.moveTo(x1, plot.y); ctx.lineTo(x1, plot.y + plot.h);
           ctx.stroke();
           ctx.restore();
-          if (a.text) drawPill(ctx, a.text, x1 + 4, plot.y + 4, col, C, W, H);
+          if (a.text) drawPill(ctx, a.text, x1 + 4, plot.y + 4, col, C, W, H, placed);
         } else if (a.type === 'hline') {
           const y = yMap(a.y, a.axis);
           if (!isN(y) || y < plot.y - 2 || y > plot.y + plot.h + 2) continue;
@@ -303,7 +315,7 @@
           ctx.moveTo(plot.x, y); ctx.lineTo(plot.x + plot.w, y);
           ctx.stroke();
           ctx.restore();
-          if (a.text) drawPill(ctx, a.text, plot.x + 6, y - 20, col, C, W, H);
+          if (a.text) drawPill(ctx, a.text, plot.x + 6, y - 20, col, C, W, H, placed);
         } else if (a.type === 'point') {
           if (a.t < view[0] || a.t > view[1]) continue;
           const x = tToX(a.t), y = yMap(a.y, a.axis);
@@ -317,7 +329,7 @@
           ctx.fill();
           ctx.stroke();
           ctx.restore();
-          if (a.text) drawPill(ctx, a.text, x - 36, y - 24, col, C, W, H);
+          if (a.text && !arrowStarts.has(a.t)) drawPill(ctx, a.text, x - 36, y - 22, col, C, W, H, placed);
         } else if (a.type === 'arrow') {
           const x1 = tToX(a.t1), y1 = yMap(a.y1, a.axis);
           const x2 = tToX(a.t2), y2 = yMap(a.y2, a.axis);
@@ -333,7 +345,7 @@
           ctx.stroke();
           drawArrowHead(ctx, x1, y1, x2, y2, 8, col);
           ctx.restore();
-          if (a.text) drawPill(ctx, a.text, (x1 + x2) / 2 - 48, Math.min(y1, y2) - 22, col, C, W, H);
+          if (a.text) drawPill(ctx, a.text, (x1 + x2) / 2 - 46, Math.min(y1, y2) - 20, col, C, W, H, placed);
         }
       }
     }

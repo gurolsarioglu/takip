@@ -66,66 +66,80 @@
 <main class="grid" id="chart-grid">
   <article class="card" data-card="oi">
     <header class="card-head">
-      <span class="card-title">1. Open Interest <span class="card-tag" data-tag="oi"></span></span>
-      <span class="card-vals" data-vals="oi">Yükleniyor…</span>
-      <span class="card-acts"><button type="button" data-wide="oi" title="Tam genişlik büyüt/küçült">⤢</button></span>
+      <div class="card-top">
+        <span class="card-title">1. Open Interest <span class="card-tag" data-tag="oi"></span></span>
+        <span class="card-acts"><button type="button" data-wide="oi" title="Tam genişlik büyüt/küçült">⤢</button></span>
+      </div>
+      <div class="card-vals" data-vals="oi">Yükleniyor…</div>
     </header>
     <div class="card-body"><canvas id="cv-oi"></canvas><div class="card-msg show" data-msg="oi">Yükleniyor…</div></div>
   </article>
 
   <article class="card" data-card="fr">
     <header class="card-head">
-      <span class="card-title">2. Funding Rate (Son 14 Gün) <span class="card-tag" data-tag="fr"></span></span>
-      <span class="card-vals" data-vals="fr">Yükleniyor…</span>
-      <span class="card-acts">
-        <button type="button" id="btn-candles" class="on" aria-pressed="true" title="1 saatlik fiyat mumlarını arka planda göster/gizle">Mumlar</button>
-        <button type="button" data-wide="fr" title="Tam genişlik büyüt/küçült">⤢</button>
-      </span>
+      <div class="card-top">
+        <span class="card-title">2. Funding Rate (Son 14 Gün) <span class="card-tag" data-tag="fr"></span></span>
+        <span class="card-acts">
+          <button type="button" id="btn-candles" class="on" aria-pressed="true" title="1 saatlik fiyat mumlarını arka planda göster/gizle">Mumlar</button>
+          <button type="button" data-wide="fr" title="Tam genişlik büyüt/küçült">⤢</button>
+        </span>
+      </div>
+      <div class="card-vals" data-vals="fr">Yükleniyor…</div>
     </header>
     <div class="card-body"><canvas id="cv-fr"></canvas><div class="card-msg show" data-msg="fr">Yükleniyor…</div></div>
   </article>
 
   <article class="card" data-card="topPos">
     <header class="card-head">
-      <span class="card-title">3. Top Trader Long/Short (Positions) <span class="card-tag" data-tag="topPos"></span></span>
-      <span class="card-vals" data-vals="topPos">Yükleniyor…</span>
-      <span class="card-acts"><button type="button" data-wide="topPos" title="Tam genişlik büyüt/küçült">⤢</button></span>
+      <div class="card-top">
+        <span class="card-title">3. Top Trader Long/Short (Positions) <span class="card-tag" data-tag="topPos"></span></span>
+        <span class="card-acts"><button type="button" data-wide="topPos" title="Tam genişlik büyüt/küçült">⤢</button></span>
+      </div>
+      <div class="card-vals" data-vals="topPos">Yükleniyor…</div>
     </header>
     <div class="card-body"><canvas id="cv-topPos"></canvas><div class="card-msg show" data-msg="topPos">Yükleniyor…</div></div>
   </article>
 
   <article class="card" data-card="topAcc">
     <header class="card-head">
-      <span class="card-title">4. Top Trader Long/Short (Accounts)</span>
-      <span class="card-vals" data-vals="topAcc">Yükleniyor…</span>
-      <span class="card-acts"><button type="button" data-wide="topAcc" title="Tam genişlik büyüt/küçült">⤢</button></span>
+      <div class="card-top">
+        <span class="card-title">4. Top Trader Long/Short (Accounts)</span>
+        <span class="card-acts"><button type="button" data-wide="topAcc" title="Tam genişlik büyüt/küçült">⤢</button></span>
+      </div>
+      <div class="card-vals" data-vals="topAcc">Yükleniyor…</div>
     </header>
     <div class="card-body"><canvas id="cv-topAcc"></canvas><div class="card-msg show" data-msg="topAcc">Yükleniyor…</div></div>
   </article>
 
   <article class="card" data-card="globAcc">
     <header class="card-head">
-      <span class="card-title">5. Long/Short Ratio (Global Accounts)</span>
-      <span class="card-vals" data-vals="globAcc">Yükleniyor…</span>
-      <span class="card-acts"><button type="button" data-wide="globAcc" title="Tam genişlik büyüt/küçült">⤢</button></span>
+      <div class="card-top">
+        <span class="card-title">5. Long/Short Ratio (Global Accounts)</span>
+        <span class="card-acts"><button type="button" data-wide="globAcc" title="Tam genişlik büyüt/küçült">⤢</button></span>
+      </div>
+      <div class="card-vals" data-vals="globAcc">Yükleniyor…</div>
     </header>
     <div class="card-body"><canvas id="cv-globAcc"></canvas><div class="card-msg show" data-msg="globAcc">Yükleniyor…</div></div>
   </article>
 
   <article class="card" data-card="basis">
     <header class="card-head">
-      <span class="card-title">6. Basis (PERPETUAL) <span class="card-tag" data-tag="basis"></span></span>
-      <span class="card-vals" data-vals="basis">Yükleniyor…</span>
-      <span class="card-acts"><button type="button" data-wide="basis" title="Tam genişlik büyüt/küçült">⤢</button></span>
+      <div class="card-top">
+        <span class="card-title">6. Basis (PERPETUAL) <span class="card-tag" data-tag="basis"></span></span>
+        <span class="card-acts"><button type="button" data-wide="basis" title="Tam genişlik büyüt/küçült">⤢</button></span>
+      </div>
+      <div class="card-vals" data-vals="basis">Yükleniyor…</div>
     </header>
     <div class="card-body"><canvas id="cv-basis"></canvas><div class="card-msg show" data-msg="basis">Yükleniyor…</div></div>
   </article>
 
   <article class="card" data-card="taker">
     <header class="card-head">
-      <span class="card-title">7. Taker Buy/Sell Volume <span class="card-tag" data-tag="taker"></span></span>
-      <span class="card-vals" data-vals="taker">Yükleniyor…</span>
-      <span class="card-acts"><button type="button" data-wide="taker" title="Tam genişlik büyüt/küçült">⤢</button></span>
+      <div class="card-top">
+        <span class="card-title">7. Taker Buy/Sell Volume <span class="card-tag" data-tag="taker"></span></span>
+        <span class="card-acts"><button type="button" data-wide="taker" title="Tam genişlik büyüt/küçült">⤢</button></span>
+      </div>
+      <div class="card-vals" data-vals="taker">Yükleniyor…</div>
     </header>
     <div class="card-body"><canvas id="cv-taker"></canvas><div class="card-msg show" data-msg="taker">Yükleniyor…</div></div>
   </article>
@@ -256,7 +270,6 @@
 
   function renderCardValues() {
     const snap = S.hoverSnap;
-    const tLabel = isN(S.hoverT) ? `<span class="mut">${Charts.fmtTrTime(S.hoverT, true)}</span>` : '';
     const pick = id => {
       if (snap && snap[id]) return snap[id];
       if (id === 'fr') {
@@ -266,34 +279,38 @@
       const rows = S.dataset[id];
       return rows && rows.length ? rows[rows.length - 1] : null;
     };
+    const ts = row => {
+      const t = isN(S.hoverT) ? S.hoverT : (row && isN(row[0]) ? row[0] : null);
+      return isN(t) ? `<span class="mut">${Charts.fmtTrTime(t, true)}</span> ` : '';
+    };
 
     const oi = pick('oi');
     $('[data-vals="oi"]').innerHTML = oi
-      ? `${tLabel} Adet <b class="warn">${Charts.fmtCompact(oi[1])}</b> · USD <b>$${Charts.fmtCompact(oi[2])}</b>`
+      ? `${ts(oi)}Adet <b class="warn">${Charts.fmtCompact(oi[1])}</b> · USD <b>$${Charts.fmtCompact(oi[2])}</b>`
       : '—';
 
     const fr = pick('fr');
     const liveNote = S.dataset.liveFr && isN(S.dataset.liveFr.ratePct)
       ? ` · Canlı <b class="${S.dataset.liveFr.ratePct >= 0 ? 'warn' : 'up'}">${fmtPct(S.dataset.liveFr.ratePct, 4)}</b>` : '';
     $('[data-vals="fr"]').innerHTML = fr
-      ? `${tLabel} Oran <b class="warn">${fmtPct(fr[1], 4)}</b>${liveNote}`
+      ? `${ts(fr)}Oran <b class="warn">${fmtPct(fr[1], 4)}</b>${liveNote}`
       : '—';
 
     for (const id of ['topPos', 'topAcc', 'globAcc']) {
       const r = pick(id);
       $(`[data-vals="${id}"]`).innerHTML = r
-        ? `${tLabel} Long <b class="up">${isN(r[1]) ? r[1].toFixed(2) + '%' : '—'}</b> · Short <b class="dn">${isN(r[2]) ? r[2].toFixed(2) + '%' : '—'}</b> · Oran <b>${isN(r[3]) ? r[3].toFixed(2) : '—'}</b>`
+        ? `${ts(r)}L <b class="up">${isN(r[1]) ? r[1].toFixed(1) + '%' : '—'}</b> · S <b class="dn">${isN(r[2]) ? r[2].toFixed(1) + '%' : '—'}</b> · R <b>${isN(r[3]) ? r[3].toFixed(2) : '—'}</b>`
         : '—';
     }
 
     const ba = pick('basis');
     $('[data-vals="basis"]').innerHTML = ba
-      ? `${tLabel} Fut <b class="warn">${Charts.fmtPx(ba[1])}</b> · Idx <b>${Charts.fmtPx(ba[2])}</b> · Rate <b style="color:#38bdf8">${fmtPct(ba[4], 3)}</b>`
+      ? `${ts(ba)}Fut <b class="warn">${Charts.fmtPx(ba[1])}</b> · Idx <b>${Charts.fmtPx(ba[2])}</b> · Rate <b style="color:#38bdf8">${fmtPct(ba[4], 3)}</b>`
       : (S.partStatus.basis === 'unavailable' ? '<span class="mut">Basis yok</span>' : '—');
 
     const tk = pick('taker');
     $('[data-vals="taker"]').innerHTML = tk
-      ? `${tLabel} Alış <b class="up">${Charts.fmtCompact(tk[1])}</b> · Satış <b class="dn">${Charts.fmtCompact(tk[2])}</b> · B/S <b class="warn">${isN(tk[3]) ? tk[3].toFixed(2) : '—'}</b>`
+      ? `${ts(tk)}Al <b class="up">${Charts.fmtCompact(tk[1])}</b> · Sat <b class="dn">${Charts.fmtCompact(tk[2])}</b> · R <b class="warn">${isN(tk[3]) ? tk[3].toFixed(2) : '—'}</b>`
       : '—';
   }
 
