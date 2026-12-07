@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>Binance Veri &amp; Analiz · Botlar</title>
+<link rel="stylesheet" href="/veri.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="tb-left">
+    <div class="sym-title" id="sym-title">—</div>
+    <div class="px-box"><span id="live-px">—</span><span class="chg" id="live-chg"></span></div>
+    <div class="search-wrap">
+      <input id="coin-q" type="text" autocomplete="off" spellcheck="false" placeholder="Coin ara (ör. SOL)" aria-label="Coin ara">
+      <div class="sugg" id="coin-sugg" role="listbox"></div>
+    </div>
+    <button type="button" class="btn" id="btn-open-term" title="Bu coini ana 4 grafikli terminalde aç">↗ Terminalde aç</button>
+  </div>
+
+  <div class="tb-mid">
+    <div class="seg" id="tf-tabs" role="tablist" aria-label="Zaman dilimi"></div>
+  </div>
+
+  <div class="tb-right">
+    <button type="button" class="btn on" id="btn-strat" aria-pressed="true" title="Düşüş Başlangıcı strateji katmanını aç/kapat">Düşüş Başlangıcı</button>
+    <div class="seg" id="prof-tabs" aria-label="Hassasiyet profili">
+      <button type="button" class="prof-btn" data-prof="siki">Sıkı</button>
+      <button type="button" class="prof-btn on" data-prof="dengeli">Dengeli</button>
+      <button type="button" class="prof-btn" data-prof="erken">Erken</button>
+    </div>
+    <button type="button" class="btn" id="btn-cfg" aria-expanded="false" title="Strateji eşik ayarları">⚙ Ayar</button>
+    <button type="button" class="btn on" id="btn-follow" aria-pressed="true" title="Ana terminalde coin değişince bu pencere de takip etsin">🔗 Takip</button>
+    <button type="button" class="btn" id="btn-refresh" title="Önbelleği temizleyip verileri yenile">↻ Yenile</button>
+  </div>
+</header>
+
+<div class="notice" id="izin">
+  <span>Pencere bir dahaki sefere ikinci ekranda açılsın mı? Tarayıcı bunun için izin ister.</span>
+  <button type="button" class="btn" id="izinb">İzin ver</button>
+</div>
+<div class="notice err" id="rate-banner" role="status">
+  <span id="rate-msg"></span>
+</div>
+
+<section class="verdict" id="verdict" aria-label="Strateji Analiz Özeti">
+  <div class="v-top">
+    <div class="v-badge none" id="v-badge"><span id="v-label">YÜKLENİYOR…</span><span class="v-score" id="v-score"></span></div>
+    <div class="chips" id="v-chips"></div>
+  </div>
+  <div class="v-summary">
+    <span id="v-summary">Binance Vadeli verileri yükleniyor…</span>
+    <span class="miss-note" id="v-missing"></span>
+  </div>
+</section>
+
+<section class="drawer" id="cfg-drawer" aria-label="Strateji Eşik Ayarları">
+  <div class="drawer-head">
+    <span>Düşüş Başlangıcı — Canlı Eşik Ayarları (<span id="cfg-prof-name">Dengeli</span>)</span>
+    <button type="button" class="btn" id="btn-cfg-reset">Profil varsayılanına dön</button>
+  </div>
+  <div class="drawer-grid" id="cfg-grid"></div>
+</section>
+
+<main class="grid" id="chart-grid">
+  <article class="card" data-card="oi">
+    <header class="card-head">
+      <span class="card-title">1. Open Interest <span class="card-tag" data-tag="oi"></span></span>
+      <span class="card-vals" data-vals="oi">Yükleniyor…</span>
+      <span class="card-acts"><button type="button" data-wide="oi" title="Tam genişlik büyüt/küçült">⤢</button></span>
+    </header>
+    <div class="card-body"><canvas id="cv-oi"></canvas><div class="card-msg show" data-msg="oi">Yükleniyor…</div></div>
+  </article>
+
+  <article class="card" data-card="fr">
+    <header class="card-head">
+      <span class="card-title">2. Funding Rate (Son 14 Gün) <span class="card-tag" data-tag="fr"></span></span>
+      <span class="card-vals" data-vals="fr">Yükleniyor…</span>
+      <span class="card-acts">
+        <button type="button" id="btn-candles" class="on" aria-pressed="true" title="1 saatlik fiyat mumlarını arka planda göster/gizle">Mumlar</button>
+        <button type="button" data-wide="fr" title="Tam genişlik büyüt/küçült">⤢</button>
+      </span>
+    </header>
+    <div class="card-body"><canvas id="cv-fr"></canvas><div class="card-msg show" data-msg="fr">Yükleniyor…</div></div>
+  </article>
+
+  <article class="card" data-card="topPos">
+    <header class="card-head">
+      <span class="card-title">3. Top Trader Long/Short (Positions) <span class="card-tag" data-tag="topPos"></span></span>
+      <span class="card-vals" data-vals="topPos">Yükleniyor…</span>
+      <span class="card-acts"><button type="button" data-wide="topPos" title="Tam genişlik büyüt/küçült">⤢</button></span>
+    </header>
+    <div class="card-body"><canvas id="cv-topPos"></canvas><div class="card-msg show" data-msg="topPos">Yükleniyor…</div></div>
+  </article>
+
+  <article class="card" data-card="topAcc">
+    <header class="card-head">
+      <span class="card-title">4. Top Trader Long/Short (Accounts)</span>
+      <span class="card-vals" data-vals="topAcc">Yükleniyor…</span>
+      <span class="card-acts"><button type="button" data-wide="topAcc" title="Tam genişlik büyüt/küçült">⤢</button></span>
+    </header>
+    <div class="card-body"><canvas id="cv-topAcc"></canvas><div class="card-msg show" data-msg="topAcc">Yükleniyor…</div></div>
+  </article>
+
+  <article class="card" data-card="globAcc">
+    <header class="card-head">
+      <span class="card-title">5. Long/Short Ratio (Global Accounts)</span>
+      <span class="card-vals" data-vals="globAcc">Yükleniyor…</span>
+      <span class="card-acts"><button type="button" data-wide="globAcc" title="Tam genişlik büyüt/küçült">⤢</button></span>
+    </header>
+    <div class="card-body"><canvas id="cv-globAcc"></canvas><div class="card-msg show" data-msg="globAcc">Yükleniyor…</div></div>
+  </article>
+
+  <article class="card" data-card="basis">
+    <header class="card-head">
+      <span class="card-title">6. Basis (PERPETUAL) <span class="card-tag" data-tag="basis"></span></span>
+      <span class="card-vals" data-vals="basis">Yükleniyor…</span>
+      <span class="card-acts"><button type="button" data-wide="basis" title="Tam genişlik büyüt/küçült">⤢</button></span>
+    </header>
+    <div class="card-body"><canvas id="cv-basis"></canvas><div class="card-msg show" data-msg="basis">Yükleniyor…</div></div>
+  </article>
+
+  <article class="card" data-card="taker">
+    <header class="card-head">
+      <span class="card-title">7. Taker Buy/Sell Volume <span class="card-tag" data-tag="taker"></span></span>
+      <span class="card-vals" data-vals="taker">Yükleniyor…</span>
+      <span class="card-acts"><button type="button" data-wide="taker" title="Tam genişlik büyüt/küçült">⤢</button></span>
+    </header>
+    <div class="card-body"><canvas id="cv-taker"></canvas><div class="card-msg show" data-msg="taker">Yükleniyor…</div></div>
+  </article>
+</main>
+
+<script src="/data-engine.js"></script>
+<script src="/data-strategies.js"></script>
+<script src="/veri-charts.js"></script>
+<script>
+'use strict';
+(function () {
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const isN = Number.isFinite;
+  const cleanSym = v => { const s = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return s.length >= 2 && s.length <= 30 ? s : null; };
+  const shortSym = s => s.replace(/(USDT|USDC)$/, '');
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('v1.t.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem('v1.t.' + k, JSON.stringify(v)); } catch { } },
+  };
+
+  const { registry, PROFILES, PARAM_META } = globalThis.TerminalDataStrategies;
+  const Charts = globalThis.TerminalVeriCharts;
+  const TFS = ['5m', '15m', '1h', '4h', '1d'];
+  const PERIOD_PARTS = ['oi', 'topPos', 'globAcc', 'basis', 'topAcc', 'taker'];
+  const CACHE_TTL = 60e3;
+  const STRAT_ID = 'dusus-baslangici';
+
+  const savedCfg = store.get('veriCfg', null);
+  const S = {
+    sym: cleanSym(new URLSearchParams(location.search).get('s')) || cleanSym(store.get('sym', null)) || 'BTCUSDT',
+    tf: TFS.includes(store.get('veriTf', '1h')) ? store.get('veriTf', '1h') : '1h',
+    follow: store.get('veriFollow', true) !== false,
+    candles: store.get('veriCandles', true) !== false,
+    cfg: {
+      enabled: savedCfg && typeof savedCfg.enabled === 'boolean' ? savedCfg.enabled : true,
+      profile: savedCfg && PROFILES[savedCfg.profile] ? savedCfg.profile : 'dengeli',
+      params: savedCfg && savedCfg.params && typeof savedCfg.params === 'object' ? { ...savedCfg.params } : {},
+    },
+    gen: 0,
+    ac: null,
+    evren: [],
+    tickers: null,
+    dataset: { oi: [], topPos: [], topAcc: [], globAcc: [], taker: [], basis: [], fr: [], liveFr: null, klines: [] },
+    partStatus: {},
+    lastResult: null,
+    hoverSnap: null,
+    hoverT: null,
+    rateUntil: 0,
+    rateMsg: '',
+  };
+
+  const symCache = new Map();  // sym -> { fr, klines, at }
+  const partCache = new Map(); // sym|tf -> { oi, topPos, ..., at }
+  const tfScores = new Map();  // sym|tf -> { score, level }
+  const session = registry.createSession();
+
+  // ---------- Tema eşzamanlama ----------
+  let chartGroup = null;
+  function syncTheme() {
+    const m = store.get('theme', 'black') === 'dark' ? 'dark' : 'black';
+    if (m === 'black') document.documentElement.dataset.theme = 'black';
+    else delete document.documentElement.dataset.theme;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', m === 'black' ? '#000000' : '#141617');
+    chartGroup?.redraw();
+  }
+  syncTheme();
+  window.addEventListener('storage', e => { if (e.key === 'v1.t.theme') syncTheme(); });
+
+  // ---------- Grafik grubu ----------
+  const canvases = {};
+  for (const id of Charts.ALL_CHARTS) canvases[id] = document.getElementById('cv-' + id);
+  chartGroup = Charts.createChartGroup({
+    canvases,
+    onHover(t, snap) {
+      S.hoverT = t;
+      S.hoverSnap = snap;
+      renderCardValues();
+    },
+  });
+  chartGroup.setOptions({ showStrategy: S.cfg.enabled, showCandles: S.candles });
+
+  // ---------- API yardımcısı ----------
+  async function api(url, signal) {
+    const r = await fetch(url, { signal, headers: { accept: 'application/json' } });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const e = new Error(j.error || 'HTTP ' + r.status);
+      e.status = r.status;
+      if (j.retryAfter) e.retryAfter = j.retryAfter;
+      throw e;
+    }
+    return j;
+  }
+
+  function showRateLimit(sec, msg) {
+    S.rateUntil = Math.max(S.rateUntil, Date.now() + sec * 1000);
+    S.rateMsg = msg || `Binance hız sınırı — ${sec} sn bekleniyor`;
+    updateRateBanner();
+  }
+  function updateRateBanner() {
+    const el = $('#rate-banner'), tx = $('#rate-msg');
+    const rem = Math.ceil((S.rateUntil - Date.now()) / 1000);
+    if (rem > 0) {
+      el.classList.add('show');
+      tx.textContent = `${S.rateMsg} (${rem} sn)`;
+    } else {
+      el.classList.remove('show');
+    }
+  }
+  setInterval(updateRateBanner, 1000);
+
+  // ---------- Kart mesaj & değer render ----------
+  function setCardMsg(id, text, isErr) {
+    const el = document.querySelector(`[data-msg="${id}"]`);
+    if (!el) return;
+    if (text) {
+      el.textContent = text;
+      el.classList.add('show');
+      el.classList.toggle('err', !!isErr);
+    } else {
+      el.classList.remove('show', 'err');
+    }
+  }
+
+  function fmtPct(v, d = 2) { return isN(v) ? `${v >= 0 ? '+' : ''}${v.toFixed(d)}%` : '—'; }
+
+  function renderCardValues() {
+    const snap = S.hoverSnap;
+    const tLabel = isN(S.hoverT) ? `<span class="mut">${Charts.fmtTrTime(S.hoverT, true)}</span>` : '';
+    const pick = id => {
+      if (snap && snap[id]) return snap[id];
+      if (id === 'fr') {
+        const fr14 = Charts.sliceFunding14d(S.dataset.fr, S.dataset.liveFr);
+        return fr14.length ? fr14[fr14.length - 1] : null;
+      }
+      const rows = S.dataset[id];
+      return rows && rows.length ? rows[rows.length - 1] : null;
+    };
+
+    const oi = pick('oi');
+    $('[data-vals="oi"]').innerHTML = oi
+      ? `${tLabel} Adet <b class="warn">${Charts.fmtCompact(oi[1])}</b> · USD <b>$${Charts.fmtCompact(oi[2])}</b>`
+      : '—';
+
+    const fr = pick('fr');
+    const liveNote = S.dataset.liveFr && isN(S.dataset.liveFr.ratePct)
+      ? ` · Canlı <b class="${S.dataset.liveFr.ratePct >= 0 ? 'warn' : 'up'}">${fmtPct(S.dataset.liveFr.ratePct, 4)}</b>` : '';
+    $('[data-vals="fr"]').innerHTML = fr
+      ? `${tLabel} Oran <b class="warn">${fmtPct(fr[1], 4)}</b>${liveNote}`
+      : '—';
+
+    for (const id of ['topPos', 'topAcc', 'globAcc']) {
+      const r = pick(id);
+      $(`[data-vals="${id}"]`).innerHTML = r
+        ? `${tLabel} Long <b class="up">${isN(r[1]) ? r[1].toFixed(2) + '%' : '—'}</b> · Short <b class="dn">${isN(r[2]) ? r[2].toFixed(2) + '%' : '—'}</b> · Oran <b>${isN(r[3]) ? r[3].toFixed(2) : '—'}</b>`
+        : '—';
+    }
+
+    const ba = pick('basis');
+    $('[data-vals="basis"]').innerHTML = ba
+      ? `${tLabel} Fut <b class="warn">${Charts.fmtPx(ba[1])}</b> · Idx <b>${Charts.fmtPx(ba[2])}</b> · Rate <b style="color:#38bdf8">${fmtPct(ba[4], 3)}</b>`
+      : (S.partStatus.basis === 'unavailable' ? '<span class="mut">Basis yok</span>' : '—');
+
+    const tk = pick('taker');
+    $('[data-vals="taker"]').innerHTML = tk
+      ? `${tLabel} Alış <b class="up">${Charts.fmtCompact(tk[1])}</b> · Satış <b class="dn">${Charts.fmtCompact(tk[2])}</b> · B/S <b class="warn">${isN(tk[3]) ? tk[3].toFixed(2) : '—'}</b>`
+      : '—';
+  }
+
+  // ---------- Başlık & TF sekmeleri ----------
+  function renderHeader() {
+    document.title = `${shortSym(S.sym)} · Binance Veri & Analiz`;
+    const quote = S.sym.endsWith('USDC') ? 'USDC' : 'USDT';
+    $('#sym-title').innerHTML = `${esc(shortSym(S.sym))}<small>/${quote}.P</small>`;
+
+    const tk = S.tickers && S.tickers[S.sym];
+    const px = (S.dataset.liveFr && isN(S.dataset.liveFr.markPrice)) ? S.dataset.liveFr.markPrice : (tk ? tk[0] : null);
+    const chg = tk ? tk[1] : null;
+    $('#live-px').textContent = Charts.fmtPx(px);
+    const chgEl = $('#live-chg');
+    chgEl.textContent = isN(chg) ? `${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%` : '';
+    chgEl.className = 'chg ' + (isN(chg) ? (chg >= 0 ? 'up' : 'dn') : 'mut');
+
+    $('#tf-tabs').innerHTML = TFS.map(tf => {
+      const sc = tfScores.get(`${S.sym}|${tf}`);
+      const dot = sc ? `<span class="tf-dot ${sc.level}">●${sc.score}</span>` : '';
+      return `<button type="button" class="tf-btn ${tf === S.tf ? 'on' : ''}" data-tf="${tf}" role="tab" aria-selected="${tf === S.tf}">${tf}${dot}</button>`;
+    }).join('');
+
+    $('#btn-strat').classList.toggle('on', S.cfg.enabled);
+    $('#btn-strat').setAttribute('aria-pressed', String(S.cfg.enabled));
+    $('#verdict').classList.toggle('off', !S.cfg.enabled);
+    document.querySelectorAll('#prof-tabs [data-prof]').forEach(b => b.classList.toggle('on', b.dataset.prof === S.cfg.profile));
+    $('#btn-follow').classList.toggle('on', S.follow);
+    $('#btn-follow').setAttribute('aria-pressed', String(S.follow));
+    $('#btn-candles').classList.toggle('on', S.candles);
+    $('#btn-candles').setAttribute('aria-pressed', String(S.candles));
+  }
+
+  // ---------- Strateji değerlendirme & karar şeridi ----------
+  function runAnalysis() {
+    session.setDataset({ symbol: S.sym, period: S.tf, ...S.dataset });
+    const res = session.evaluate(STRAT_ID, { profile: S.cfg.profile, params: S.cfg.params });
+    S.lastResult = res;
+    if (res) {
+      tfScores.set(`${S.sym}|${S.tf}`, { score: res.score, level: res.level });
+      chartGroup.setAnnotations(res.annotations);
+    }
+    renderVerdict();
+    renderHeader();
+  }
+
+  function renderVerdict() {
+    const res = S.lastResult;
+    const badge = $('#v-badge'), lbl = $('#v-label'), sc = $('#v-score'), chips = $('#v-chips'), sum = $('#v-summary'), miss = $('#v-missing');
+    if (!res) {
+      badge.className = 'v-badge none';
+      lbl.textContent = 'VERİ BEKLENİYOR';
+      sc.textContent = '';
+      chips.innerHTML = '';
+      sum.textContent = 'Binance Vadeli verileri yükleniyor…';
+      miss.textContent = '';
+      return;
+    }
+    badge.className = 'v-badge ' + res.level;
+    lbl.textContent = res.label;
+    sc.textContent = `${res.score}/100`;
+    sum.textContent = res.summary;
+    miss.textContent = res.missing.length ? `(Eksik veri: ${res.missing.join(', ')} — skor kalan koşullara göre normalize edildi)` : '';
+
+    const icon = st => st === 'pass' ? '✓' : st === 'warn' ? '◐' : st === 'missing' ? '?' : '○';
+    chips.innerHTML = res.conditions.map(c =>
+      `<button type="button" class="chip ${c.status}" data-jump="${esc(c.chart)}" title="${esc(c.detail)}">${icon(c.status)} ${esc(c.label)} (${c.score}/${c.maxScore})</button>`
+    ).join('');
+
+    // Kart başlıklarındaki koşul etiketleri
+    for (const id of ['oi', 'fr', 'topPos', 'basis', 'taker']) {
+      const el = document.querySelector(`[data-tag="${id}"]`);
+      if (!el) continue;
+      const cond = res.conditions.find(c => c.chart === id);
+      if (!cond || !S.cfg.enabled) { el.textContent = ''; el.className = 'card-tag'; continue; }
+      el.className = 'card-tag ' + cond.status;
+      el.textContent = cond.status === 'pass' ? `✓ ${cond.score}/${cond.maxScore}`
+        : cond.status === 'warn' ? `◐ ${cond.score}/${cond.maxScore}`
+          : cond.status === 'missing' ? 'eksik' : '—';
+      el.title = cond.detail;
+    }
+  }
+
+  // ---------- Ayar çekmecesi ----------
+  function saveCfg() { store.set('veriCfg', S.cfg); }
+
+  function renderDrawer() {
+    const names = { siki: 'Sıkı', dengeli: 'Dengeli', erken: 'Erken' };
+    $('#cfg-prof-name').textContent = names[S.cfg.profile] || S.cfg.profile;
+    const base = PROFILES[S.cfg.profile] || PROFILES.dengeli;
+    $('#cfg-grid').innerHTML = PARAM_META.map(m => {
+      const hasOv = Object.prototype.hasOwnProperty.call(S.cfg.params, m.key);
+      const val = hasOv ? S.cfg.params[m.key] : base[m.key];
+      const vStr = val == null ? '' : String(val);
+      return `<label class="drawer-field"><span>${esc(m.label)}</span>`
+        + `<input type="number" data-param="${esc(m.key)}" value="${esc(vStr)}" placeholder="${esc(m.placeholder || '')}" min="${m.min}" max="${m.max}" step="${m.step}"></label>`;
+    }).join('');
+  }
+
+  // ---------- Progresif veri yükleme (çift seviyeli istemci önbelleği) ----------
+  async function loadAll({ force = false, resetViews = true } = {}) {
+    if (S.ac) S.ac.abort();
+    const ac = new AbortController();
+    S.ac = ac;
+    const gen = ++S.gen;
+    const sym = S.sym, tf = S.tf;
+    const now = Date.now();
+
+    if (force) {
+      symCache.delete(sym);
+      partCache.delete(`${sym}|${tf}`);
+    }
+
+    const sc = symCache.get(sym);
+    const pc = partCache.get(`${sym}|${tf}`);
+    const symFresh = sc && (now - sc.at < CACHE_TTL);
+    const partFresh = pc && (now - pc.at < CACHE_TTL);
+
+    S.dataset = {
+      oi: partFresh && pc.oi ? pc.oi : [],
+      topPos: partFresh && pc.topPos ? pc.topPos : [],
+      topAcc: partFresh && pc.topAcc ? pc.topAcc : [],
+      globAcc: partFresh && pc.globAcc ? pc.globAcc : [],
+      taker: partFresh && pc.taker ? pc.taker : [],
+      basis: partFresh && pc.basis ? pc.basis : [],
+      fr: symFresh && sc.fr ? sc.fr : [],
+      liveFr: symFresh && sc.liveFr ? sc.liveFr : null,
+      klines: symFresh && sc.klines ? sc.klines : [],
+    };
+    S.partStatus = {};
+    S.hoverT = null;
+    S.hoverSnap = null;
+
+    for (const id of Charts.ALL_CHARTS) {
+      const has = id === 'fr' ? S.dataset.fr.length > 0 : S.dataset[id].length > 0;
+      setCardMsg(id, has ? '' : 'Yükleniyor…', false);
+    }
+    chartGroup.setDataset(S.dataset, { resetViews });
+    renderHeader();
+    renderCardValues();
+    runAnalysis();
+
+    // 1) Hızlı /fapi/v1/* parçaları (tickers + fr + klines 1h/336)
+    const fastTasks = [];
+    fastTasks.push(api('/api/t/tickers', ac.signal).then(d => {
+      if (gen !== S.gen) return;
+      S.tickers = d.rows || {};
+      renderHeader();
+    }).catch(() => { }));
+
+    if (!symFresh) {
+      const nextSc = { fr: [], liveFr: null, klines: [], at: Date.now() };
+      fastTasks.push(api(`/api/t/veri?symbol=${sym}&part=fr`, ac.signal).then(d => {
+        if (gen !== S.gen) return;
+        S.dataset.fr = d.rows || [];
+        S.dataset.liveFr = d.live || null;
+        nextSc.fr = S.dataset.fr; nextSc.liveFr = S.dataset.liveFr; nextSc.at = Date.now();
+        symCache.set(sym, nextSc);
+        setCardMsg('fr', S.dataset.fr.length ? '' : 'Yeterli Funding geçmişi yok', false);
+        chartGroup.setDataset({ fr: S.dataset.fr, liveFr: S.dataset.liveFr }, { resetViews: true });
+        renderHeader(); renderCardValues(); runAnalysis();
+      }, e => {
+        if (gen !== S.gen || e.name === 'AbortError') return;
+        if (e.status === 503 && e.retryAfter) showRateLimit(e.retryAfter, e.message);
+        setCardMsg('fr', e.message, true);
+      }));
+
+      fastTasks.push(api(`/api/t/klines?symbol=${sym}&interval=1h&limit=336`, ac.signal).then(rows => {
+        if (gen !== S.gen) return;
+        S.dataset.klines = Array.isArray(rows) ? rows : [];
+        nextSc.klines = S.dataset.klines; nextSc.at = Date.now();
+        symCache.set(sym, nextSc);
+        chartGroup.setDataset({ klines: S.dataset.klines }, { resetViews: false });
+      }).catch(() => { }));
+    }
+
+    // 2) 6 adet /futures/data/* parçası (sunucu kuyruğu ≥700 ms arayla sırayla döner, her biri gelince anında çizilir)
+    if (!partFresh) {
+      const nextPc = { at: Date.now() };
+      let firstMainDone = false;
+      for (const part of PERIOD_PARTS) {
+        api(`/api/t/veri?symbol=${sym}&period=${tf}&part=${part}&limit=200`, ac.signal).then(d => {
+          if (gen !== S.gen) return;
+          const rows = Array.isArray(d.rows) ? d.rows : [];
+          S.dataset[part] = rows;
+          nextPc[part] = rows;
+          nextPc.at = Date.now();
+          partCache.set(`${sym}|${tf}`, nextPc);
+          if (d.unavailable) {
+            S.partStatus[part] = 'unavailable';
+            setCardMsg(part, d.note || 'Bu sözleşme için veri yok', false);
+          } else if (rows.length < 2) {
+            setCardMsg(part, 'Yeterli geçmiş veri yok', false);
+          } else {
+            setCardMsg(part, '', false);
+          }
+          const doReset = resetViews && !firstMainDone;
+          if (rows.length) firstMainDone = true;
+          chartGroup.setDataset({ [part]: rows }, { resetViews: doReset });
+          renderCardValues();
+          runAnalysis();
+        }, e => {
+          if (gen !== S.gen || e.name === 'AbortError') return;
+          if (e.status === 503 && e.retryAfter) showRateLimit(e.retryAfter, e.message);
+          setCardMsg(part, e.message, true);
+        });
+      }
+    }
+
+    await Promise.allSettled(fastTasks);
+  }
+
+  function setSymbol(nextSym, { force = false } = {}) {
+    const s = cleanSym(nextSym);
+    if (!s) return;
+    if (s === S.sym && !force) return;
+    S.sym = s;
+    const u = new URL(location.href);
+    u.searchParams.set('s', s);
+    try { history.replaceState(null, '', u.pathname + u.search); } catch { }
+    loadAll({ force, resetViews: true });
+  }
+
+  // ---------- Evren & hızlı coin arama ----------
+  api('/api/t/evren').then(d => {
+    if (d && d.rows) S.evren = Object.keys(d.rows).filter(s => d.rows[s][0]).sort();
+  }).catch(() => { });
+
+  const search = { items: [], sel: 0 };
+  function updateSearch() {
+    const q = String($('#coin-q').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const box = $('#coin-sugg');
+    if (!q) { box.classList.remove('open'); search.items = []; return; }
+    const pool = S.evren.length ? S.evren : Object.keys(S.tickers || {});
+    const qq = q.endsWith('USDT') && q.length > 4 ? q.slice(0, -4) : q;
+    const pre = pool.filter(s => shortSym(s).startsWith(qq)).sort((a, b) => a.length - b.length || a.localeCompare(b));
+    const inc = pool.filter(s => !shortSym(s).startsWith(qq) && s.includes(qq)).sort();
+    search.items = pre.concat(inc).slice(0, 10);
+    search.sel = 0;
+    box.innerHTML = search.items.length
+      ? search.items.map((s, i) => `<div data-i="${i}" class="${i === 0 ? 'on' : ''}"><b>${esc(shortSym(s))}</b><small>${s.endsWith('USDC') ? 'USDC' : 'USDT'}</small></div>`).join('')
+      : '<div class="mut">Eşleşen sembol yok</div>';
+    box.classList.add('open');
+  }
+  function pickSearch(s) {
+    if (!s) return;
+    $('#coin-q').value = '';
+    $('#coin-sugg').classList.remove('open');
+    search.items = [];
+    setSymbol(s);
+  }
+  $('#coin-q').addEventListener('input', updateSearch);
+  $('#coin-q').addEventListener('focus', updateSearch);
+  $('#coin-q').addEventListener('blur', () => setTimeout(() => $('#coin-sugg').classList.remove('open'), 150));
+  $('#coin-q').addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (!search.items.length) return;
+      e.preventDefault();
+      search.sel = (search.sel + (e.key === 'ArrowDown' ? 1 : -1) + search.items.length) % search.items.length;
+      document.querySelectorAll('#coin-sugg [data-i]').forEach(d => d.classList.toggle('on', +d.dataset.i === search.sel));
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const q = cleanSym($('#coin-q').value);
+      pickSearch(search.items[search.sel] || (q ? (/(USDT|USDC)$/.test(q) ? q : q + 'USDT') : null));
+    } else if (e.key === 'Escape') {
+      $('#coin-q').value = '';
+      $('#coin-sugg').classList.remove('open');
+    }
+  });
+  $('#coin-sugg').addEventListener('mousedown', e => {
+    const d = e.target.closest('[data-i]');
+    if (d) { e.preventDefault(); pickSearch(search.items[+d.dataset.i]); }
+  });
+
+  // ---------- Olay bağlantıları ----------
+  $('#tf-tabs').addEventListener('click', e => {
+    const b = e.target.closest('[data-tf]');
+    if (!b || b.dataset.tf === S.tf) return;
+    S.tf = b.dataset.tf;
+    store.set('veriTf', S.tf);
+    loadAll({ force: false, resetViews: true });
+  });
+
+  $('#btn-strat').addEventListener('click', () => {
+    S.cfg.enabled = !S.cfg.enabled;
+    saveCfg();
+    chartGroup.setOptions({ showStrategy: S.cfg.enabled });
+    renderHeader();
+    renderVerdict();
+  });
+
+  $('#prof-tabs').addEventListener('click', e => {
+    const b = e.target.closest('[data-prof]');
+    if (!b || !PROFILES[b.dataset.prof]) return;
+    S.cfg.profile = b.dataset.prof;
+    S.cfg.params = {};
+    saveCfg();
+    renderDrawer();
+    runAnalysis();
+  });
+
+  $('#btn-cfg').addEventListener('click', () => {
+    const dr = $('#cfg-drawer');
+    const open = dr.classList.toggle('open');
+    $('#btn-cfg').setAttribute('aria-expanded', String(open));
+    if (open) renderDrawer();
+  });
+
+  $('#btn-cfg-reset').addEventListener('click', () => {
+    S.cfg.params = {};
+    saveCfg();
+    renderDrawer();
+    runAnalysis();
+  });
+
+  $('#cfg-grid').addEventListener('input', e => {
+    const inp = e.target.closest('[data-param]');
+    if (!inp) return;
+    const key = inp.dataset.param;
+    const raw = inp.value.trim();
+    if (raw === '') {
+      if (key === 'lookbackHours') S.cfg.params[key] = null;
+      else delete S.cfg.params[key];
+    } else {
+      const n = Number(raw);
+      if (Number.isFinite(n)) S.cfg.params[key] = n;
+    }
+    saveCfg();
+    runAnalysis();
+  });
+
+  $('#btn-follow').addEventListener('click', () => {
+    S.follow = !S.follow;
+    store.set('veriFollow', S.follow);
+    renderHeader();
+  });
+
+  $('#btn-refresh').addEventListener('click', () => loadAll({ force: true, resetViews: false }));
+
+  $('#btn-candles').addEventListener('click', () => {
+    S.candles = !S.candles;
+    store.set('veriCandles', S.candles);
+    chartGroup.setOptions({ showCandles: S.candles });
+    renderHeader();
+  });
+
+  $('#v-chips').addEventListener('click', e => {
+    const b = e.target.closest('[data-jump]');
+    if (!b) return;
+    const card = document.querySelector(`[data-card="${b.dataset.jump}"]`);
+    if (!card) return;
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    card.classList.remove('flash');
+    void card.offsetWidth;
+    card.classList.add('flash');
+    setTimeout(() => card.classList.remove('flash'), 1200);
+  });
+
+  $('#chart-grid').addEventListener('click', e => {
+    const b = e.target.closest('[data-wide]');
+    if (!b) return;
+    const card = document.querySelector(`[data-card="${b.dataset.wide}"]`);
+    if (!card) return;
+    card.classList.toggle('wide');
+    b.classList.toggle('on', card.classList.contains('wide'));
+    chartGroup.redraw();
+  });
+
+  // ---------- BroadcastChannel ('v1-terminal') ----------
+  const bus = (() => { try { return new BroadcastChannel('v1-terminal'); } catch { return null; } })();
+  if (bus) {
+    bus.onmessage = e => {
+      const m = e && e.data;
+      if (!m) return;
+      if (m.veriSym) { setSymbol(m.veriSym); try { window.focus(); } catch { } }
+      else if (m.sym && S.follow) setSymbol(m.sym);
+    };
+  }
+  $('#btn-open-term').addEventListener('click', () => {
+    try { bus?.postMessage({ selectSym: S.sym }); } catch { }
+  });
+
+  // ---------- Görünürlük kapılı otomatik yenileme ----------
+  let lastRefreshAt = Date.now();
+  setInterval(() => {
+    if (document.hidden || Date.now() < S.rateUntil) return;
+    const iv = (S.tf === '5m' || S.tf === '15m') ? 60e3 : 120e3;
+    if (Date.now() - lastRefreshAt >= iv) {
+      lastRefreshAt = Date.now();
+      loadAll({ force: true, resetViews: false });
+    }
+  }, 5000);
+
+  // ---------- Pencere konumu ve ikinci ekran izni ----------
+  let lastPos = '';
+  function savePos() {
+    const p = { x: window.screenX, y: window.screenY, w: window.outerWidth, h: window.outerHeight };
+    const k = JSON.stringify(p);
+    if (k !== lastPos && p.w > 300 && p.h > 200) { lastPos = k; store.set('veriWin', p); }
+  }
+  setInterval(savePos, 2000);
+  window.addEventListener('pagehide', savePos);
+
+  (async () => {
+    if (!('getScreenDetails' in window) || !navigator.permissions) return;
+    let st;
+    try { st = await navigator.permissions.query({ name: 'window-management' }); } catch { return; }
+    const show = () => $('#izin').classList.toggle('show', st.state !== 'granted');
+    show();
+    st.onchange = show;
+    $('#izinb').onclick = async () => { try { await window.getScreenDetails(); } catch { } show(); };
+  })();
+
+  renderDrawer();
+  loadAll({ force: false, resetViews: true });
+})();
+</script>
+</body>
+</html>
