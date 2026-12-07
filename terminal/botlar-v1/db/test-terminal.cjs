@@ -21,6 +21,8 @@ function env(o = {}) {
     if (u.pathname === '/fapi/v1/premiumIndex') return resp(200, { symbol: 'X', markPrice: '2.5', lastFundingRate: '-0.00012', nextFundingTime: 1763222400000 });
     if (u.pathname === '/fapi/v1/ticker/24hr') return resp(200, [{ symbol: 'BTCUSDT', lastPrice: '95000.1', priceChangePercent: '1.20', quoteVolume: '12345678.9', closeTime: T }, { symbol: 'ETHUSDT', lastPrice: '3500', priceChangePercent: '-0.5', quoteVolume: '9000', closeTime: T }, { symbol: 'SOLUSDT', lastPrice: '150', priceChangePercent: '2', quoteVolume: '500', closeTime: T }, { symbol: 'BTCUSDC', lastPrice: '1', priceChangePercent: '0', quoteVolume: '1', closeTime: T }, { symbol: 'OLDUSDT', lastPrice: '1', priceChangePercent: '0', quoteVolume: '1', closeTime: T - 30 * 864e5 }, ...Array.from({ length: 120 }, (_, i) => ({ symbol: `C${i}USDT`, lastPrice: '1', priceChangePercent: '0', quoteVolume: '1', closeTime: T }))]);
     if (/^\/futures\/data\/(top|global)LongShort/.test(u.pathname)) return resp(200, [{ symbol: 'X', longAccount: '0.60', timestamp: Math.floor(T / 900e3) * 900e3 - 900e3 }, { symbol: 'X', longAccount: '0.65', timestamp: Math.floor(T / 900e3) * 900e3 }]);
+    if (u.pathname === '/futures/data/takerlongshortRatio') return resp(200, [{ buySellRatio: '0.85', buyVol: '100', sellVol: '117.6', timestamp: T - 3600e3 }, { buySellRatio: '1.12', buyVol: '200', sellVol: '178.5', timestamp: T }]);
+    if (u.pathname === '/futures/data/basis') return resp(200, [{ indexPrice: '100', futuresPrice: '100.47', basis: '0.47', basisRate: '0.0047', timestamp: T - 3600e3 }, { indexPrice: '100', futuresPrice: '100.19', basis: '0.19', basisRate: '0.0019', timestamp: T }]);
     if (u.pathname === '/fapi/v1/fundingRate') return resp(200, [{ symbol: 'X', fundingRate: '0.00010000', fundingTime: T - 16 * 3600e3 }, { symbol: 'X', fundingRate: '-0.00020000', fundingTime: T - 8 * 3600e3 }]);
     if (u.pathname === '/fapi/v1/depth') return resp(200, { bids: [['10', '3'], ['9', '2']], asks: [['11', '1']] });
     if (u.pathname === '/fapi/v1/exchangeInfo') return resp(200, { symbols: [
@@ -268,6 +270,64 @@ function fakeDb(o = {}) {
     inst2.Z.dbLiqAt = 0; const tz = await call2('/api/t/tarama'); ok(tz.obj.liqDb === true && tz.obj.rows.BTCUSDT[4] === 500 && tz.obj.rows.BTCUSDT[5] === 7, 'tarama: tasfiye sütunu veritabanından');
     ok((await call2('/api/t/akis?symbol=!!')).code === 400, 'akis: geçersiz sembol → 400');
     inst2.zstop(); ok(inst2.Z.socks.length === 0 && socks[0].readyState === 3, 'durdurunca soketler kapanır');
+  }
+  section('Veri ekranı (/api/t/veri)');
+  {
+    const E = env();
+    ok((await E.call('/api/t/veri?symbol=BTCUSDT&period=1h&part=yok')).code === 400, 'veri: geçersiz part → 400');
+    ok((await E.call('/api/t/veri?symbol=BTCUSDT&period=3m&part=oi')).code === 400, 'veri: geçersiz period → 400');
+    ok((await E.call('/api/t/veri?symbol=!&period=1h&part=oi')).code === 400, 'veri: geçersiz sembol → 400');
+    ok((await E.call('/api/t/veri?symbol=BTCUSDT&part=oi')).code === 400, 'veri: period zorunlu (fr dışı) → 400');
+    ok(E.calls.length === 0, 'veri: geçersiz isteklerde Binance\'e gidilmedi');
+
+    const oi1 = await E.call('/api/t/oi?symbol=BTCUSDT&period=1h&limit=500');
+    const cBefore = E.calls.length;
+    const voi = await E.call('/api/t/veri?symbol=BTCUSDT&period=1h&part=oi&limit=10');
+    ok(oi1.code === 200 && voi.code === 200 && E.calls.length === cBefore, 'veri oi: /api/t/oi ile ortak önbellek (ek istek yok)');
+    ok(voi.obj.part === 'oi' && voi.obj.rows.length === 2 && voi.obj.rows[1][0] === 2000 && voi.obj.rows[1][2] === 40, 'veri oi: format [[t, qty, usd]] ve sıralama');
+
+    const ESlice = env({ route: url => new URL(url).pathname === '/futures/data/openInterestHist'
+      ? E.resp(200, Array.from({ length: 15 }, (_, i) => ({ symbol: 'X', sumOpenInterest: String(10 + i), sumOpenInterestValue: String(20 + i * 2), timestamp: 1000 + i * 3600e3 })))
+      : E.resp(404, { msg: 'yok' }) });
+    const vSlice = await ESlice.call('/api/t/veri?symbol=BTCUSDT&period=1h&part=oi&limit=10');
+    ok(vSlice.code === 200 && vSlice.obj.rows.length === 10 && vSlice.obj.rows[0][0] === 1000 + 5 * 3600e3, 'veri oi: 15 satırdan son 10 satır dilimlenir');
+
+    const tPos = await E.call('/api/t/veri?symbol=BTCUSDT&period=1h&part=topPos&limit=50');
+    const tAcc = await E.call('/api/t/veri?symbol=BTCUSDT&period=1h&part=topAcc&limit=50');
+    const gAcc = await E.call('/api/t/veri?symbol=BTCUSDT&period=1h&part=globAcc&limit=50');
+    const tak = await E.call('/api/t/veri?symbol=BTCUSDT&period=1h&part=taker&limit=50');
+    const bas = await E.call('/api/t/veri?symbol=BTCUSDT&period=1h&part=basis&limit=50');
+    ok(tPos.code === 200 && tPos.obj.rows.length === 2 && tPos.obj.rows[0][1] === 60 && Math.abs(tPos.obj.rows[0][2] - 40) < 1e-9, 'veri topPos: yüzde 0..100 + short tamamlama');
+    ok(tAcc.code === 200 && gAcc.code === 200 && gAcc.obj.rows[1][1] === 65, 'veri topAcc ve globAcc');
+    ok(tak.code === 200 && tak.obj.rows[0][1] === 100 && tak.obj.rows[0][2] === 117.6 && tak.obj.rows[0][3] === 0.85, 'veri taker: [t, buyVol, sellVol, ratio]');
+    ok(bas.code === 200 && bas.obj.rows.length === 2 && Math.abs(bas.obj.rows[0][4] - 0.47) < 1e-9 && bas.obj.rows[1][1] === 100.19, 'veri basis: [t, fut, idx, basis, basisRate%]');
+
+    const fdTimes = E.calls.filter(c => c.path.startsWith('/futures/data/')).map(c => c.at);
+    ok(fdTimes.length >= 6 && fdTimes.slice(1).every((t, i) => t - fdTimes[i] >= 700), 'veri: /futures/data/* istekleri arası ≥700 ms');
+
+    const fr = await E.call('/api/t/veri?symbol=BTCUSDT&part=fr');
+    ok(fr.code === 200 && fr.obj.part === 'fr' && fr.obj.rows.length === 2 && Math.abs(fr.obj.rows[0][1] - 0.01) < 1e-9, 'veri fr: geçmiş funding %');
+    ok(fr.obj.live && Math.abs(fr.obj.live.ratePct + 0.012) < 1e-9 && fr.obj.live.t === 1763222400000 && fr.obj.live.intervalHours === 8 && fr.obj.live.markPrice === 2.5, 'veri fr: canlı tahmini funding + kanonik live.t');
+    const cFr = E.calls.length;
+    await E.call('/api/t/veri?symbol=BTCUSDT&part=fr');
+    ok(E.calls.length === cFr, 'veri fr: önbellekten döner (ek istek yok)');
+    const frCallsBeforeTurev = E.calls.filter(c => c.path === '/fapi/v1/fundingRate').length;
+    await E.call('/api/t/turev?symbol=BTCUSDT&tf=1h');
+    ok(E.calls.filter(c => c.path === '/fapi/v1/fundingRate').length === frCallsBeforeTurev, 'veri fr: /api/t/turev ile f| önbellek paylaşımı');
+
+    const E400 = env({ route: url => {
+      const u = new URL(url);
+      if (u.pathname === '/futures/data/basis') return E.resp(400, { code: -1121, msg: 'Invalid symbol.' });
+      if (u.pathname === '/futures/data/takerlongshortRatio') return E.resp(429, { msg: 'limit' }, { 'retry-after': '12' });
+      return E.resp(404, { msg: 'yok' });
+    } });
+    const b400 = await E400.call('/api/t/veri?symbol=BTCDOMUSDT&period=1h&part=basis');
+    ok(b400.code === 200 && b400.obj.unavailable === true && b400.obj.rows.length === 0, 'veri basis: HTTP 400 → 200 unavailable:true');
+    const cB400 = E400.calls.length;
+    const b400c = await E400.call('/api/t/veri?symbol=BTCDOMUSDT&period=1h&part=basis');
+    ok(b400c.obj.unavailable === true && E400.calls.length === cB400, 'veri basis: unavailable sonucu önbelleğe alınır');
+    const r429 = await E400.call('/api/t/veri?symbol=BTCUSDT&period=1h&part=taker');
+    ok(r429.code === 503 && r429.obj.retryAfter >= 12, 'veri 429 → 503 + retryAfter');
   }
   console.log(`\n${passes} geçti, ${fails} kaldı`);
   if (fails) { console.log('BAŞARISIZ'); process.exit(1); } else console.log('hepsi TAMAM');

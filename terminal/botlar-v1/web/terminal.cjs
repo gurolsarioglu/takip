@@ -6,6 +6,9 @@
 const FAPI = 'https://fapi.binance.com';
 const IVS = new Set(['5m', '15m', '1h', '4h', '1d', '1w', '1M']);
 const PERIODS = new Set(['5m', '15m', '1h', '4h', '1d']);
+const DATA_PERIODS = new Set(['5m', '15m', '30m', '1h', '2h', '4h', '6h', '12h', '1d']);
+const VERI_PARTS = new Set(['oi', 'topAcc', 'topPos', 'globAcc', 'taker', 'basis', 'fr']);
+const RATIO_EP = { topAcc: 'topLongShortAccountRatio', topPos: 'topLongShortPositionRatio', globAcc: 'globalLongShortAccountRatio' };
 const GAP_MS = 150, FD_GAP_MS = 700, WEIGHT_LIM = 1500, MAX_PENDING = 40, CACHE_MAX = 400, LIST_MAX = 100;
 const SQL = {
   reg: "SELECT to_regclass('izleme') AS r",
@@ -81,7 +84,7 @@ function create(opt = {}) {
     }
     let body = null, txt = '';
     try { txt = await r.text(); body = txt ? JSON.parse(txt) : null; } catch { body = null; }
-    if (!r.ok) throw err(502, `Binance hatası (HTTP ${r.status})${body && body.msg ? ': ' + body.msg : txt ? ': ' + txt.slice(0, 120) : ''}`);
+    if (!r.ok) throw err(502, `Binance hatası (HTTP ${r.status})${body && body.msg ? ': ' + body.msg : txt ? ': ' + txt.slice(0, 120) : ''}`, { httpStatus: r.status });
     if (body == null) throw err(502, 'Binance yanıtı okunamadı');
     return body;
   }
@@ -141,6 +144,94 @@ function create(opt = {}) {
     const limit = clampInt(p.get('limit'), 1, 500, 500);
     const path = `/futures/data/openInterestHist?symbol=${sym}&period=${period}&limit=${limit}`;
     return cached('o|' + path, 60e3, path, deps, oiTf);
+  }
+  // V1.25.0: GET /api/t/veri?symbol&period&part&limit → bağımsız Veri & Analiz penceresi (7 Binance Data grafiği, kademeli + ortak önbellekli)
+  const ratioRow = x => {
+    const t = Number(x && x.timestamp); if (!Number.isFinite(t)) return null;
+    const lRaw = num(x.longAccount != null ? x.longAccount : x.longPosition);
+    const sRaw = num(x.shortAccount != null ? x.shortAccount : x.shortPosition);
+    const lp = lRaw != null ? lRaw * 100 : (sRaw != null ? (1 - sRaw) * 100 : null);
+    const sp = sRaw != null ? sRaw * 100 : (lp != null ? 100 - lp : null);
+    let ratio = num(x.longShortRatio);
+    if (ratio == null && lp != null && sp != null && sp > 0) ratio = lp / sp;
+    return [t, lp, sp, ratio];
+  };
+  const takerTf = raw => {
+    if (!Array.isArray(raw)) throw err(502, 'Binance taker yanıtı beklenen biçimde değil');
+    return raw.map(x => [Number(x.timestamp), num(x.buyVol), num(x.sellVol), num(x.buySellRatio)])
+      .filter(r => Number.isFinite(r[0])).sort((a, b) => a[0] - b[0]);
+  };
+  const basisTf = raw => {
+    if (!Array.isArray(raw)) throw err(502, 'Binance basis yanıtı beklenen biçimde değil');
+    return raw.map(x => {
+      const br = num(x.basisRate);
+      return [Number(x.timestamp), num(x.futuresPrice), num(x.indexPrice), num(x.basis), br == null ? null : br * 100];
+    }).filter(r => Number.isFinite(r[0])).sort((a, b) => a[0] - b[0]);
+  };
+  const frTf = raw => {
+    if (!Array.isArray(raw)) throw err(502, 'Binance funding yanıtı beklenen biçimde değil');
+    return raw.map(x => [Number(x.fundingTime), num(x.fundingRate) == null ? null : num(x.fundingRate) * 100])
+      .filter(x => Number.isFinite(x[0]) && x[1] != null).sort((a, b) => a[0] - b[0]);
+  };
+  async function veri(p, deps) {
+    const sym = cleanSym(p.get('symbol')); if (!sym) throw err(400, 'Geçersiz sembol');
+    const part = p.get('part') || ''; if (!VERI_PARTS.has(part)) throw err(400, 'Geçersiz veri parçası');
+    if (part === 'fr') {
+      const path = `/fapi/v1/fundingRate?symbol=${sym}&limit=1000`;
+      const [rows, pi] = await Promise.all([
+        cached('f|' + path, 600e3, path, deps, frTf),
+        cached('cp|' + sym, 10e3, `/fapi/v1/premiumIndex?symbol=${sym}`, deps).catch(() => null),
+      ]);
+      const intervalHours = rows.length >= 2 ? Math.max(1, Math.round((rows[rows.length - 1][0] - rows[rows.length - 2][0]) / 3600e3)) : 8;
+      const lastT = rows.length ? rows[rows.length - 1][0] : null;
+      const frRaw = num(pi && pi.lastFundingRate);
+      const nf = num(pi && pi.nextFundingTime) || null;
+      const liveT = nf || (lastT != null ? lastT + intervalHours * 3600e3 : null);
+      const live = pi ? { t: liveT, ratePct: frRaw != null ? frRaw * 100 : null, nextFunding: nf, markPrice: num(pi.markPrice), intervalHours } : null;
+      return { part: 'fr', symbol: sym, rows, live };
+    }
+    const period = p.get('period') || ''; if (!DATA_PERIODS.has(period)) throw err(400, 'Geçersiz dönem');
+    const limit = clampInt(p.get('limit'), 10, 500, 200);
+    const ttl = period === '5m' || period === '15m' ? 60e3 : 120e3;
+    if (part === 'oi') {
+      const path = `/futures/data/openInterestHist?symbol=${sym}&period=${period}&limit=500`;
+      const allRows = await cached('o|' + path, ttl, path, deps, oiTf);
+      return { part: 'oi', symbol: sym, period, rows: allRows.slice(-limit) };
+    }
+    if (RATIO_EP[part]) {
+      const path = `/futures/data/${RATIO_EP[part]}?symbol=${sym}&period=${period}&limit=${limit}`;
+      const rows = await cached(`vd|${part}|${path}`, 120e3, path, deps, raw => {
+        if (!Array.isArray(raw)) throw err(502, 'Binance oran yanıtı beklenen biçimde değil');
+        return raw.map(ratioRow).filter(Boolean).sort((a, b) => a[0] - b[0]);
+      });
+      return { part, symbol: sym, period, rows };
+    }
+    if (part === 'taker') {
+      const path = `/futures/data/takerlongshortRatio?symbol=${sym}&period=${period}&limit=${limit}`;
+      const rows = await cached('vd|taker|' + path, 120e3, path, deps, takerTf);
+      return { part: 'taker', symbol: sym, period, rows };
+    }
+    const path = `/futures/data/basis?pair=${sym}&contractType=PERPETUAL&period=${period}&limit=${limit}`;
+    const key = 'vd|basis|' + path;
+    const hit = cache.get(key);
+    if (hit && now() - hit.at < 120e3) return hit.data;
+    if (inflight.has(key)) return inflight.get(key);
+    const storeBasis = out => {
+      cache.delete(key); cache.set(key, { at: now(), data: out });
+      while (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value);
+      return out;
+    };
+    const pBasis = binance(path, deps.fetch || globalThis.fetch, deps.log || console.log).then(raw => {
+      const rows = basisTf(raw);
+      return storeBasis(rows.length
+        ? { part: 'basis', symbol: sym, period, rows }
+        : { part: 'basis', symbol: sym, period, rows: [], unavailable: true, note: 'Bu sözleşme için Basis verisi yok' });
+    }, e => {
+      if (e && e.httpStatus === 400) return storeBasis({ part: 'basis', symbol: sym, period, rows: [], unavailable: true, note: 'Bu sözleşme için Basis verisi yok' });
+      throw e;
+    }).finally(() => inflight.delete(key));
+    inflight.set(key, pBasis);
+    return pBasis;
   }
   // Grafik alt panelleri (Market Exposure, Funding, OI, Trader Positioning). Geçmiş veritabanından; veritabanının bittiği yerden bugüne
   // Binance'ten küçük parçalar: 3 oran ucu (5m × 288) + openInterestHist 5m × 500 (OI paneliyle aynı anahtar) → coin başına 5 dk'da 4 /futures/data isteği.
@@ -401,7 +492,7 @@ function create(opt = {}) {
     const p = u.pathname, d = deps || {};
     if (p === '/api/t/canli') { canli(req, res, u); return true; }
     if (p === '/api/t/canli-durum') { d.send(res, 200, canliDurum()); return true; }
-    const route = p === '/api/t/klines' ? () => klines(u.searchParams, d) : p === '/api/t/oi' ? () => oi(u.searchParams, d)
+    const route = p === '/api/t/klines' ? () => klines(u.searchParams, d) : p === '/api/t/oi' ? () => oi(u.searchParams, d) : p === '/api/t/veri' ? () => veri(u.searchParams, d)
       : p === '/api/t/coin' ? () => coin(u.searchParams, d) : p === '/api/t/tickers' ? () => tickers(d) : p === '/api/t/evren' ? () => evren(d) : p === '/api/t/turev' ? () => turev(u.searchParams, d) : p === '/api/t/ozet' ? () => ozet(u.searchParams, d) : p === '/api/t/oranlar' ? () => oranlar(u.searchParams, d) : p === '/api/t/arz' ? () => arz(u.searchParams, d) : p === '/api/t/tarama' ? () => tarama(d) : p === '/api/t/akis' ? () => akis(u.searchParams, d)
         : p === '/api/t/izleme' && req.method === 'GET' ? () => list(d.q)
           : p === '/api/t/izleme' && req.method === 'POST' ? () => d.readBody(req).catch(() => { throw err(400, 'Gövde JSON değil'); }).then(b => izlemePost(b, d))
