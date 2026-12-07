@@ -87,6 +87,26 @@ button, input {
   font-size: 12.5px;
   font-weight: 700;
 }
+.live-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 600 10px var(--mono);
+  color: var(--mut);
+  padding: 1px 6px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+}
+.live-dot::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mut);
+}
+.live-dot.on { color: var(--up); border-color: rgba(46, 189, 133, 0.45); }
+.live-dot.on::before { background: var(--up); box-shadow: 0 0 6px var(--up); }
 .chg { font-size: 11px; font-weight: 600; }
 .up { color: var(--up); }
 .dn { color: var(--dn); }

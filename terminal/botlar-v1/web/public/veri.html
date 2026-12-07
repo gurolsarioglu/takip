@@ -12,6 +12,7 @@
   <div class="tb-left">
     <div class="sym-title" id="sym-title">—</div>
     <div class="px-box"><span id="live-px">—</span><span class="chg" id="live-chg"></span></div>
+    <span class="live-dot" id="live-dot" title="Binance canlı fiyat ve tahmini funding akışı">CANLI</span>
     <div class="search-wrap">
       <input id="coin-q" type="text" autocomplete="off" spellcheck="false" placeholder="Coin ara (ör. SOL)" aria-label="Coin ara">
       <div class="sugg" id="coin-sugg" role="listbox"></div>
@@ -148,6 +149,10 @@
     ac: null,
     evren: [],
     tickers: null,
+    livePx: null,
+    liveChg: null,
+    liveOn: false,
+    sse: null,
     dataset: { oi: [], topPos: [], topAcc: [], globAcc: [], taker: [], basis: [], fr: [], liveFr: null, klines: [] },
     partStatus: {},
     hoverSnap: null,
@@ -283,12 +288,13 @@
     $('#sym-title').innerHTML = `${esc(shortSym(S.sym))}<small>/${quote}.P</small>`;
 
     const tk = S.tickers && S.tickers[S.sym];
-    const px = (S.dataset.liveFr && isN(S.dataset.liveFr.markPrice)) ? S.dataset.liveFr.markPrice : (tk ? tk[0] : null);
-    const chg = tk ? tk[1] : null;
+    const px = isN(S.livePx) ? S.livePx : ((S.dataset.liveFr && isN(S.dataset.liveFr.markPrice)) ? S.dataset.liveFr.markPrice : (tk ? tk[0] : null));
+    const chg = isN(S.liveChg) ? S.liveChg : (tk ? tk[1] : null);
     $('#live-px').textContent = Charts.fmtPx(px);
     const chgEl = $('#live-chg');
     chgEl.textContent = isN(chg) ? `${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%` : '';
     chgEl.className = 'chg ' + (isN(chg) ? (chg >= 0 ? 'up' : 'dn') : 'mut');
+    $('#live-dot')?.classList.toggle('on', !!S.liveOn);
 
     $('#tf-tabs').innerHTML = TFS.map(tf =>
       `<button type="button" class="tf-btn ${tf === S.tf ? 'on' : ''}" data-tf="${tf}" role="tab" aria-selected="${tf === S.tf}">${tf}</button>`
@@ -300,8 +306,77 @@
     $('#btn-candles').setAttribute('aria-pressed', String(S.candles));
   }
 
-  // ---------- Progresif veri yükleme (çift seviyeli istemci önbelleği) ----------
-  async function loadAll({ force = false, resetViews = true } = {}) {
+  // ---------- Canlı SSE akışı (/api/t/canli — mevcut tek Binance WebSocket, sıfır REST ağırlığı) ----------
+  function closeLive() {
+    if (S.sse) { try { S.sse.close(); } catch { } S.sse = null; }
+    S.liveOn = false;
+    $('#live-dot')?.classList.remove('on');
+  }
+
+  function openLive() {
+    closeLive();
+    if (document.hidden || !S.sym || typeof EventSource !== 'function') return;
+    const sym = S.sym;
+    const es = new EventSource(`/api/t/canli?symbol=${encodeURIComponent(sym)}`);
+    S.sse = es;
+    es.onopen = () => { if (S.sse === es) { S.liveOn = true; $('#live-dot')?.classList.add('on'); } };
+    es.onerror = () => { if (S.sse === es) { S.liveOn = false; $('#live-dot')?.classList.remove('on'); } };
+    es.onmessage = e => {
+      if (S.sse !== es) return;
+      let m; try { m = JSON.parse(e.data); } catch { return; }
+      if (!m || m.s !== sym) return;
+      if (m.typ === 't') {
+        if (isN(m.c)) S.livePx = m.c;
+        if (isN(m.P)) S.liveChg = m.P;
+        renderHeader();
+        return;
+      }
+      if (m.typ === 'm') {
+        if (isN(m.r)) {
+          const prev = S.dataset.liveFr || {};
+          const lastHistT = S.dataset.fr.length ? S.dataset.fr[S.dataset.fr.length - 1][0] : null;
+          const iv = prev.intervalHours || 8;
+          const nf = isN(m.T) && m.T > 0 ? m.T : prev.nextFunding || null;
+          const liveT = nf || (isN(lastHistT) ? lastHistT + iv * 3600e3 : prev.t || null);
+          S.dataset.liveFr = {
+            ...prev,
+            t: liveT,
+            ratePct: m.r,
+            nextFunding: nf,
+            markPrice: isN(m.p) ? m.p : prev.markPrice,
+            intervalHours: iv,
+          };
+          chartGroup.setDataset({ liveFr: S.dataset.liveFr }, { resetViews: false });
+          if (!S.hoverSnap) renderCardValues();
+        }
+        return;
+      }
+      if (!m.typ && isN(m.c)) {
+        S.livePx = m.c;
+        $('#live-px').textContent = Charts.fmtPx(m.c);
+        // Funding arka planındaki 1 saatlik son mumu canlı güncelle
+        const kl = S.dataset.klines;
+        if (kl && kl.length) {
+          const last = kl[kl.length - 1];
+          const hourOpen = Math.floor((isN(m.T) ? m.T : Date.now()) / 3600e3) * 3600e3;
+          if (last[0] === hourOpen) {
+            if (isN(m.h) && m.h > last[2]) last[2] = m.h;
+            if (isN(m.l) && m.l < last[3]) last[3] = m.l;
+            if (m.c > last[2]) last[2] = m.c;
+            if (m.c < last[3]) last[3] = m.c;
+            last[4] = m.c;
+          } else if (hourOpen > last[0]) {
+            kl.push([hourOpen, m.c, isN(m.h) ? m.h : m.c, isN(m.l) ? m.l : m.c, m.c, isN(m.q) ? m.q : 0, 0]);
+            if (kl.length > 340) kl.shift();
+          }
+          chartGroup.setDataset({ klines: kl }, { resetViews: false });
+        }
+      }
+    };
+  }
+
+  // ---------- Progresif veri yükleme (sessiz tazeleme: mevcut grafikler asla silinmez) ----------
+  async function loadAll({ force = false, resetViews = true, silent = false } = {}) {
     if (S.ac) S.ac.abort();
     const ac = new AbortController();
     S.ac = ac;
@@ -319,28 +394,30 @@
     const symFresh = sc && (now - sc.at < CACHE_TTL);
     const partFresh = pc && (now - pc.at < CACHE_TTL);
 
-    S.dataset = {
-      oi: partFresh && pc.oi ? pc.oi : [],
-      topPos: partFresh && pc.topPos ? pc.topPos : [],
-      topAcc: partFresh && pc.topAcc ? pc.topAcc : [],
-      globAcc: partFresh && pc.globAcc ? pc.globAcc : [],
-      taker: partFresh && pc.taker ? pc.taker : [],
-      basis: partFresh && pc.basis ? pc.basis : [],
-      fr: symFresh && sc.fr ? sc.fr : [],
-      liveFr: symFresh && sc.liveFr ? sc.liveFr : null,
-      klines: symFresh && sc.klines ? sc.klines : [],
-    };
-    S.partStatus = {};
-    S.hoverT = null;
-    S.hoverSnap = null;
+    if (!silent) {
+      S.dataset = {
+        oi: partFresh && pc.oi ? pc.oi : [],
+        topPos: partFresh && pc.topPos ? pc.topPos : [],
+        topAcc: partFresh && pc.topAcc ? pc.topAcc : [],
+        globAcc: partFresh && pc.globAcc ? pc.globAcc : [],
+        taker: partFresh && pc.taker ? pc.taker : [],
+        basis: partFresh && pc.basis ? pc.basis : [],
+        fr: symFresh && sc.fr ? sc.fr : [],
+        liveFr: symFresh && sc.liveFr ? sc.liveFr : null,
+        klines: symFresh && sc.klines ? sc.klines : [],
+      };
+      S.partStatus = {};
+      S.hoverT = null;
+      S.hoverSnap = null;
 
-    for (const id of Charts.ALL_CHARTS) {
-      const has = id === 'fr' ? S.dataset.fr.length > 0 : S.dataset[id].length > 0;
-      setCardMsg(id, has ? '' : 'Yükleniyor…', false);
+      for (const id of Charts.ALL_CHARTS) {
+        const has = id === 'fr' ? S.dataset.fr.length > 0 : S.dataset[id].length > 0;
+        setCardMsg(id, has ? '' : 'Yükleniyor…', false);
+      }
+      chartGroup.setDataset(S.dataset, { resetViews });
+      renderHeader();
+      renderCardValues();
     }
-    chartGroup.setDataset(S.dataset, { resetViews });
-    renderHeader();
-    renderCardValues();
 
     const fastTasks = [];
     fastTasks.push(api('/api/t/tickers', ac.signal).then(d => {
@@ -350,20 +427,20 @@
     }).catch(() => { }));
 
     if (!symFresh) {
-      const nextSc = { fr: [], liveFr: null, klines: [], at: Date.now() };
+      const nextSc = { fr: S.dataset.fr, liveFr: S.dataset.liveFr, klines: S.dataset.klines, at: Date.now() };
       fastTasks.push(api(`/api/t/veri?symbol=${sym}&part=fr`, ac.signal).then(d => {
         if (gen !== S.gen) return;
         S.dataset.fr = d.rows || [];
-        S.dataset.liveFr = d.live || null;
+        S.dataset.liveFr = d.live || S.dataset.liveFr;
         nextSc.fr = S.dataset.fr; nextSc.liveFr = S.dataset.liveFr; nextSc.at = Date.now();
         symCache.set(sym, nextSc);
         setCardMsg('fr', S.dataset.fr.length ? '' : 'Yeterli Funding geçmişi yok', false);
-        chartGroup.setDataset({ fr: S.dataset.fr, liveFr: S.dataset.liveFr }, { resetViews: true });
+        chartGroup.setDataset({ fr: S.dataset.fr, liveFr: S.dataset.liveFr }, { resetViews: !silent && resetViews });
         renderHeader(); renderCardValues();
       }, e => {
         if (gen !== S.gen || e.name === 'AbortError') return;
         if (e.status === 503 && e.retryAfter) showRateLimit(e.retryAfter, e.message);
-        setCardMsg('fr', e.message, true);
+        if (!silent || !S.dataset.fr.length) setCardMsg('fr', e.message, true);
       }));
 
       fastTasks.push(api(`/api/t/klines?symbol=${sym}&interval=1h&limit=336`, ac.signal).then(rows => {
@@ -376,7 +453,11 @@
     }
 
     if (!partFresh) {
-      const nextPc = { at: Date.now() };
+      const nextPc = {
+        oi: S.dataset.oi, topPos: S.dataset.topPos, topAcc: S.dataset.topAcc,
+        globAcc: S.dataset.globAcc, taker: S.dataset.taker, basis: S.dataset.basis,
+        at: Date.now(),
+      };
       let firstMainDone = false;
       for (const part of PERIOD_PARTS) {
         api(`/api/t/veri?symbol=${sym}&period=${tf}&part=${part}&limit=200`, ac.signal).then(d => {
@@ -394,14 +475,14 @@
           } else {
             setCardMsg(part, '', false);
           }
-          const doReset = resetViews && !firstMainDone;
+          const doReset = !silent && resetViews && !firstMainDone;
           if (rows.length) firstMainDone = true;
           chartGroup.setDataset({ [part]: rows }, { resetViews: doReset });
           renderCardValues();
         }, e => {
           if (gen !== S.gen || e.name === 'AbortError') return;
           if (e.status === 503 && e.retryAfter) showRateLimit(e.retryAfter, e.message);
-          setCardMsg(part, e.message, true);
+          if (!silent || !S.dataset[part].length) setCardMsg(part, e.message, true);
         });
       }
     }
@@ -414,10 +495,13 @@
     if (!s) return;
     if (s === S.sym && !force) return;
     S.sym = s;
+    S.livePx = null;
+    S.liveChg = null;
     const u = new URL(location.href);
     u.searchParams.set('s', s);
     try { history.replaceState(null, '', u.pathname + u.search); } catch { }
-    loadAll({ force, resetViews: true });
+    openLive();
+    loadAll({ force, resetViews: true, silent: false });
   }
 
   // ---------- Evren & hızlı coin arama ----------
@@ -477,7 +561,8 @@
     if (!b || b.dataset.tf === S.tf) return;
     S.tf = b.dataset.tf;
     store.set('veriTf', S.tf);
-    loadAll({ force: false, resetViews: true });
+    openLive();
+  loadAll({ force: false, resetViews: true, silent: false });
   });
 
   $('#btn-follow').addEventListener('click', () => {
@@ -486,7 +571,7 @@
     renderHeader();
   });
 
-  $('#btn-refresh').addEventListener('click', () => loadAll({ force: true, resetViews: false }));
+  $('#btn-refresh').addEventListener('click', () => loadAll({ force: true, resetViews: false, silent: true }));
 
   $('#btn-candles').addEventListener('click', () => {
     S.candles = !S.candles;
@@ -519,16 +604,21 @@
     try { bus?.postMessage({ selectSym: S.sym }); } catch { }
   });
 
-  // ---------- Görünürlük kapılı otomatik yenileme ----------
+  // ---------- Görünürlük kapılı sessiz otomatik yenileme + canlı SSE ----------
   let lastRefreshAt = Date.now();
   setInterval(() => {
     if (document.hidden || Date.now() < S.rateUntil) return;
     const iv = (S.tf === '5m' || S.tf === '15m') ? 60e3 : 120e3;
     if (Date.now() - lastRefreshAt >= iv) {
       lastRefreshAt = Date.now();
-      loadAll({ force: true, resetViews: false });
+      loadAll({ force: true, resetViews: false, silent: true });
     }
   }, 5000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) closeLive();
+    else { openLive(); loadAll({ force: false, resetViews: false, silent: true }); }
+  });
+  window.addEventListener('pagehide', closeLive);
 
   // ---------- Pencere konumu ve ikinci ekran izni ----------
   let lastPos = '';
@@ -552,7 +642,8 @@
     $('#izinb').onclick = async () => { try { await window.getScreenDetails(); } catch { } show(); };
   })();
 
-  loadAll({ force: false, resetViews: true });
+  openLive();
+  loadAll({ force: false, resetViews: true, silent: false });
 })();
 </script>
 </body>
