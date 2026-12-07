@@ -154,6 +154,7 @@
     const state = {
       dataset: { oi: [], topPos: [], topAcc: [], globAcc: [], taker: [], basis: [], fr: [], liveFr: null, klines: [] },
       annotations: {},
+      layers: null,
       showStrategy: true,
       showCandles: true,
       mainFull: null,
@@ -433,6 +434,47 @@
       ctx.restore();
     }
 
+    function drawBandList(ctx, bands, tToX, plot, fillRgba, capColor) {
+      if (!Array.isArray(bands) || !bands.length) return;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(plot.x, plot.y, plot.w, plot.h); ctx.clip();
+      for (const b of bands) {
+        const x1 = Math.max(plot.x, tToX(b.t1));
+        const x2 = Math.min(plot.x + plot.w, tToX(b.t2));
+        if (x2 <= x1) continue;
+        const w = Math.max(2, x2 - x1);
+        ctx.fillStyle = typeof fillRgba === 'function' ? fillRgba(b) : fillRgba;
+        ctx.fillRect(x1, plot.y, w, plot.h);
+        if (capColor) {
+          ctx.fillStyle = capColor;
+          ctx.fillRect(x1, plot.y, w, 2.5);
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawLayerUnderlay(ctx, id, view, plot, C) {
+      const L = state.layers;
+      if (!L || !view) return;
+      const tToX = t => plot.x + ((t - view[0]) / (view[1] - view[0])) * plot.w;
+
+      // Aşırı Funding / Basis bölgeleri (yumuşak gölge)
+      if (id === 'fr' && L.extremeFr && L.extremeFr.length) {
+        drawBandList(ctx, L.extremeFr, tToX, plot, b => b.tone === 'dn' ? 'rgba(246,70,93,0.10)' : 'rgba(46,189,133,0.10)', null);
+      }
+      if (id === 'basis' && L.extremeBasis && L.extremeBasis.length) {
+        drawBandList(ctx, L.extremeBasis, tToX, plot, b => b.tone === 'dn' ? 'rgba(246,70,93,0.10)' : 'rgba(46,189,133,0.10)', null);
+      }
+
+      // Çoklu-olay birleşim dikey bantları (7 grafiğin tamamında eşzamanlı)
+      if (L.drop && L.drop.bands.length) {
+        drawBandList(ctx, L.drop.bands, tToX, plot, b => b.count >= 4 ? 'rgba(246,70,93,0.19)' : 'rgba(246,70,93,0.12)', C.dn);
+      }
+      if (L.squeeze && L.squeeze.bands.length) {
+        drawBandList(ctx, L.squeeze.bands, tToX, plot, b => b.count >= 4 ? 'rgba(46,189,133,0.19)' : 'rgba(46,189,133,0.12)', C.up);
+      }
+    }
+
     function drawOne(id) {
       const canvas = canvases[id];
       if (!canvas) return;
@@ -469,15 +511,18 @@
         const domR = computeDomain(rows.map(r => r[2]), { padRatio: 0.12, zeroFloor: false });
         yLeft = mapY(domL); yRight = mapY(domR);
         drawAxes(ctx, view, plot, { dom: domL, fmt: fmtCompact, color: C.warn }, { dom: domR, fmt: v => '$' + fmtCompact(v), color: C.white }, C, showTime, W, H);
+        drawLayerUnderlay(ctx, id, view, plot, C);
 
         ctx.save();
         ctx.beginPath(); ctx.rect(plot.x, plot.y, plot.w, plot.h); ctx.clip();
         const barW = Math.max(2, Math.min(10, (plot.w / Math.max(rows.length, 1)) * 0.65));
+        const hasRegime = state.layers && Array.isArray(state.layers.oiRegime) && state.layers.oiRegime.length > 0;
+        const bottomY = plot.y + plot.h - (hasRegime ? 6 : 0);
         ctx.fillStyle = 'rgba(240, 185, 11, 0.72)';
         for (const r of rows) {
           if (!isN(r[1])) continue;
-          const x = tToX(r[0]), y = yLeft(r[1]);
-          ctx.fillRect(x - barW / 2, y, barW, plot.y + plot.h - y);
+          const x = tToX(r[0]), y = Math.min(bottomY, yLeft(r[1]));
+          ctx.fillRect(x - barW / 2, y, barW, Math.max(0, bottomY - y));
         }
         ctx.strokeStyle = C.white;
         ctx.lineWidth = 1.6;
@@ -489,6 +534,19 @@
           if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
         }
         ctx.stroke();
+
+        // OI × Fiyat 4-rejim 5 px alt şeridi
+        if (hasRegime) {
+          const regRows = visibleSlice(state.layers.oiRegime, view);
+          const regCol = { L: '#2ebd85', SC: '#f59e0b', S: '#f6465d', LC: '#38bdf8' };
+          const rw = Math.max(2, (plot.w / Math.max(rows.length, 1)) * 0.92);
+          for (const rr of regRows) {
+            const col = regCol[rr[1]];
+            if (!col) continue;
+            ctx.fillStyle = col;
+            ctx.fillRect(tToX(rr[0]) - rw / 2, plot.y + plot.h - 5, rw, 5);
+          }
+        }
         ctx.restore();
       } else if (id === 'fr') {
         const fr14 = sliceFunding14d(state.dataset.fr, state.dataset.liveFr);
@@ -508,6 +566,7 @@
           { dom: domR, fmt: v => v.toFixed(3) + '%', color: C.warn },
           C, false, W, H
         );
+        drawLayerUnderlay(ctx, id, view, plot, C);
 
         ctx.save();
         ctx.beginPath(); ctx.rect(plot.x, plot.y, plot.w, plot.h); ctx.clip();
@@ -611,6 +670,7 @@
         }
         ctx.stroke();
         ctx.restore();
+        drawLayerUnderlay(ctx, id, view, plot, C);
       } else if (id === 'basis') {
         const rows = visibleSlice(state.dataset.basis, view);
         if (!rows.length) return;
@@ -618,6 +678,7 @@
         const domR = computeDomain(rows.map(r => r[4]), { extras: [0], padRatio: 0.15 });
         yLeft = mapY(domL); yRight = mapY(domR);
         drawAxes(ctx, view, plot, { dom: domL, fmt: fmtPx, color: C.warn }, { dom: domR, fmt: v => v.toFixed(2) + '%', color: C.cyan }, C, showTime, W, H);
+        drawLayerUnderlay(ctx, id, view, plot, C);
 
         ctx.save();
         ctx.beginPath(); ctx.rect(plot.x, plot.y, plot.w, plot.h); ctx.clip();
@@ -677,6 +738,7 @@
         const domR = computeDomain(rows.map(r => r[3]), { extras: [1], padRatio: 0.15 });
         yLeft = mapY(domL); yRight = mapY(domR);
         drawAxes(ctx, view, plot, { dom: domL, fmt: fmtCompact, color: C.mut }, { dom: domR, fmt: v => v.toFixed(2), color: C.warn }, C, showTime, W, H);
+        drawLayerUnderlay(ctx, id, view, plot, C);
 
         ctx.save();
         ctx.beginPath(); ctx.rect(plot.x, plot.y, plot.w, plot.h); ctx.clip();
@@ -702,8 +764,9 @@
           ctx.beginPath(); ctx.moveTo(plot.x, y1); ctx.lineTo(plot.x + plot.w, y1); ctx.stroke();
           ctx.setLineDash([]);
         }
-        ctx.strokeStyle = C.warn;
-        ctx.lineWidth = 1.6;
+        const hasTrend = state.layers && Array.isArray(state.layers.takerTrend) && state.layers.takerTrend.length > 1;
+        ctx.strokeStyle = hasTrend ? 'rgba(240, 185, 11, 0.28)' : C.warn;
+        ctx.lineWidth = hasTrend ? 1.1 : 1.6;
         ctx.beginPath();
         let st = false;
         for (const r of rows) {
@@ -712,6 +775,21 @@
           if (!st) { ctx.moveTo(x, y); st = true; } else ctx.lineTo(x, y);
         }
         ctx.stroke();
+
+        // Taker Trend çizgisi (pürüzsüz EMA-6: >=1 yeşil, <1 kırmızı)
+        if (hasTrend) {
+          const tr = visibleSlice(state.layers.takerTrend, view);
+          ctx.lineWidth = 2.1;
+          for (let i = 1; i < tr.length; i++) {
+            const a = tr[i - 1], b = tr[i];
+            if (!isN(a[1]) || !isN(b[1])) continue;
+            ctx.strokeStyle = b[1] >= 1 ? C.up : C.dn;
+            ctx.beginPath();
+            ctx.moveTo(tToX(a[0]), yRight(a[1]));
+            ctx.lineTo(tToX(b[0]), yRight(b[1]));
+            ctx.stroke();
+          }
+        }
         ctx.restore();
       }
 
@@ -823,6 +901,10 @@
       },
       setAnnotations(ann) {
         state.annotations = ann || {};
+        requestDraw();
+      },
+      setLayers(layerData) {
+        state.layers = layerData || null;
         requestDraw();
       },
       setOptions({ showStrategy, showCandles } = {}) {

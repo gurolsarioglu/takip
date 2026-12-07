@@ -25,6 +25,11 @@
   </div>
 
   <div class="tb-right">
+    <span class="lpills" id="layer-pills"></span>
+    <div class="ddw">
+      <button type="button" class="btn" id="btn-layers" aria-expanded="false" aria-haspopup="true" title="Grafiklerin üstündeki analiz ve okuma katmanları">Katmanlar ▾</button>
+      <div class="ddm" id="layer-menu" role="menu"></div>
+    </div>
     <button type="button" class="btn on" id="btn-follow" aria-pressed="true" title="Ana terminalde coin değişince bu pencere de takip etsin">🔗 Takip</button>
     <button type="button" class="btn" id="btn-refresh" title="Önbelleği temizleyip verileri yenile">↻ Yenile</button>
   </div>
@@ -42,7 +47,7 @@
   <article class="card" data-card="oi">
     <header class="card-head">
       <div class="card-top">
-        <span class="card-title">1. Open Interest</span>
+        <span class="card-title"><span class="cdot" data-dot="oi"></span>1. Open Interest</span>
         <span class="card-acts"><button type="button" data-wide="oi" title="Tam genişlik büyüt/küçült">⤢</button></span>
       </div>
       <div class="card-vals" data-vals="oi">Yükleniyor…</div>
@@ -53,7 +58,7 @@
   <article class="card" data-card="fr">
     <header class="card-head">
       <div class="card-top">
-        <span class="card-title">2. Funding Rate (Son 14 Gün)</span>
+        <span class="card-title"><span class="cdot" data-dot="fr"></span>2. Funding Rate (Son 14 Gün)</span>
         <span class="card-acts">
           <button type="button" id="btn-candles" class="on" aria-pressed="true" title="1 saatlik fiyat mumlarını arka planda göster/gizle">Mumlar</button>
           <button type="button" data-wide="fr" title="Tam genişlik büyüt/küçült">⤢</button>
@@ -100,7 +105,7 @@
   <article class="card" data-card="basis">
     <header class="card-head">
       <div class="card-top">
-        <span class="card-title">6. Basis (PERPETUAL)</span>
+        <span class="card-title"><span class="cdot" data-dot="basis"></span>6. Basis (PERPETUAL)</span>
         <span class="card-acts"><button type="button" data-wide="basis" title="Tam genişlik büyüt/küçült">⤢</button></span>
       </div>
       <div class="card-vals" data-vals="basis">Yükleniyor…</div>
@@ -111,7 +116,7 @@
   <article class="card" data-card="taker">
     <header class="card-head">
       <div class="card-top">
-        <span class="card-title">7. Taker Buy/Sell Volume</span>
+        <span class="card-title"><span class="cdot" data-dot="taker"></span>7. Taker Buy/Sell Volume</span>
         <span class="card-acts"><button type="button" data-wide="taker" title="Tam genişlik büyüt/küçült">⤢</button></span>
       </div>
       <div class="card-vals" data-vals="taker">Yükleniyor…</div>
@@ -121,6 +126,7 @@
 </main>
 
 <script src="/data-engine.js"></script>
+<script src="/veri-layers.js"></script>
 <script src="/veri-charts.js"></script>
 <script>
 'use strict';
@@ -136,15 +142,25 @@
   };
 
   const Charts = globalThis.TerminalVeriCharts;
+  const LayersMod = globalThis.TerminalVeriLayers;
   const TFS = ['5m', '15m', '1h', '4h', '1d'];
   const PERIOD_PARTS = ['oi', 'topPos', 'globAcc', 'basis', 'topAcc', 'taker'];
   const CACHE_TTL = 60e3;
+
+  const defaultLayers = () => Object.fromEntries(LayersMod.LAYERS.map(l => [l.id, false]));
+  const savedLayers = store.get('veriLayers', null);
+  const initLayers = defaultLayers();
+  if (savedLayers && typeof savedLayers === 'object') {
+    for (const l of LayersMod.LAYERS) if (typeof savedLayers[l.id] === 'boolean') initLayers[l.id] = savedLayers[l.id];
+  }
 
   const S = {
     sym: cleanSym(new URLSearchParams(location.search).get('s')) || cleanSym(store.get('sym', null)) || 'BTCUSDT',
     tf: TFS.includes(store.get('veriTf', '1h')) ? store.get('veriTf', '1h') : '1h',
     follow: store.get('veriFollow', true) !== false,
     candles: store.get('veriCandles', true) !== false,
+    layers: initLayers,
+    layerOut: null,
     gen: 0,
     ac: null,
     evren: [],
@@ -252,8 +268,14 @@
     };
 
     const oi = pick('oi');
+    let regHtml = '';
+    if (S.layers.oiRegime && S.layerOut && S.layerOut.oiRegime.length) {
+      const rr = isN(S.hoverT) ? Charts.nearestByTime(S.layerOut.oiRegime, S.hoverT) : S.layerOut.oiRegime[S.layerOut.oiRegime.length - 1];
+      const meta = rr && LayersMod.REGIME_META[rr[1]];
+      if (meta) regHtml = ` · <b style="color:${meta.color}">${meta.label}</b>`;
+    }
     $('[data-vals="oi"]').innerHTML = oi
-      ? `${ts(oi)}Adet <b class="warn">${Charts.fmtCompact(oi[1])}</b> · USD <b>$${Charts.fmtCompact(oi[2])}</b>`
+      ? `${ts(oi)}Adet <b class="warn">${Charts.fmtCompact(oi[1])}</b> · USD <b>$${Charts.fmtCompact(oi[2])}</b>${regHtml}`
       : '—';
 
     const fr = pick('fr');
@@ -276,9 +298,69 @@
       : (S.partStatus.basis === 'unavailable' ? '<span class="mut">Basis yok</span>' : '—');
 
     const tk = pick('taker');
+    let trendHtml = '';
+    if (S.layers.takerTrend && S.layerOut && S.layerOut.takerTrend.length) {
+      const tr = isN(S.hoverT) ? Charts.nearestByTime(S.layerOut.takerTrend, S.hoverT) : S.layerOut.takerTrend[S.layerOut.takerTrend.length - 1];
+      if (tr && isN(tr[1])) trendHtml = ` · EMA <b class="${tr[1] >= 1 ? 'up' : 'dn'}">${tr[1].toFixed(2)}</b>`;
+    }
     $('[data-vals="taker"]').innerHTML = tk
-      ? `${ts(tk)}Al <b class="up">${Charts.fmtCompact(tk[1])}</b> · Sat <b class="dn">${Charts.fmtCompact(tk[2])}</b> · R <b class="warn">${isN(tk[3]) ? tk[3].toFixed(2) : '—'}</b>`
+      ? `${ts(tk)}Al <b class="up">${Charts.fmtCompact(tk[1])}</b> · Sat <b class="dn">${Charts.fmtCompact(tk[2])}</b> · R <b class="warn">${isN(tk[3]) ? tk[3].toFixed(2) : '—'}</b>${trendHtml}`
       : '—';
+  }
+
+  // ---------- Katmanlar motoru, menü ve durum noktaları ----------
+  function renderLayerMenu() {
+    const activeN = Object.values(S.layers).filter(Boolean).length;
+    const btn = $('#btn-layers');
+    btn.textContent = activeN ? `Katmanlar (${activeN}) ▾` : 'Katmanlar ▾';
+    btn.classList.toggle('on', activeN > 0);
+
+    const combos = LayersMod.LAYERS.filter(l => l.group === 'combo');
+    const visuals = LayersMod.LAYERS.filter(l => l.group === 'visual');
+    const row = l => `<label title="${esc(l.desc)}"><input type="checkbox" data-layer="${esc(l.id)}" ${S.layers[l.id] ? 'checked' : ''}><span class="ddl">${esc(l.label)}</span><span class="ddd">${esc(l.desc)}</span></label>`;
+    $('#layer-menu').innerHTML = '<div class="ddm-sec">Çoklu Olay Birleşimi</div>'
+      + combos.map(row).join('')
+      + '<div class="ddm-div"></div><div class="ddm-sec">Grafik Okuma Katmanları</div>'
+      + visuals.map(row).join('')
+      + '<div class="ddm-foot"><button type="button" class="btn" data-lall="1">Hepsi</button><button type="button" class="btn" data-lall="0">Hiçbiri</button></div>';
+  }
+
+  function renderLayerIndicators() {
+    const L = S.layerOut;
+    const pills = [];
+    if (L && L.drop && L.drop.current.total > 0) {
+      const c = L.drop.current;
+      const cls = c.count >= (c.total >= 4 ? 3 : 2) ? 'dn-hi' : c.count >= 2 ? 'dn-mid' : '';
+      const tip = c.activeLabels.length ? `Düşüş Birleşimi: ${c.activeLabels.join(' · ')}` : 'Düşüş Birleşimi: aktif olay yok';
+      pills.push(`<span class="lpill ${cls}" title="${esc(tip)}">📉 ${c.count}/${c.total}</span>`);
+    }
+    if (L && L.squeeze && L.squeeze.current.total > 0) {
+      const c = L.squeeze.current;
+      const cls = c.count >= (c.total >= 4 ? 3 : 2) ? 'up-hi' : c.count >= 2 ? 'up-mid' : '';
+      const tip = c.activeLabels.length ? `Yükseliş / Squeeze: ${c.activeLabels.join(' · ')}` : 'Yükseliş / Squeeze: aktif olay yok';
+      pills.push(`<span class="lpill ${cls}" title="${esc(tip)}">📈 ${c.count}/${c.total}</span>`);
+    }
+    $('#layer-pills').innerHTML = pills.join('');
+
+    for (const id of ['oi', 'fr', 'basis', 'taker']) {
+      const dot = document.querySelector(`[data-dot="${id}"]`);
+      if (!dot) continue;
+      let cls = '', tip = '';
+      const dSt = L && L.drop ? L.drop.current.dots[id] : 'none';
+      const sSt = L && L.squeeze ? L.squeeze.current.dots[id] : 'none';
+      if (dSt === 'pass') { cls = 'dn'; tip = 'Düşüş Birleşimi: bu karttaki olay aktif'; }
+      else if (sSt === 'pass') { cls = 'up'; tip = 'Yükseliş / Squeeze: bu karttaki olay aktif'; }
+      else if (dSt === 'warn' || sSt === 'warn') { cls = 'warn'; tip = 'Olay hazırlanıyor (izlemede)'; }
+      dot.className = cls ? `cdot ${cls}` : 'cdot';
+      dot.title = tip;
+    }
+  }
+
+  function recomputeLayers() {
+    S.layerOut = LayersMod.computeLayers({ symbol: S.sym, period: S.tf, ...S.dataset }, S.layers);
+    chartGroup.setLayers(S.layerOut);
+    renderLayerIndicators();
+    renderCardValues();
   }
 
   // ---------- Başlık & TF sekmeleri ----------
@@ -347,7 +429,7 @@
             intervalHours: iv,
           };
           chartGroup.setDataset({ liveFr: S.dataset.liveFr }, { resetViews: false });
-          if (!S.hoverSnap) renderCardValues();
+          recomputeLayers();
         }
         return;
       }
@@ -416,7 +498,7 @@
       }
       chartGroup.setDataset(S.dataset, { resetViews });
       renderHeader();
-      renderCardValues();
+      recomputeLayers();
     }
 
     const fastTasks = [];
@@ -436,7 +518,7 @@
         symCache.set(sym, nextSc);
         setCardMsg('fr', S.dataset.fr.length ? '' : 'Yeterli Funding geçmişi yok', false);
         chartGroup.setDataset({ fr: S.dataset.fr, liveFr: S.dataset.liveFr }, { resetViews: !silent && resetViews });
-        renderHeader(); renderCardValues();
+        renderHeader(); recomputeLayers();
       }, e => {
         if (gen !== S.gen || e.name === 'AbortError') return;
         if (e.status === 503 && e.retryAfter) showRateLimit(e.retryAfter, e.message);
@@ -478,7 +560,7 @@
           const doReset = !silent && resetViews && !firstMainDone;
           if (rows.length) firstMainDone = true;
           chartGroup.setDataset({ [part]: rows }, { resetViews: doReset });
-          renderCardValues();
+          recomputeLayers();
         }, e => {
           if (gen !== S.gen || e.name === 'AbortError') return;
           if (e.status === 503 && e.retryAfter) showRateLimit(e.retryAfter, e.message);
@@ -561,8 +643,46 @@
     if (!b || b.dataset.tf === S.tf) return;
     S.tf = b.dataset.tf;
     store.set('veriTf', S.tf);
-    openLive();
+    renderLayerMenu();
+  openLive();
   loadAll({ force: false, resetViews: true, silent: false });
+  });
+
+  $('#btn-layers').addEventListener('click', e => {
+    e.stopPropagation();
+    const m = $('#layer-menu');
+    const open = m.classList.toggle('open');
+    $('#btn-layers').setAttribute('aria-expanded', String(open));
+    if (open) renderLayerMenu();
+  });
+  $('#layer-menu').addEventListener('click', e => {
+    e.stopPropagation();
+    const allBtn = e.target.closest('[data-lall]');
+    if (allBtn) {
+      const val = allBtn.dataset.lall === '1';
+      for (const l of LayersMod.LAYERS) S.layers[l.id] = val;
+      store.set('veriLayers', S.layers);
+      renderLayerMenu();
+      recomputeLayers();
+    }
+  });
+  $('#layer-menu').addEventListener('change', e => {
+    const cb = e.target.closest('[data-layer]');
+    if (!cb) return;
+    S.layers[cb.dataset.layer] = cb.checked;
+    store.set('veriLayers', S.layers);
+    renderLayerMenu();
+    recomputeLayers();
+  });
+  document.addEventListener('click', () => {
+    $('#layer-menu').classList.remove('open');
+    $('#btn-layers').setAttribute('aria-expanded', 'false');
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      $('#layer-menu').classList.remove('open');
+      $('#btn-layers').setAttribute('aria-expanded', 'false');
+    }
   });
 
   $('#btn-follow').addEventListener('click', () => {
@@ -642,6 +762,7 @@
     $('#izinb').onclick = async () => { try { await window.getScreenDetails(); } catch { } show(); };
   })();
 
+  renderLayerMenu();
   openLive();
   loadAll({ force: false, resetViews: true, silent: false });
 })();

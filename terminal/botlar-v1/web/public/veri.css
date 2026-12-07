@@ -189,6 +189,99 @@ button, input {
 .seg button:last-child { border-right: 0; }
 .seg button.on { background: rgba(240, 185, 11, 0.18); color: var(--warn); }
 
+/* Katmanlar açılır menüsü (terminal Göstergeler ▾ ile aynı dil) */
+.ddw { position: relative; }
+.ddm {
+  display: none;
+  position: absolute;
+  top: calc(100% + 5px);
+  right: 0;
+  min-width: 340px;
+  max-width: min(400px, calc(100vw - 16px));
+  padding: 6px 0 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  z-index: 50;
+}
+.ddm.open { display: block; }
+.ddm-sec {
+  padding: 4px 10px 2px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.ddm-div { height: 1px; background: var(--line); margin: 4px 0; }
+.ddm label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 12px;
+}
+.ddm label:hover { background: var(--panel2); }
+.ddm input[type="checkbox"] {
+  accent-color: var(--acc);
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+.ddm .ddl { font-weight: 700; color: var(--tx); white-space: nowrap; }
+.ddm .ddd {
+  margin-left: auto;
+  color: var(--mut);
+  font-size: 10.5px;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ddm-foot {
+  display: flex;
+  gap: 6px;
+  padding: 7px 10px;
+  border-top: 1px solid var(--line);
+  margin-top: 4px;
+}
+
+/* Üst çubukta kompakt birleşim sayacı (ör. 📉 3/4) */
+.lpills { display: inline-flex; align-items: center; gap: 4px; }
+.lpills:empty { display: none; }
+.lpill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  font: 700 11px var(--mono);
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--mut);
+  cursor: default;
+}
+.lpill.dn-hi { border-color: var(--dn); background: rgba(246, 70, 93, 0.18); color: var(--dn); }
+.lpill.dn-mid { border-color: rgba(240, 185, 11, 0.6); background: rgba(240, 185, 11, 0.12); color: var(--warn); }
+.lpill.up-hi { border-color: var(--up); background: rgba(46, 189, 133, 0.18); color: var(--up); }
+.lpill.up-mid { border-color: rgba(240, 185, 11, 0.6); background: rgba(240, 185, 11, 0.12); color: var(--warn); }
+
+/* Kart başlığında sade trafik ışığı noktası */
+.cdot {
+  display: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+.cdot.dn { display: inline-block; background: var(--dn); box-shadow: 0 0 6px var(--dn); }
+.cdot.up { display: inline-block; background: var(--up); box-shadow: 0 0 6px var(--up); }
+.cdot.warn { display: inline-block; background: var(--warn); box-shadow: 0 0 5px var(--warn); }
+
 .tf-dot {
   font: 700 9.5px var(--mono);
   padding: 0 3px;

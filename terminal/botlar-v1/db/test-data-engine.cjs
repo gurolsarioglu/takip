@@ -394,3 +394,66 @@ test('veri-charts pure helpers: nearestByTime, zoomRange, panRange, computeDomai
   assert.ok(s14.length >= 42 && s14.length <= 45, `beklenen ~43, gelen ${s14.length}`);
   assert.ok(s14[s14.length - 1][0] - s14[0][0] <= 14 * 24 * HOUR);
 });
+
+// ---------- Katman motoru (veri-layers.js) testleri ----------
+test('veri-layers: dropConfluence detects historical 3/4 alignment without lookahead and sets traffic-light dots', () => {
+  const { LAYERS, computeLayers } = require('../web/public/veri-layers.js');
+  assert.equal(LAYERS.length, 5);
+
+  const ds = makeFullDropDataset('1h', HOUR);
+  const out = computeLayers(ds, { dropConfluence: true, squeezeConfluence: false, oiRegime: true, takerTrend: true, extremeZones: true });
+
+  // Son barlarda düşüş birleşimi bandı oluşmalı (4/4 veya 3/4)
+  assert.ok(out.drop.bands.length >= 1, 'en az 1 düşüş birleşim bandı oluşmalı');
+  assert.ok(out.drop.current.count >= 3, `beklenen >=3, gelen ${out.drop.current.count}`);
+  assert.equal(out.drop.current.dots.oi, 'pass');
+  assert.equal(out.drop.current.dots.fr, 'pass');
+  assert.equal(out.drop.current.dots.basis, 'pass');
+  assert.equal(out.drop.current.dots.taker, 'pass');
+
+  // İlk 20 barda yükseliş sürerken sahte düşüş bandı olmamalı (ileriye bakma yok)
+  const earlyT = ds.oi[15][0];
+  assert.ok(!out.drop.bands.some(b => earlyT >= b.t1 && earlyT <= b.t2), 'yükseliş başlangıcında düşüş bandı olmamalı');
+
+  // OI × Fiyat rejim şeridi: yükseliş bölümünde 'L' (Fiyat↑ OI↑), düşüşte 'LC' (Fiyat↓ OI↓)
+  assert.ok(out.oiRegime.length > 40);
+  const midReg = out.oiRegime[15][1];
+  const endReg = out.oiRegime[out.oiRegime.length - 1][1];
+  assert.equal(midReg, 'L');
+  assert.equal(endReg, 'LC');
+
+  // Taker trend pürüzsüzleştirme: son barda < 1.0
+  assert.ok(out.takerTrend.length === ds.taker.length);
+  assert.ok(out.takerTrend[out.takerTrend.length - 1][1] < 1.0);
+
+  // Aşırı Funding & Basis gölgeleri üretilmeli
+  assert.ok(out.extremeFr.some(z => z.tone === 'dn'));
+  assert.ok(out.extremeBasis.some(z => z.tone === 'dn'));
+});
+
+test('veri-layers: squeezeConfluence detects negative-funding short squeeze setup', () => {
+  const { computeLayers } = require('../web/public/veri-layers.js');
+  const oi = mkSeries(40, HOUR, i => [1e6 + i * 2.5e4, 10e6 + i * 3e5]); // OI yükseliyor (short yığılıyor)
+  const fr = mkSeries(15, 8 * HOUR, i => [i < 10 ? -0.01 : i === 12 ? -0.10 : -0.06]); // negatif aşırı funding
+  const basis = mkSeries(40, HOUR, i => {
+    const br = i <= 30 ? -0.05 - (i / 30) * 0.25 : -0.30 + ((i - 30) / 9) * 0.18; // -%0.30 -> -%0.12 toparlanma
+    return [100 + br, 100, br, br];
+  });
+  const taker = mkSeries(40, HOUR, i => [i >= 35 ? 130 : 90, 100, i >= 35 ? 1.30 : 0.90]);
+  const out = computeLayers({ symbol: 'SQZUSDT', period: '1h', oi, fr, basis, taker, topPos: [], globAcc: [] }, { squeezeConfluence: true });
+
+  assert.ok(out.squeeze.bands.length >= 1, 'squeeze birleşim bandı oluşmalı');
+  assert.ok(out.squeeze.current.count >= 3, `beklenen >=3, gelen ${out.squeeze.current.count}`);
+  assert.equal(out.squeeze.current.dots.fr, 'pass');
+  assert.equal(out.squeeze.current.dots.taker, 'pass');
+});
+
+test('veri-layers: handles missing basis gracefully without crashing', () => {
+  const { computeLayers } = require('../web/public/veri-layers.js');
+  const ds = makeFullDropDataset('1h', HOUR);
+  ds.basis = [];
+  const out = computeLayers(ds, { dropConfluence: true, oiRegime: true });
+  assert.equal(out.drop.current.total, 3);
+  assert.equal(out.drop.current.count, 3);
+  assert.ok(out.drop.bands.length >= 1);
+});
