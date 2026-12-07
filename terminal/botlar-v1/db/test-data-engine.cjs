@@ -344,3 +344,53 @@ test('dusus-baslangici adapts lookback window between 15m (24h) and 1h (72h)', (
   assert.equal(r1h.conditions.find(c => c.id === 'oi-exit').status, 'pass');
   assert.equal(r15m.conditions.find(c => c.id === 'oi-exit').status, 'fail');
 });
+
+// ---------- Task 4: veri-charts.js saf koordinat & 6+1 görünüm yardımcıları ----------
+test('veri-charts pure helpers: nearestByTime, zoomRange, panRange, computeDomain, clampLabelBox, sliceFunding14d', () => {
+  const {
+    nearestByTime,
+    zoomRange,
+    panRange,
+    computeDomain,
+    clampLabelBox,
+    sliceFunding14d,
+  } = require('../web/public/veri-charts.js');
+
+  const rows = [[1000, 1], [2000, 2], [3000, 3], [4000, 4]];
+  assert.equal(nearestByTime(rows, 1000)[0], 1000);
+  assert.equal(nearestByTime(rows, 2400)[0], 2000);
+  assert.equal(nearestByTime(rows, 2600)[0], 3000);
+  assert.equal(nearestByTime(rows, 9999)[0], 4000);
+  assert.equal(nearestByTime([], 2000), null);
+
+  // zoomRange clamps inside full domain and enforces min span
+  const zIn = zoomRange([0, 1000], [0, 1000], 0.5, 0.5, 100);
+  assert.deepEqual(zIn, [250, 750]);
+  const zOut = zoomRange([250, 750], [0, 1000], 0.5, 4, 100);
+  assert.deepEqual(zOut, [0, 1000]);
+  const zMin = zoomRange([400, 520], [0, 1000], 0.5, 0.1, 100);
+  assert.equal(zMin[1] - zMin[0], 100);
+
+  // panRange clamps to full bounds
+  assert.deepEqual(panRange([200, 500], [0, 1000], 100), [300, 600]);
+  assert.deepEqual(panRange([200, 500], [0, 1000], -500), [0, 300]);
+  assert.deepEqual(panRange([200, 500], [0, 1000], 900), [700, 1000]);
+
+  // computeDomain includes extras (e.g. 0 and hline y)
+  const dom = computeDomain([0.01, 0.02], { extras: [0, 0.15], padRatio: 0.1 });
+  assert.ok(dom[0] <= 0 && dom[1] >= 0.15);
+
+  // clampLabelBox stays strictly within [pad, maxW-pad] × [pad, maxH-pad]
+  const box = clampLabelBox(380, 190, 90, 24, 400, 200, 4);
+  assert.equal(box.x, 306);
+  assert.equal(box.y, 172);
+  const boxTopLeft = clampLabelBox(-20, -10, 90, 24, 400, 200, 4);
+  assert.equal(boxTopLeft.x, 4);
+  assert.equal(boxTopLeft.y, 4);
+
+  // sliceFunding14d slices 333-day 8h funding history to last 14 days
+  const bigFr = mkSeries(1000, 8 * HOUR, i => [0.01 + (i % 5) * 0.01]);
+  const s14 = sliceFunding14d(bigFr, null);
+  assert.ok(s14.length >= 42 && s14.length <= 45, `beklenen ~43, gelen ${s14.length}`);
+  assert.ok(s14[s14.length - 1][0] - s14[0][0] <= 14 * 24 * HOUR);
+});
