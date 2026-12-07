@@ -35,6 +35,18 @@
         h: 480,
       };
     }
+    if (kind === 'veri') {
+      if (cleanSym.length < 2) return null;
+      return {
+        key: 'veri',
+        kind: 'veri',
+        title: 'Veri & Analiz',
+        url: `${base}/veri.html?s=${encodeURIComponent(cleanSym)}`,
+        fallbackName: 'botlar-veri',
+        w: 1120,
+        h: 760,
+      };
+    }
     return null;
   }
 
@@ -86,7 +98,10 @@
         html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #141617; color: #eeebe5; color-scheme: dark; font: 12px "Bahnschrift", "Segoe UI", sans-serif; }
         html[data-theme="black"], html[data-theme="black"] body { background: #000000; }
         .pip-host { display: flex; width: 100%; height: 100%; overflow-x: auto; overflow-y: hidden; }
-        .pip-col { position: relative; flex: 1 1 360px; min-width: 320px; height: 100%; display: flex; flex-direction: column; border-right: 1px solid #242830; }
+        .pip-host[data-count="1"] { overflow: hidden; }
+        .pip-col { position: relative; flex: 1 1 360px; min-width: 260px; height: 100%; display: flex; flex-direction: column; border-right: 1px solid #242830; }
+        .pip-col[data-kind="veri"] { flex: 2 1 560px; min-width: 260px; }
+        .pip-host[data-count="1"] .pip-col { flex: 1 1 100%; min-width: 0; }
         .pip-col:last-child { border-right: 0; }
         .pip-col.flash { box-shadow: inset 0 0 0 2px #dda479; }
         .pip-close { position: absolute; top: 6px; right: 6px; z-index: 20; width: 20px; height: 20px; border: 1px solid #35393b; border-radius: 4px; background: rgba(12, 14, 18, .88); color: #b2aba0; font: 700 13px/18px sans-serif; padding: 0; cursor: pointer; display: none; align-items: center; justify-content: center; }
@@ -106,7 +121,10 @@
       const saveSize = () => {
         if (!store || typeof store.set !== 'function' || win.closed) return;
         const w = win.innerWidth, h = win.innerHeight;
-        if (w >= 260 && h >= 260) store.set('pipSize', { w, h });
+        if (w >= 260 && h >= 240) {
+          const onlyVeri = panels.size === 1 && panels.has('veri');
+          store.set(onlyVeri ? 'pipVeriSize' : 'pipSize', { w, h });
+        }
       };
       win.addEventListener('resize', saveSize);
       win.addEventListener('pagehide', () => {
@@ -130,6 +148,7 @@
       const doc = pipWin.document;
       const col = doc.createElement('div');
       col.className = 'pip-col';
+      col.dataset.kind = spec.kind;
       const closeBtn = doc.createElement('button');
       closeBtn.type = 'button';
       closeBtn.className = 'pip-close';
@@ -153,8 +172,9 @@
       // İkinci veya üçüncü panel eklendiyse pencereyi yan yana sığacak şekilde genişletmeyi dene
       if (panels.size > 1) {
         try {
-          const targetW = clamp(panels.size * 390, 420, 1440);
-          if (pipWin.outerWidth < targetW) pipWin.resizeTo(targetW, pipWin.outerHeight);
+          const hasVeri = panels.has('veri');
+          const targetW = clamp(hasVeri ? 740 + (panels.size - 1) * 380 : panels.size * 390, 420, 1720);
+          if (pipWin.outerWidth < targetW) pipWin.resizeTo(targetW, Math.max(pipWin.outerHeight, hasVeri ? 700 : pipWin.outerHeight));
         } catch { }
       }
       try { pipWin.focus(); } catch { }
@@ -182,9 +202,11 @@
         return pipWin;
       }
 
-      const saved = store && typeof store.get === 'function' ? store.get('pipSize', null) : null;
-      const width = saved && Number.isFinite(saved.w) ? clamp(Math.round(saved.w), 320, 1440) : spec.w;
-      const height = saved && Number.isFinite(saved.h) ? clamp(Math.round(saved.h), 320, 1200) : spec.h;
+      const sizeKey = spec.kind === 'veri' ? 'pipVeriSize' : 'pipSize';
+      const saved = store && typeof store.get === 'function' ? store.get(sizeKey, null) : null;
+      const maxW = spec.kind === 'veri' ? 1920 : 1440;
+      const width = saved && Number.isFinite(saved.w) ? clamp(Math.round(saved.w), 280, maxW) : spec.w;
+      const height = saved && Number.isFinite(saved.h) ? clamp(Math.round(saved.h), 260, 1200) : spec.h;
 
       const req = dpip.requestWindow({ width, height, disallowReturnToOpener: false });
       return req.then(win => {

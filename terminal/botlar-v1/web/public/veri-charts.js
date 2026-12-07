@@ -166,7 +166,12 @@
       raf: 0,
     };
 
-    const PAD = { l: 56, r: 58, t: 14, b: 22 };
+    const padOf = (W, H) => ({
+      l: W < 360 ? 44 : 52,
+      r: W < 360 ? 46 : 54,
+      t: H < 160 ? 8 : 11,
+      b: H < 160 ? 17 : 20,
+    });
 
     function recomputeDomains(resetViews) {
       let mMin = Infinity, mMax = -Infinity;
@@ -333,14 +338,15 @@
       }
     }
 
-    function drawAxes(ctx, view, plot, leftTicks, rightTicks, C, showTime) {
+    function drawAxes(ctx, view, plot, leftTicks, rightTicks, C, showTime, W, H) {
       ctx.save();
       ctx.strokeStyle = C.grid;
       ctx.lineWidth = 1;
-      ctx.font = '10px "Cascadia Mono", "Consolas", monospace';
+      const compact = W < 360 || H < 170;
+      ctx.font = `${compact ? 9 : 10}px "Cascadia Mono", "Consolas", monospace`;
 
       // yatay ızgara + sol/sağ etiketler
-      const rows = 4;
+      const rows = H < 140 ? 2 : H < 200 ? 3 : 4;
       for (let i = 0; i <= rows; i++) {
         const y = Math.round(plot.y + (plot.h * i) / rows) + 0.5;
         ctx.beginPath();
@@ -351,19 +357,19 @@
           ctx.fillStyle = leftTicks.color || C.mut;
           ctx.textAlign = 'right';
           ctx.textBaseline = 'middle';
-          ctx.fillText(leftTicks.fmt(lv), plot.x - 5, y);
+          ctx.fillText(leftTicks.fmt(lv), plot.x - 4, y);
         }
         if (rightTicks) {
           const rv = rightTicks.dom[1] - (rightTicks.dom[1] - rightTicks.dom[0]) * (i / rows);
           ctx.fillStyle = rightTicks.color || C.mut;
           ctx.textAlign = 'left';
           ctx.textBaseline = 'middle';
-          ctx.fillText(rightTicks.fmt(rv), plot.x + plot.w + 5, y);
+          ctx.fillText(rightTicks.fmt(rv), plot.x + plot.w + 4, y);
         }
       }
 
       // dikey zaman etiketleri
-      const cols = Math.max(3, Math.min(6, Math.floor(plot.w / 105)));
+      const cols = Math.max(2, Math.min(5, Math.floor(plot.w / (compact ? 78 : 100))));
       ctx.fillStyle = C.mut;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
@@ -420,7 +426,7 @@
       if (!canvas) return;
       const rect = canvas.getBoundingClientRect();
       const W = Math.floor(rect.width), H = Math.floor(rect.height);
-      if (W < 40 || H < 40) return;
+      if (W < 36 || H < 32) return;
       const dpr = Math.min(2, globalThis.devicePixelRatio || 1);
       if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
         canvas.width = Math.round(W * dpr);
@@ -433,8 +439,9 @@
       ctx.fillRect(0, 0, W, H);
 
       const view = viewOf(id);
-      const plot = { x: PAD.l, y: PAD.t, w: W - PAD.l - PAD.r, h: H - PAD.t - PAD.b };
-      if (!view || !(view[1] > view[0]) || plot.w < 20 || plot.h < 20) return;
+      const pad = padOf(W, H);
+      const plot = { x: pad.l, y: pad.t, w: W - pad.l - pad.r, h: H - pad.t - pad.b };
+      if (!view || !(view[1] > view[0]) || plot.w < 16 || plot.h < 16) return;
 
       const tToX = t => plot.x + ((t - view[0]) / (view[1] - view[0])) * plot.w;
       const mapY = dom => v => plot.y + plot.h - ((v - dom[0]) / (dom[1] - dom[0])) * plot.h;
@@ -449,7 +456,7 @@
         const domL = computeDomain(rows.map(r => r[1]), { padRatio: 0.12, zeroFloor: false });
         const domR = computeDomain(rows.map(r => r[2]), { padRatio: 0.12, zeroFloor: false });
         yLeft = mapY(domL); yRight = mapY(domR);
-        drawAxes(ctx, view, plot, { dom: domL, fmt: fmtCompact, color: C.warn }, { dom: domR, fmt: v => '$' + fmtCompact(v), color: C.white }, C, showTime);
+        drawAxes(ctx, view, plot, { dom: domL, fmt: fmtCompact, color: C.warn }, { dom: domR, fmt: v => '$' + fmtCompact(v), color: C.white }, C, showTime, W, H);
 
         ctx.save();
         ctx.beginPath(); ctx.rect(plot.x, plot.y, plot.w, plot.h); ctx.clip();
@@ -487,7 +494,7 @@
           ctx, view, plot,
           kl.length ? { dom: domL, fmt: fmtPx, color: C.mut } : null,
           { dom: domR, fmt: v => v.toFixed(3) + '%', color: C.warn },
-          C, false
+          C, false, W, H
         );
 
         ctx.save();
@@ -558,7 +565,7 @@
         const domL = [0, 100];
         const domR = computeDomain(rows.map(r => r[3]), { extras: [1], padRatio: 0.15 });
         yLeft = mapY(domL); yRight = mapY(domR);
-        drawAxes(ctx, view, plot, { dom: domL, fmt: v => Math.round(v) + '%', color: C.mut }, { dom: domR, fmt: v => v.toFixed(2), color: C.acc }, C, showTime);
+        drawAxes(ctx, view, plot, { dom: domL, fmt: v => Math.round(v) + '%', color: C.mut }, { dom: domR, fmt: v => v.toFixed(2), color: C.acc }, C, showTime, W, H);
 
         ctx.save();
         ctx.beginPath(); ctx.rect(plot.x, plot.y, plot.w, plot.h); ctx.clip();
@@ -598,7 +605,7 @@
         const domL = computeDomain(rows.flatMap(r => [r[1], r[2]]), { padRatio: 0.12 });
         const domR = computeDomain(rows.map(r => r[4]), { extras: [0], padRatio: 0.15 });
         yLeft = mapY(domL); yRight = mapY(domR);
-        drawAxes(ctx, view, plot, { dom: domL, fmt: fmtPx, color: C.warn }, { dom: domR, fmt: v => v.toFixed(2) + '%', color: C.cyan }, C, showTime);
+        drawAxes(ctx, view, plot, { dom: domL, fmt: fmtPx, color: C.warn }, { dom: domR, fmt: v => v.toFixed(2) + '%', color: C.cyan }, C, showTime, W, H);
 
         ctx.save();
         ctx.beginPath(); ctx.rect(plot.x, plot.y, plot.w, plot.h); ctx.clip();
@@ -657,7 +664,7 @@
         const domL = computeDomain(rows.flatMap(r => [r[1], r[2]]), { padRatio: 0.12, zeroFloor: true });
         const domR = computeDomain(rows.map(r => r[3]), { extras: [1], padRatio: 0.15 });
         yLeft = mapY(domL); yRight = mapY(domR);
-        drawAxes(ctx, view, plot, { dom: domL, fmt: fmtCompact, color: C.mut }, { dom: domR, fmt: v => v.toFixed(2), color: C.warn }, C, showTime);
+        drawAxes(ctx, view, plot, { dom: domL, fmt: fmtCompact, color: C.mut }, { dom: domR, fmt: v => v.toFixed(2), color: C.warn }, C, showTime, W, H);
 
         ctx.save();
         ctx.beginPath(); ctx.rect(plot.x, plot.y, plot.w, plot.h); ctx.clip();
@@ -728,7 +735,8 @@
       if (!canvas) continue;
       const plotX = () => {
         const r = canvas.getBoundingClientRect();
-        return { x: PAD.l, w: Math.max(1, r.width - PAD.l - PAD.r), rect: r };
+        const pad = padOf(r.width, r.height);
+        return { x: pad.l, w: Math.max(1, r.width - pad.l - pad.r), rect: r };
       };
       canvas.addEventListener('mousemove', e => {
         const view = viewOf(id), full = fullOf(id);

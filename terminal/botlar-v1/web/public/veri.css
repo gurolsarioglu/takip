@@ -26,10 +26,15 @@
 * { box-sizing: border-box; }
 html, body {
   margin: 0;
+  height: 100%;
+  overflow-x: hidden;
   background: var(--bg);
   color: var(--tx);
-  font: 12.5px "Segoe UI", "Bahnschrift", system-ui, sans-serif;
-  min-height: 100vh;
+  font: 12px "Segoe UI", "Bahnschrift", system-ui, sans-serif;
+}
+body {
+  display: flex;
+  flex-direction: column;
 }
 
 button, input {
@@ -37,16 +42,17 @@ button, input {
   color: var(--tx);
 }
 
-/* ---------- Sticky üst çubuk ---------- */
+/* ---------- Üst kontrol çubuğu ---------- */
 .topbar {
+  flex: 0 0 auto;
   position: sticky;
   top: 0;
   z-index: 30;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  padding: 8px 12px;
+  gap: 5px 8px;
+  padding: 5px 8px;
   background: var(--panel);
   border-bottom: 1px solid var(--line);
 }
@@ -54,20 +60,21 @@ button, input {
 .tb-left, .tb-mid, .tb-right {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-wrap: wrap;
+  min-width: 0;
 }
-.tb-mid { margin: 0 auto; }
+.tb-mid { margin-left: auto; margin-right: auto; }
 
 .sym-title {
-  font-size: 16px;
+  font-size: 14.5px;
   font-weight: 700;
   letter-spacing: 0.02em;
   white-space: nowrap;
 }
 .sym-title small {
   color: var(--mut);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 500;
   margin-left: 2px;
 }
@@ -75,12 +82,12 @@ button, input {
 .px-box {
   display: inline-flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 5px;
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
 }
-.chg { font-size: 11.5px; font-weight: 600; }
+.chg { font-size: 11px; font-weight: 600; }
 .up { color: var(--up); }
 .dn { color: var(--dn); }
 .warn { color: var(--warn); }
@@ -89,12 +96,12 @@ button, input {
 /* Hızlı coin arama */
 .search-wrap { position: relative; }
 .search-wrap input {
-  width: 128px;
-  padding: 4px 8px;
+  width: clamp(82px, 12vw, 122px);
+  padding: 3px 6px;
   border: 1px solid var(--line);
-  border-radius: 5px;
+  border-radius: 4px;
   background: var(--panel2);
-  font: 12px var(--mono);
+  font: 11.5px var(--mono);
   text-transform: uppercase;
 }
 .search-wrap input:focus { outline: none; border-color: var(--acc); }
@@ -103,13 +110,13 @@ button, input {
   position: absolute;
   top: calc(100% + 4px);
   left: 0;
-  width: 210px;
-  max-height: 240px;
+  width: 195px;
+  max-height: 220px;
   overflow-y: auto;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 6px;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
   z-index: 40;
 }
 .sugg.open { display: block; }
@@ -119,24 +126,24 @@ button, input {
   align-items: center;
   padding: 5px 8px;
   cursor: pointer;
-  font: 12px var(--mono);
+  font: 11.5px var(--mono);
 }
 .sugg div:hover, .sugg div.on { background: var(--panel2); color: var(--warn); }
-.sugg small { color: var(--mut); font-size: 10.5px; }
+.sugg small { color: var(--mut); font-size: 10px; }
 
 /* Düğmeler ve sekmeler */
 .btn, .tf-btn, .prof-btn {
-  padding: 4px 8px;
+  padding: 3px 7px;
   border: 1px solid var(--line);
-  border-radius: 5px;
+  border-radius: 4px;
   background: var(--panel2);
   color: var(--tx);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: 11.5px;
 }
 .btn:hover, .tf-btn:hover, .prof-btn:hover { border-color: var(--acc); }
 .btn.on, .tf-btn.on, .prof-btn.on {
@@ -149,7 +156,7 @@ button, input {
 .seg {
   display: inline-flex;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 5px;
   overflow: hidden;
   background: var(--panel2);
 }
@@ -163,8 +170,8 @@ button, input {
 .seg button.on { background: rgba(240, 185, 11, 0.18); color: var(--warn); }
 
 .tf-dot {
-  font: 700 10px var(--mono);
-  padding: 1px 4px;
+  font: 700 9.5px var(--mono);
+  padding: 0 3px;
   border-radius: 99px;
 }
 .tf-dot.strong { background: rgba(246, 70, 93, 0.22); color: var(--dn); }
@@ -174,12 +181,13 @@ button, input {
 
 /* Durum ve izin şeritleri */
 .notice {
+  flex: 0 0 auto;
   display: none;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 6px 12px;
-  font-size: 12px;
+  gap: 8px;
+  padding: 5px 8px;
+  font-size: 11.5px;
   border-bottom: 1px solid var(--line);
   background: rgba(240, 185, 11, 0.1);
   color: var(--warn);
@@ -189,51 +197,52 @@ button, input {
 
 /* ---------- Strateji Karar Şeridi ---------- */
 .verdict {
-  padding: 9px 12px;
+  flex: 0 0 auto;
+  padding: 5px 8px;
   background: var(--panel);
   border-bottom: 1px solid var(--line);
   display: grid;
-  gap: 7px;
+  gap: 4px;
 }
 .verdict.off { opacity: 0.55; }
 .v-top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 10px;
+  gap: 5px 7px;
 }
 .v-badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 6px;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 5px;
   font-weight: 700;
-  font-size: 12px;
-  letter-spacing: 0.03em;
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
   border: 1px solid var(--line);
 }
 .v-badge.strong { background: rgba(246, 70, 93, 0.18); border-color: var(--dn); color: var(--dn); }
 .v-badge.early { background: rgba(249, 115, 22, 0.18); border-color: #fb923c; color: #fb923c; }
 .v-badge.watch { background: rgba(240, 185, 11, 0.16); border-color: var(--warn); color: var(--warn); }
 .v-badge.none { background: var(--panel2); border-color: var(--line); color: var(--mut); }
-.v-score { font-family: var(--mono); font-size: 13px; }
+.v-score { font-family: var(--mono); font-size: 12px; }
 
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
 }
 .chip {
-  padding: 3px 8px;
+  padding: 2px 7px;
   border-radius: 99px;
   border: 1px solid var(--line);
   background: var(--panel2);
-  font-size: 11.5px;
+  font-size: 11px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
 }
 .chip:hover { border-color: var(--acc); }
 .chip.pass { border-color: rgba(246, 70, 93, 0.7); background: rgba(246, 70, 93, 0.13); color: #ff9aa6; }
@@ -242,19 +251,20 @@ button, input {
 .chip.fail { color: var(--mut); }
 
 .v-summary {
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--tx);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
-.v-summary .miss-note { color: var(--mut); font-size: 11px; }
+.v-summary .miss-note { color: var(--mut); font-size: 10.5px; }
 
 /* ---------- Ayar Çekmecesi ---------- */
 .drawer {
+  flex: 0 0 auto;
   display: none;
-  padding: 10px 12px;
+  padding: 8px 10px;
   background: var(--panel2);
   border-bottom: 1px solid var(--line);
 }
@@ -263,56 +273,64 @@ button, input {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
+  gap: 8px;
+  margin-bottom: 6px;
   font-weight: 600;
-  font-size: 12px;
+  font-size: 11.5px;
 }
 .drawer-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
-  gap: 8px 12px;
+  grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+  gap: 6px 10px;
 }
 .drawer-field {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  font-size: 11px;
+  gap: 2px;
+  font-size: 10.5px;
   color: var(--mut);
 }
 .drawer-field input {
-  padding: 4px 7px;
+  padding: 3px 6px;
   border: 1px solid var(--line);
   border-radius: 4px;
   background: var(--panel);
-  font: 12px var(--mono);
+  font: 11.5px var(--mono);
 }
 .drawer-field input:focus { outline: none; border-color: var(--warn); }
 
-/* ---------- 7 Grafik Izgarası ---------- */
+/* ---------- 7 Grafik Otomatik Akışkan Izgara ----------
+   Dar (<620px): 1 sütun alt alta · Orta (620-925px): 2 sütun (2+2+2+1)
+   Geniş (926-1235px): 3 sütun (3+3+1) · Çok geniş (>=1236px): 4 sütun (4+3)
+   Yükseklik yetiyorsa tüm 7 grafik kaydırmasız tam ekrana sığar ve uzar; yetmezse temiz dikey kaydırma açılır. */
 .grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  padding: 10px 12px 18px;
-}
-@media (max-width: 900px) {
-  .grid { grid-template-columns: 1fr; }
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  grid-auto-rows: minmax(150px, 1fr);
+  gap: 6px;
+  padding: 6px 8px 8px;
+  align-content: stretch;
 }
 
 .card {
   position: relative;
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  min-height: 0;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 6px;
   overflow: hidden;
-  min-height: 280px;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .card.wide {
   grid-column: 1 / -1;
-  min-height: 410px;
+  min-height: 290px;
 }
 .card.flash {
   border-color: var(--warn);
@@ -320,26 +338,28 @@ button, input {
 }
 
 .card-head {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 7px 10px;
+  gap: 4px 6px;
+  padding: 4px 7px;
   border-bottom: 1px solid var(--line);
   background: var(--panel2);
   flex-wrap: wrap;
 }
 .card-title {
   font-weight: 700;
-  font-size: 12px;
-  letter-spacing: 0.02em;
+  font-size: 11px;
+  letter-spacing: 0.01em;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  white-space: nowrap;
 }
 .card-tag {
-  font: 600 10.5px var(--mono);
-  padding: 1px 6px;
+  font: 600 10px var(--mono);
+  padding: 0 5px;
   border-radius: 4px;
   border: 1px solid var(--line);
   color: var(--mut);
@@ -351,21 +371,22 @@ button, input {
 .card-vals {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font: 11px var(--mono);
+  gap: 6px;
+  font: 10.5px var(--mono);
   color: var(--mut);
   flex-wrap: wrap;
+  min-width: 0;
 }
 .card-vals b { color: var(--tx); font-weight: 600; }
 .card-acts {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   margin-left: auto;
 }
 .card-acts button {
-  padding: 2px 6px;
-  font-size: 11px;
+  padding: 1px 5px;
+  font-size: 10.5px;
   border: 1px solid var(--line);
   border-radius: 4px;
   background: var(--panel);
@@ -376,9 +397,8 @@ button, input {
 .card-body {
   position: relative;
   flex: 1 1 auto;
-  min-height: 230px;
+  min-height: 100px;
 }
-.card.wide .card-body { min-height: 360px; }
 .card-body canvas {
   display: block;
   width: 100%;
@@ -391,12 +411,20 @@ button, input {
   display: none;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 12px;
   text-align: center;
   color: var(--mut);
-  font-size: 12px;
+  font-size: 11.5px;
   background: rgba(0, 0, 0, 0.35);
   pointer-events: none;
 }
 .card-msg.show { display: flex; }
 .card-msg.err { color: var(--dn); }
+
+/* Dar veya çok kısa pencerelerde sayfa bütün olarak kaydırılır, grafikler ezilmez */
+@media (max-width: 620px), (max-height: 460px) {
+  html, body { height: auto; min-height: 100%; }
+  .tb-mid { margin: 0; }
+  .grid { overflow: visible; grid-auto-rows: minmax(185px, auto); }
+  .card-body { min-height: 150px; }
+}

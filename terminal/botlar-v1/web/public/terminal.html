@@ -1272,28 +1272,16 @@ function openBotWin(botId, label) {
   const qs = `bot=${encodeURIComponent(botId)}${S.sym ? '&sym=' + encodeURIComponent(S.sym) : ''}`;
   window.open(`/sinyal.html?${qs}`, 'botlar-sig-' + botId, 'popup=yes,width=420,height=660');
 }
-let veriWinRef = null;
 function openVeriWin(sym) {
   sym = cleanSym(sym || S.sym);
   if (!sym) return;
-  if (veriWinRef && !veriWinRef.closed) {
-    try { cardBus?.postMessage({ veriSym: sym }); } catch (e) { }
-    try { veriWinRef.focus(); } catch (e) { }
-    return;
-  }
-  const saved = store.get('veriWin', null);
-  const w = saved && saved.w >= 480 ? Math.round(saved.w) : 1280;
-  const h = saved && saved.h >= 360 ? Math.round(saved.h) : 840;
-  const pos = saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)
-    ? `,left=${Math.round(saved.x)},top=${Math.round(saved.y)}` : '';
-  const win = window.open(`/veri.html?s=${encodeURIComponent(sym)}`, 'botlar-veri', `popup=yes,resizable=yes,width=${w},height=${h}${pos}`);
+  try { cardBus?.postMessage({ veriSym: sym }); } catch (e) { }
+  if (POPOUT) { POPOUT.open('veri', { sym }); return; }
+  const win = window.open(`/veri.html?s=${encodeURIComponent(sym)}`, 'botlar-veri', 'popup=yes,resizable=yes,width=1120,height=760');
   if (!win) {
     const el = $('#aerr');
     if (el) el.textContent = 'Veri penceresi tarayıcı tarafından engellendi; açılır pencerelere izin verin.';
-    return;
   }
-  veriWinRef = win;
-  try { win.focus(); } catch (e) { }
 }
 // ---------- Coin seçimi ve yoklama ----------
 let signalPanel = null;

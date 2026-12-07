@@ -697,7 +697,10 @@
   setInterval(savePos, 2000);
   window.addEventListener('pagehide', savePos);
 
+  window.addEventListener('resize', () => chartGroup.redraw());
+
   (async () => {
+    if (window.self !== window.top) return; // Document PiP içinde pencere yönetim izni gerekmez
     if (!('getScreenDetails' in window) || !navigator.permissions) return;
     let st;
     try { st = await navigator.permissions.query({ name: 'window-management' }); } catch { return; }

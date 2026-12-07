@@ -20,11 +20,17 @@ test('buildPanelSpec: sinyal ve kart için mutlak aynı-köken URL üretir (abou
   const k = D.buildPanelSpec('kart', { sym: 'BTCUSDT' }, 'http://127.0.0.1:3200/');
   assert.equal(k.key, 'kart');
   assert.equal(k.url, 'http://127.0.0.1:3200/kart.html?s=BTCUSDT');
+
+  const v = D.buildPanelSpec('veri', { sym: 'powerusdt' }, 'http://localhost:3200');
+  assert.equal(v.key, 'veri');
+  assert.equal(v.kind, 'veri');
+  assert.equal(v.url, 'http://localhost:3200/veri.html?s=POWERUSDT');
 });
 
 test('buildPanelSpec: geçersiz veya boş bot/sembol → null döner', () => {
   assert.equal(D.buildPanelSpec('sinyal', { bot: '' }), null);
   assert.equal(D.buildPanelSpec('kart', { sym: 'A' }), null);
+  assert.equal(D.buildPanelSpec('veri', { sym: '!' }), null);
   assert.equal(D.buildPanelSpec('bilinmeyen', { bot: 'm1' }), null);
 });
 
