@@ -1,6 +1,6 @@
 {
   "name": "botlar-v1",
-  "version": "1.25.0",
+  "version": "1.25.1",
   "private": true,
   "description": "Botlar V1 — kendi sinyal botlarımız",
   "dependencies": {
