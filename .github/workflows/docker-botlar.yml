@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   unit-tests:
-    name: Birim Testleri (10 Paket)
+    name: Birim Testleri (11 Paket)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -54,6 +54,8 @@ jobs:
             echo "=== $t ==="
             node "$t"
           done
+          echo "=== db/test-data-engine.cjs ==="
+          node --test db/test-data-engine.cjs
 
   docker-build-and-publish:
     name: Tek Konteyner Derle, Doğrula ve GHCR'a Yayınla
@@ -126,6 +128,7 @@ jobs:
             "/api/status" \
             "/terminal.html" \
             "/sinyal.html" \
+            "/veri.html" \
             "/api/kasa" \
             "/api/t/izleme" \
             "/api/t/cizim?symbol=BTCUSDT" \
