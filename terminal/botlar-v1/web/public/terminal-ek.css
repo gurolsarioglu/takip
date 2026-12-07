@@ -165,3 +165,9 @@
 :root[data-theme="black"] .mtf-c { background: #090909; border-color: #181818; }
 :root[data-theme="black"] .mtf-c.os { background: rgba(34, 201, 147, .22); border-color: rgba(34, 201, 147, .45); }
 :root[data-theme="black"] .mtf-c.ob { background: rgba(246, 70, 93, .22); border-color: rgba(246, 70, 93, .45); }
+/* İzleme listesi satırı: coin adı + Binance Veri & Analiz ikonu */
+.row .nmw { display: flex; align-items: center; gap: 3px; min-width: 0; overflow: hidden; }
+.row .nmw .nm { flex: 1 1 auto; min-width: 0; }
+.row .vbtn { flex: 0 0 auto; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 3px; background: transparent; color: var(--mut); opacity: .55; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.row:hover .vbtn, .row:focus-within .vbtn, .row.sel .vbtn { opacity: 1; }
+.row .vbtn:hover, .row .vbtn:focus-visible { color: var(--warn); background: rgba(237, 195, 109, .14); }

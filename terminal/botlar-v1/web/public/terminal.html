@@ -1104,7 +1104,8 @@ function renderList() {
   const symbolButton = (s, rb) => {
     const status = badge(s), name = status ? `${s}, ${status.label}` : s;
     const rbHtml = rb ? `<span class="rb ${rb.tone || ''}" title="${esc(rb.tip || '')}">${esc(rb.badge)}</span>` : '';
-    return `<button class="nm" aria-label="${esc(name)}"${s === S.sym ? ' aria-current="true"' : ''}><i>${esc(short(s))}</i>${rbHtml}${status?.html || ''}</button>`;
+    const vBtn = `<button type="button" class="vbtn" data-veri="${esc(s)}" aria-label="${esc(s)} Binance Veri Analizi" title="Binance Veri &amp; Analiz penceresini aç"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="1.5" y="8" width="3" height="6.5" rx=".7" fill="currentColor"/><rect x="6.5" y="4.5" width="3" height="10" rx=".7" fill="currentColor"/><rect x="11.5" y="1.5" width="3" height="13" rx=".7" fill="currentColor"/></svg></button>`;
+    return `<div class="nmw"><button class="nm" aria-label="${esc(name)}"${s === S.sym ? ' aria-current="true"' : ''}><i>${esc(short(s))}</i>${rbHtml}${status?.html || ''}</button>${vBtn}</div>`;
   };
   const cells = s => cols.map(k => cell(s, k)).join('');
   if (all) {
@@ -1180,9 +1181,9 @@ function cell(s, k) {
 }
 function applyCols() {
   const cs = S.cols.map(k => COLD[k]).filter(Boolean), w = cs.reduce((a, c) => a + c.w, 0);
-  document.documentElement.style.setProperty('--cols', ['minmax(52px,1fr)'].concat(cs.map(c => c.w + 'px'), ['16px']).join(' '));
+  document.documentElement.style.setProperty('--cols', ['minmax(68px,1fr)'].concat(cs.map(c => c.w + 'px'), ['16px']).join(' '));
   // sağ panel genişliği ayraçla ayarlanır (workspace.js); ayraç hiç sürüklenmediyse varsayılan seçili sütunlara sığacak kadar olur
-  $('#workspace')?.style.setProperty('--sidebar-default', Math.max(324, Math.min(480, w + 52 + 16 + 64)) + 'px');
+  $('#workspace')?.style.setProperty('--sidebar-default', Math.max(324, Math.min(480, w + 68 + 16 + 64)) + 'px');
   $('#colm').innerHTML = COLS.map(c => `<label title="${esc(c.ds)}"><input type="checkbox" data-col="${c.k}" ${S.cols.includes(c.k) ? 'checked' : ''}> ${c.nm}<small>${c.ds.split(' (')[0]}</small></label>`).join('') + '<div class="ddf"><button data-cdef="1">Varsayılan</button></div>';
   for (const c of HUB.charts) c.requestResize();
   if (S.cols.some(k => COLD[k].z)) TASKS.zt.next = 0;
@@ -1192,6 +1193,7 @@ function sortRows(arr, all) {
   return arr.sort((a, b) => { if (k === 'sym') return (a.s < b.s ? -1 : 1) * dir; const va = val(a.s, k), vb = val(b.s, k); if (va == null && vb == null) return a.i - b.i; if (va == null) return 1; if (vb == null) return -1; return (va - vb) * dir || a.i - b.i; });
 }
 $('#wl').addEventListener('click', e => {
+  const vr = e.target.closest('[data-veri]'); if (vr) { e.stopPropagation(); openVeriWin(vr.dataset.veri); return; }
   const st = e.target.closest('[data-star]'); if (st) { e.stopPropagation(); listAct(S.list.includes(st.dataset.star) ? 'sil' : 'ekle', st.dataset.star); return; }
   const x = e.target.closest('[data-x]'); if (x) { e.stopPropagation(); listAct('sil', x.dataset.x); return; }
   const a = e.target.closest('[data-add]'); if (a) { e.stopPropagation(); listAct('ekle', a.dataset.add); return; }
@@ -1269,6 +1271,29 @@ function openBotWin(botId, label) {
   if (POPOUT) { POPOUT.open('sinyal', { bot: botId, label, sym: S.sym || '' }); return; }
   const qs = `bot=${encodeURIComponent(botId)}${S.sym ? '&sym=' + encodeURIComponent(S.sym) : ''}`;
   window.open(`/sinyal.html?${qs}`, 'botlar-sig-' + botId, 'popup=yes,width=420,height=660');
+}
+let veriWinRef = null;
+function openVeriWin(sym) {
+  sym = cleanSym(sym || S.sym);
+  if (!sym) return;
+  if (veriWinRef && !veriWinRef.closed) {
+    try { cardBus?.postMessage({ veriSym: sym }); } catch (e) { }
+    try { veriWinRef.focus(); } catch (e) { }
+    return;
+  }
+  const saved = store.get('veriWin', null);
+  const w = saved && saved.w >= 480 ? Math.round(saved.w) : 1280;
+  const h = saved && saved.h >= 360 ? Math.round(saved.h) : 840;
+  const pos = saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)
+    ? `,left=${Math.round(saved.x)},top=${Math.round(saved.y)}` : '';
+  const win = window.open(`/veri.html?s=${encodeURIComponent(sym)}`, 'botlar-veri', `popup=yes,resizable=yes,width=${w},height=${h}${pos}`);
+  if (!win) {
+    const el = $('#aerr');
+    if (el) el.textContent = 'Veri penceresi tarayıcı tarafından engellendi; açılır pencerelere izin verin.';
+    return;
+  }
+  veriWinRef = win;
+  try { win.focus(); } catch (e) { }
 }
 // ---------- Coin seçimi ve yoklama ----------
 let signalPanel = null;
