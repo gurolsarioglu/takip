@@ -330,13 +330,14 @@
     const pills = [];
     if (L && L.drop && L.drop.current.total > 0) {
       const c = L.drop.current;
-      const cls = c.count >= (c.total >= 4 ? 3 : 2) ? 'dn-hi' : c.count >= 2 ? 'dn-mid' : '';
-      const tip = c.activeLabels.length ? `Düşüş Birleşimi: ${c.activeLabels.join(' · ')}` : 'Düşüş Birleşimi: aktif olay yok';
+      const cls = c.bandReady ? 'dn-hi' : c.count >= 2 ? 'dn-mid' : '';
+      const waitNote = !c.bandReady && c.dots.oi !== 'pass' && c.count >= 2 ? ' (OI çıkışı bekleniyor)' : '';
+      const tip = c.activeLabels.length ? `Düşüş Birleşimi: ${c.activeLabels.join(' · ')}${waitNote}` : 'Düşüş Birleşimi: aktif olay yok';
       pills.push(`<span class="lpill ${cls}" title="${esc(tip)}">📉 ${c.count}/${c.total}</span>`);
     }
     if (L && L.squeeze && L.squeeze.current.total > 0) {
       const c = L.squeeze.current;
-      const cls = c.count >= (c.total >= 4 ? 3 : 2) ? 'up-hi' : c.count >= 2 ? 'up-mid' : '';
+      const cls = c.bandReady ? 'up-hi' : c.count >= 2 ? 'up-mid' : '';
       const tip = c.activeLabels.length ? `Yükseliş / Squeeze: ${c.activeLabels.join(' · ')}` : 'Yükseliş / Squeeze: aktif olay yok';
       pills.push(`<span class="lpill ${cls}" title="${esc(tip)}">📈 ${c.count}/${c.total}</span>`);
     }

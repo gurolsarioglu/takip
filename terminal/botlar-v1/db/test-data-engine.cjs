@@ -455,5 +455,17 @@ test('veri-layers: handles missing basis gracefully without crashing', () => {
   const out = computeLayers(ds, { dropConfluence: true, oiRegime: true });
   assert.equal(out.drop.current.total, 3);
   assert.equal(out.drop.current.count, 3);
+  assert.equal(out.drop.current.bandReady, true);
   assert.ok(out.drop.bands.length >= 1);
+});
+
+test('veri-layers: dropConfluence does not paint red band when OI has not broken down (3/4 waiting on OI)', () => {
+  const { computeLayers } = require('../web/public/veri-layers.js');
+  const ds = makeFullDropDataset('1h', HOUR);
+  ds.oi = mkSeries(48, HOUR, i => [1e6 + i * 1e4, 10e6 + i * 1e5]); // OI sürekli yükseliyor
+  const out = computeLayers(ds, { dropConfluence: true });
+  assert.equal(out.drop.current.count, 3);
+  assert.equal(out.drop.current.dots.oi, 'none');
+  assert.equal(out.drop.current.bandReady, false);
+  assert.equal(out.drop.bands.length, 0);
 });

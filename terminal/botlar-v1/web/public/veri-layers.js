@@ -20,14 +20,14 @@
     {
       id: 'dropConfluence',
       group: 'combo',
-      label: 'Düşüş Birleşimi (3/4 Olay)',
-      desc: 'OI çıkış + Funding soğuma + Basis daralma + Taker satış',
+      label: 'Düşüş Birleşimi (OI + 3/4)',
+      desc: 'OI ≥%3 çıkış (zorunlu) + Funding soğuma + Basis daralma + Taker satış',
     },
     {
       id: 'squeezeConfluence',
       group: 'combo',
       label: 'Yükseliş / Squeeze Birleşimi',
-      desc: 'Negatif Funding + OI yığılma + Basis toparlanma + Taker alım',
+      desc: 'Negatif Funding (zorunlu) + OI yığılma + Basis toparlanma + Taker alım',
     },
     {
       id: 'oiRegime',
@@ -189,7 +189,7 @@
     const empty = {
       bands: [],
       barCounts: [],
-      current: { count: 0, total: 0, dots: { oi: 'none', fr: 'none', basis: 'none', taker: 'none' }, activeLabels: [] },
+      current: { count: 0, total: 0, bandReady: false, dots: { oi: 'none', fr: 'none', basis: 'none', taker: 'none' }, activeLabels: [] },
     };
     if (timeline.length < 5) return empty;
 
@@ -211,7 +211,7 @@
       const dots = { oi: 'none', fr: 'none', basis: 'none', taker: 'none' };
       const labels = [];
 
-      // 1. OI olayı
+      // 1. OI olayı (düşüş bandı için zorunlu teyit kapısı)
       if (hasOi) {
         const oiIdx = lastAtOrBefore(oi, t);
         if (oiIdx >= 4) {
@@ -227,9 +227,11 @@
             const dU = pkU > 0 ? (pkU - curU) / pkU * 100 : 0;
             const slopeQ = curQ < oi[oiIdx - 2][1];
             const slopeU = curU < oi[oiIdx - 2][2];
-            if ((pkUi <= oiIdx - 2 && slopeU && dU >= 2.0) || (pkQi <= oiIdx - 2 && slopeQ && dQ >= 2.0)) {
+            const bothStrong = pkQi <= oiIdx - 2 && pkUi <= oiIdx - 2 && slopeQ && slopeU && dQ >= 3.0 && dU >= 3.0;
+            const oneVeryStrong = pkQi <= oiIdx - 2 && pkUi <= oiIdx - 2 && slopeQ && slopeU && ((dU >= 4.5 && dQ >= 1.5) || (dQ >= 4.5 && dU >= 1.5));
+            if (bothStrong || oneVeryStrong) {
               dots.oi = 'pass'; labels.push('OI çıkışı');
-            } else if ((dU >= 1.0 && pkUi <= oiIdx - 1) || (dQ >= 1.0 && pkQi <= oiIdx - 1)) {
+            } else if ((dU >= 1.5 && slopeU && pkUi <= oiIdx - 2) || (dQ >= 1.5 && slopeQ && pkQi <= oiIdx - 2)) {
               dots.oi = 'warn';
             }
           } else {
@@ -241,9 +243,9 @@
             }
             const riseU = loU > 0 ? (curU - loU) / loU * 100 : 0;
             const riseQ = loQ > 0 ? (curQ - loQ) / loQ * 100 : 0;
-            if (riseU >= 2.5 || riseQ >= 2.5) {
+            if (riseU >= 3.5 || riseQ >= 3.5) {
               dots.oi = 'pass'; labels.push('OI yığılması');
-            } else if (riseU >= 1.2 || riseQ >= 1.2) {
+            } else if (riseU >= 1.5 || riseQ >= 1.5) {
               dots.oi = 'warn';
             }
           }
@@ -252,7 +254,6 @@
 
       // 2. Funding Rate olayı (son 72 saat içinde, t <= şu an; ileriye bakma yok)
       if (hasFr) {
-        // En son bar ise canlı tahmini funding de dahil olsun
         const frEndT = idx === timeline.length - 1 ? Math.max(t, fr[fr.length - 1][0]) : t;
         const frIdx = lastAtOrBefore(fr, frEndT);
         if (frIdx >= 1) {
@@ -261,17 +262,17 @@
           if (mode === 'drop') {
             let pkF = -Infinity;
             for (let j = frIdx; j >= 0 && fr[j][0] >= minT; j--) if (fr[j][1] > pkF) pkF = fr[j][1];
-            if (pkF >= 0.06) {
-              if (curF <= pkF * 0.80 || curF < 0) { dots.fr = 'pass'; labels.push('Funding soğudu'); }
+            if (pkF >= 0.10) {
+              if (curF <= pkF * 0.75 || curF < 0) { dots.fr = 'pass'; labels.push('Funding soğudu'); }
               else dots.fr = 'warn';
             }
           } else {
             let minF = Infinity;
             for (let j = frIdx; j >= 0 && fr[j][0] >= minT; j--) if (fr[j][1] < minF) minF = fr[j][1];
-            if (minF <= -0.04) {
-              if (curF <= -0.04 || curF >= minF * 0.85) { dots.fr = 'pass'; labels.push('Negatif Funding'); }
+            if (minF <= -0.05) {
+              if (curF <= -0.08 || curF >= minF * 0.85) { dots.fr = 'pass'; labels.push('Negatif Funding'); }
               else dots.fr = 'warn';
-            } else if (minF <= -0.025) {
+            } else if (minF <= -0.03) {
               dots.fr = 'warn';
             }
           }
@@ -287,15 +288,15 @@
           if (mode === 'drop') {
             let pkB = -Infinity, pkBi = start;
             for (let j = start; j <= bIdx; j++) if (basis[j][4] >= pkB) { pkB = basis[j][4]; pkBi = j; }
-            if (pkB >= 0.12) {
-              if (pkBi <= bIdx - 1 && (curB <= pkB * 0.65 || curB <= 0)) { dots.basis = 'pass'; labels.push('Basis daraldı'); }
+            if (pkB >= 0.25) {
+              if (pkBi <= bIdx - 2 && (curB <= pkB * 0.60 || curB <= 0)) { dots.basis = 'pass'; labels.push('Basis daraldı'); }
               else dots.basis = 'warn';
             }
           } else {
             let loB = Infinity, loBi = start;
             for (let j = start; j <= bIdx; j++) if (basis[j][4] <= loB) { loB = basis[j][4]; loBi = j; }
-            if (loB <= -0.10) {
-              if (loBi <= bIdx - 1 && curB >= loB + Math.abs(loB) * 0.30) { dots.basis = 'pass'; labels.push('Basis toparlanıyor'); }
+            if (loB <= -0.15) {
+              if (loBi <= bIdx - 2 && curB >= loB + Math.abs(loB) * 0.35) { dots.basis = 'pass'; labels.push('Basis toparlanıyor'); }
               else dots.basis = 'warn';
             }
           }
@@ -315,21 +316,24 @@
               const start = Math.max(0, pIdx - win);
               let pkP = -Infinity;
               for (let j = start; j <= pIdx; j++) if (topPos[j][1] > pkP) pkP = topPos[j][1];
-              if (topPos[pIdx][1] - globAcc[gIdx][1] >= 6 && pkP - topPos[pIdx][1] >= 1.5) whaleDrop = true;
+              if (topPos[pIdx][1] - globAcc[gIdx][1] >= 8 && pkP - topPos[pIdx][1] >= 1.5) whaleDrop = true;
             }
-            if (avg3 <= 0.97 || whaleDrop) { dots.taker = 'pass'; labels.push(whaleDrop ? 'Balina çıkışı' : 'Taker satıcı'); }
+            if (avg3 <= 0.95 || whaleDrop) { dots.taker = 'pass'; labels.push(whaleDrop ? 'Balina çıkışı' : 'Taker satıcı'); }
             else if (avg3 < 1.0) dots.taker = 'warn';
           } else {
-            if (avg3 >= 1.03) { dots.taker = 'pass'; labels.push('Taker alıcı'); }
+            if (avg3 >= 1.05) { dots.taker = 'pass'; labels.push('Taker alıcı'); }
             else if (avg3 > 1.0) dots.taker = 'warn';
           }
         }
       }
 
       const count = (dots.oi === 'pass' ? 1 : 0) + (dots.fr === 'pass' ? 1 : 0) + (dots.basis === 'pass' ? 1 : 0) + (dots.taker === 'pass' ? 1 : 0);
+      const gateOk = mode === 'drop'
+        ? (!hasOi || dots.oi === 'pass') && (count >= 4 || (count >= minNeeded && (!hasBasis || (dots.fr === 'pass' && dots.basis === 'pass'))))
+        : (!hasFr || dots.fr === 'pass') && count >= minNeeded;
       barCounts.push([t, count, dots]);
-      if (total > 0 && count >= minNeeded) hits.push({ t, count });
-      lastState = { count, total, dots, activeLabels: labels };
+      if (total > 0 && gateOk) hits.push({ t, count });
+      lastState = { count, total, bandReady: total > 0 && gateOk, dots, activeLabels: labels };
     }
 
     return {
