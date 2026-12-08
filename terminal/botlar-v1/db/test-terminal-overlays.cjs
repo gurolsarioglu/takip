@@ -88,6 +88,46 @@ test('mavw: sabit fiyatta tam aynı değer ve yatay yön (0 = sarı) döner', ()
   assert.equal(m.dir[99], 0, 'yatayda sarı (0)');
 });
 
+test('lrc: Linear Regression Channel (100, ±2σ) kusursuz doğrusal yükselişte tam eğim ve Pearson R=1 verir', () => {
+  const rows = Array.from({ length: 140 }, (_, i) => {
+    const c = 10 + 0.5 * i;
+    return [1700000000000 + i * 3600e3, c, c + 0.5, c - 0.5, c, 1000, 500];
+  });
+  const s = registry.createSession();
+  s.setCandles(rows, '1h');
+  const lrc = s.get('lrc');
+  assert.ok(lrc && lrc.valid, 'lrc geçerli dönmeli');
+  assert.equal(lrc.startIdx, 40, 'son 100 mum 40. indeksten başlamalı');
+  assert.equal(lrc.endIdx, 139);
+  assert.ok(Math.abs(lrc.slope - 0.5) < 1e-10, `eğim 0.5 olmalı, gelen ${lrc.slope}`);
+  assert.ok(Math.abs(lrc.startMid - 30) < 1e-10, 'başlangıç orta değeri 10 + 0.5*40 = 30');
+  assert.ok(Math.abs(lrc.endMid - 79.5) < 1e-10, 'bitiş orta değeri 10 + 0.5*139 = 79.5');
+  assert.ok(Math.abs(lrc.stdDev) < 1e-10, 'kusursuz doğruda stdDev = 0');
+  assert.ok(Math.abs(lrc.pearsonR - 1) < 1e-10, `Pearson R = 1 olmalı, gelen ${lrc.pearsonR}`);
+});
+
+test('lrc: gürültülü düşüş kanalında negatif Pearson R ve ±2σ bant mesafesi doğru hesaplanır', () => {
+  const rows = Array.from({ length: 100 }, (_, i) => {
+    const c = 200 - 0.8 * i + (i % 2 === 0 ? 2 : -2);
+    return [1700000000000 + i * 3600e3, c, c + 1, c - 1, c, 1000, 500];
+  });
+  const s = registry.createSession();
+  s.setCandles(rows, '15m');
+  const lrc = s.get('lrc');
+  assert.ok(lrc && lrc.valid);
+  assert.ok(lrc.slope < -0.75, 'negatif eğim');
+  assert.ok(lrc.pearsonR < -0.95, `negatif güçlü Pearson R, gelen ${lrc.pearsonR}`);
+  assert.ok(Math.abs(lrc.stdDev - 2) < 0.05, `stdDev ≈ 2, gelen ${lrc.stdDev}`);
+  assert.ok(Math.abs(lrc.dev - 2 * lrc.stdDev) < 1e-10, 'kanal sapması 2σ');
+});
+
+test('lrc: 2 mumdan az veride çökmeden valid:false döner', () => {
+  const s = registry.createSession();
+  s.setCandles([[1000, 10, 11, 9, 10, 100, 50]], '1h');
+  const lrc = s.get('lrc');
+  assert.ok(lrc && lrc.valid === false);
+});
+
 console.log(`\n${pass} geçti, ${fail} kaldı`);
 if (fail) process.exit(1);
 console.log('hepsi TAMAM');

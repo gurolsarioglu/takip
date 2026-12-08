@@ -153,6 +153,38 @@
       return { mavw, dir };
     }
   });
+  // TradingView Linear Regression Channel (Uzunluk=100, Kaynak=Kapanış, ±2σ, Pearson R)
+  registry.register({
+    id: 'lrc',
+    calculate(rows) {
+      const n = rows.length;
+      if (n < 2) return { valid: false };
+      const len = Math.min(100, n), startIdx = n - len, endIdx = n - 1;
+      const meanX = (len - 1) / 2;
+      let sumY = 0;
+      for (let k = 0; k < len; k++) sumY += rows[startIdx + k][4];
+      const meanY = sumY / len;
+      let sxx = 0, sxy = 0, syy = 0;
+      for (let k = 0; k < len; k++) {
+        const dx = k - meanX, dy = rows[startIdx + k][4] - meanY;
+        sxx += dx * dx;
+        sxy += dx * dy;
+        syy += dy * dy;
+      }
+      const slope = sxx > 0 ? sxy / sxx : 0;
+      const startMid = meanY - slope * meanX;
+      const endMid = startMid + slope * (len - 1);
+      let sq = 0;
+      for (let k = 0; k < len; k++) {
+        const diff = rows[startIdx + k][4] - (startMid + slope * k);
+        sq += diff * diff;
+      }
+      const stdDev = Math.sqrt(sq / len);
+      const dev = stdDev * 2;
+      const pearsonR = sxx > 0 && syy > 0 ? sxy / Math.sqrt(sxx * syy) : 0;
+      return { valid: true, len, startIdx, endIdx, slope, startMid, endMid, stdDev, dev, pearsonR };
+    }
+  });
   // CVD (V1.14.0): mum başına Δ = 2·piyasa alışı − hacim (satır[6] = takerBuyQuoteVolume), CVD = yüklü ilk mumdan birikim.
   // Panel çizimi terminal.html'de (çubuk + çizgi); burada yalnız hesap.
   registry.register({

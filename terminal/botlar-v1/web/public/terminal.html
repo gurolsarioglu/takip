@@ -440,6 +440,7 @@ class Chart {
     const T0 = this.tc || {};
     const NW = K && T0.nw ? this.indicators.get('nw') : null;
     const MV = K && T0.mavw ? this.indicators.get('mavw') : null;
+    const LRC = K && T0.lrc ? this.indicators.get('lrc') : null;
     let lo = Infinity, hi = -Infinity, vmax = 0;
     for (let i = i0; i < i1; i++) {
       const r = d[i];
@@ -491,6 +492,33 @@ class Chart {
       c.fillStyle = up ? 'rgba(31,199,126,.42)' : 'rgba(246,70,93,.42)'; c.beginPath();
       for (let i = i0; i < i1; i++) { const r = d[i]; if (r[vIdx] == null || (r[cIdx] >= r[oIdx]) !== up) continue; const h = Math.max(1, r[vIdx] / vmax * vh), x = X(i); c.rect(Math.round(x - bw / 2), Math.round(bot2 - h), Math.max(1, Math.round(bw)), Math.round(h)); }
       c.fill();
+    }
+    // Linear Regression Channel (100 mum, ±2σ, sağa uzatmalı, Pearson R) — mumların altında
+    if (LRC && LRC.valid) {
+      c.save(); c.beginPath(); c.rect(0, 0, plotW, bot1 + 3); c.clip();
+      const iRight = Math.max(LRC.endIdx, L + plotW / barW - 0.5);
+      const x0 = X(LRC.startIdx), x1 = X(iRight);
+      const mid0 = LRC.startMid, up0 = mid0 + LRC.dev, lo0 = mid0 - LRC.dev;
+      const mid1 = LRC.startMid + LRC.slope * (iRight - LRC.startIdx), up1 = mid1 + LRC.dev, lo1 = mid1 - LRC.dev;
+      const yU0 = Y(up0), yM0 = Y(mid0), yL0 = Y(lo0), yU1 = Y(up1), yM1 = Y(mid1), yL1 = Y(lo1);
+      // Üst yarı mavi dolgu
+      c.fillStyle = 'rgba(41, 98, 255, 0.16)';
+      c.beginPath(); c.moveTo(x0, yU0); c.lineTo(x1, yU1); c.lineTo(x1, yM1); c.lineTo(x0, yM0); c.closePath(); c.fill();
+      // Alt yarı kırmızı dolgu
+      c.fillStyle = 'rgba(242, 54, 69, 0.16)';
+      c.beginPath(); c.moveTo(x0, yM0); c.lineTo(x1, yM1); c.lineTo(x1, yL1); c.lineTo(x0, yL0); c.closePath(); c.fill();
+      // Üst ve alt sınır çizgileri (mavi)
+      c.strokeStyle = '#2962ff'; c.lineWidth = 1.25;
+      c.beginPath(); c.moveTo(x0, yU0); c.lineTo(x1, yU1); c.moveTo(x0, yL0); c.lineTo(x1, yL1); c.stroke();
+      // Orta regresyon çizgisi (kırmızı)
+      c.strokeStyle = '#f23645'; c.lineWidth = 1.25;
+      c.beginPath(); c.moveTo(x0, yM0); c.lineTo(x1, yM1); c.stroke();
+      c.lineWidth = 1;
+      // Pearson R etiketi
+      const rx = clamp(x0 + 6, 4, Math.max(4, plotW - 64));
+      const ry = clamp(yL0 - 10, top1 + 10, bot1 - 6);
+      this.text(`R ${LRC.pearsonR.toFixed(4)}`, rx, ry, '#93c5fd');
+      c.restore();
     }
     // TC katmanları (mumların altında): S/R bölgeleri, Reversal Bands, Ribbon, TP/SL
     if (I) {
@@ -721,7 +749,7 @@ class Chart {
     if (L < -2 && this.oldDone && K) this.text('daha eski veri yok', Math.max(4, X(0) - barW / 2 - 4), (top1 + bot1) / 2, COL.mut, 'right');
     // başlık okuması
     const r = d[hov >= 0 ? hov : n - 1];
-    if (K) { const ch = r[1] ? (r[4] / r[1] - 1) * 100 : null; const bi = hov >= 0 ? hov : n - 1; this.info(`<span>${fmtT(r[0], this.iv, true)}</span> A <b>${fmtPx(r[1])}</b> Y <b>${fmtPx(r[2])}</b> D <b>${fmtPx(r[3])}</b> K <b>${fmtPx(r[4])}</b> <span class="${pcls(ch)}">${fmtPct(ch)}</span> H <b>$${fmtBig(r[5])}</b>${(() => { let extra = ''; const dm = this.tc && this.tc.dema ? this.indicators.get('dema') : null, v = dm && dm.dema[bi]; if (isN(v)) extra += ` <span style="color:#facc15">DEMA ${fmtPx(v)}</span>`; const nw = this.tc && this.tc.nw ? this.indicators.get('nw') : null; if (nw && isN(nw.upper[bi]) && isN(nw.lower[bi])) extra += ` <span style="color:#089981">NW ${fmtPx(nw.upper[bi])}</span><span style="color:var(--mut)">/</span><span style="color:#f23645">${fmtPx(nw.lower[bi])}</span>`; const mv = this.tc && this.tc.mavw ? this.indicators.get('mavw') : null; if (mv && isN(mv.mavw[bi])) { const mc = mv.dir[bi] > 0 ? '#2196f3' : mv.dir[bi] < 0 ? '#f23645' : '#ffeb3b'; extra += ` <span style="color:${mc}">MAVW ${fmtPx(mv.mavw[bi])}</span>`; } return extra; })()}`); }
+    if (K) { const ch = r[1] ? (r[4] / r[1] - 1) * 100 : null; const bi = hov >= 0 ? hov : n - 1; this.info(`<span>${fmtT(r[0], this.iv, true)}</span> A <b>${fmtPx(r[1])}</b> Y <b>${fmtPx(r[2])}</b> D <b>${fmtPx(r[3])}</b> K <b>${fmtPx(r[4])}</b> <span class="${pcls(ch)}">${fmtPct(ch)}</span> H <b>$${fmtBig(r[5])}</b>${(() => { let extra = ''; const dm = this.tc && this.tc.dema ? this.indicators.get('dema') : null, v = dm && dm.dema[bi]; if (isN(v)) extra += ` <span style="color:#facc15">DEMA ${fmtPx(v)}</span>`; const nw = this.tc && this.tc.nw ? this.indicators.get('nw') : null; if (nw && isN(nw.upper[bi]) && isN(nw.lower[bi])) extra += ` <span style="color:#089981">NW ${fmtPx(nw.upper[bi])}</span><span style="color:var(--mut)">/</span><span style="color:#f23645">${fmtPx(nw.lower[bi])}</span>`; const mv = this.tc && this.tc.mavw ? this.indicators.get('mavw') : null; if (mv && isN(mv.mavw[bi])) { const mc = mv.dir[bi] > 0 ? '#2196f3' : mv.dir[bi] < 0 ? '#f23645' : '#ffeb3b'; extra += ` <span style="color:${mc}">MAVW ${fmtPx(mv.mavw[bi])}</span>`; } const lrc = this.tc && this.tc.lrc ? this.indicators.get('lrc') : null; if (lrc && lrc.valid) extra += ` <span style="color:#60a5fa">LRC R:${lrc.pearsonR.toFixed(2)}</span>`; return extra; })()}`); }
     else this.info(`<span>${fmtT(r[0], this.iv, true)}</span> OI <b>$${fmtBig(r[2])}</b> · <b>${fmtBig(r[1])}</b> adet · hacim <b>$${fmtBig(r[3])}</b>`);
   }
   timeTicks(i0, i1, barW) {
@@ -1034,7 +1062,7 @@ function bindMenu(button, menu, others) {   // others: aynı anda açık kalmama
   document.addEventListener('click', () => show(false));
   b.parentElement.addEventListener('keydown', e => { if (e.key === 'Escape' && m.classList.contains('open')) { show(false); b.focus(); } });
 }
-const TCDEF = [['dema', 'DEMA 9', 'kalın sarı çizgi'], ['nw', 'Nadaraya-Watson', 'LuxAlgo (8, 3) bant + ▼▲'], ['mavw', 'MavilimW', 'WMA (3, 5) mavi/kırmızı trend'], ['bs', 'Buy / Sell', 'TC Range Filter'], ['tp', 'TP / SL çizgileri', 'son Buy/Sell: SL %1, TP %1-2-3'], ['mx', 'Mild X', 'WT(9,12,4) ±53'], ['dv', 'Uyumsuzluk ▲▼', 'WT fraktal'], ['rib', 'Ribbon', 'SMA 5 / 8'], ['rb', 'Reversal Bands', '±3-6 adım'], ['sr', 'S/R bölgeleri', 'pivot 10'], ['liq', 'Tasfiyeler 💥', 'likidasyon baloncukları'], ['big', 'Balina İşlemleri 🐋', 'büyük piyasa alım/satım']];
+const TCDEF = [['dema', 'DEMA 9', 'kalın sarı çizgi'], ['nw', 'Nadaraya-Watson', 'LuxAlgo (8, 3) bant + ▼▲'], ['mavw', 'MavilimW', 'WMA (3, 5) mavi/kırmızı trend'], ['lrc', 'Lin Reg Channel', '100 mum ±2σ + Pearson R'], ['bs', 'Buy / Sell', 'TC Range Filter'], ['tp', 'TP / SL çizgileri', 'son Buy/Sell: SL %1, TP %1-2-3'], ['mx', 'Mild X', 'WT(9,12,4) ±53'], ['dv', 'Uyumsuzluk ▲▼', 'WT fraktal'], ['rib', 'Ribbon', 'SMA 5 / 8'], ['rb', 'Reversal Bands', '±3-6 adım'], ['sr', 'S/R bölgeleri', 'pivot 10'], ['liq', 'Tasfiyeler 💥', 'likidasyon baloncukları'], ['big', 'Balina İşlemleri 🐋', 'büyük piyasa alım/satım']];
 function renderTc() { $('#tcm').innerHTML = TCDEF.map(([k, nm, ds]) => `<label><input type="checkbox" data-tc="${k}" ${S.tc[k] ? 'checked' : ''}> ${nm}<small>${ds}</small></label>`).join('') + '<div class="ddf"><button data-all="1">Hepsi</button><button data-all="0">Hiçbiri</button></div>'; const k = TCDEF.filter(x => S.tc[x[0]]).length; $('#tcb').textContent = `Katmanlar (${k}/${TCDEF.length}) ▾`; $('#tcb').classList.toggle('on', k > 0); }
 function tcChanged() { store.set('tc', S.tc); renderTc(); for (const p of P) p.ch.requestDraw(); }
 bindMenu('#tcb', '#tcm', ['#pnm', '#colm']);
