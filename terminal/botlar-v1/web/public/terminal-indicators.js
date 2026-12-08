@@ -96,6 +96,46 @@
     id: 'dema',
     calculate(rows) { const e1 = TA.ema(rows.map(row => row[4]), 9), e2 = TA.ema(e1, 9); return { dema: e1.map((v, i) => 2 * v - e2[i]) }; }
   });
+  // LuxAlgo Nadaraya-Watson Envelope (Bandwidth h=8, Mult=3, Source=Kapanış, Repainting Smoothing, son 500 mum; lib/ind.cjs nwRepaint ile birebir)
+  registry.register({
+    id: 'nw',
+    calculate(rows) {
+      const n = rows.length;
+      const upper = new Float64Array(n).fill(NaN);
+      const lower = new Float64Array(n).fill(NaN);
+      const marks = new Int8Array(n); // -1 = üst bant kırılımı (▼ kırmızı), +1 = alt bant kırılımı (▲ yeşil)
+      if (n < 2) return { upper, lower, marks };
+      const h = 8, mult = 3, win = Math.min(500, n), start = n - win;
+      const k = new Float64Array(win);
+      const inv2h2 = 1 / (2 * h * h);
+      for (let d = 0; d < win; d++) k[d] = Math.exp(-(d * d) * inv2h2);
+      const centers = new Float64Array(win);
+      let sae = 0;
+      for (let i = 0; i < win; i++) {
+        let s = 0, den = 0;
+        for (let j = 0; j < win; j++) {
+          const w = k[i >= j ? i - j : j - i];
+          s += rows[start + j][4] * w;
+          den += w;
+        }
+        const c = s / den;
+        centers[i] = c;
+        sae += Math.abs(rows[start + i][4] - c);
+      }
+      const mae = (sae / win) * mult;
+      for (let i = 0; i < win; i++) {
+        const idx = start + i;
+        upper[idx] = centers[i] + mae;
+        lower[idx] = centers[i] - mae;
+      }
+      for (let i = Math.max(1, start + 1); i < n; i++) {
+        const c0 = rows[i - 1][4], c1 = rows[i][4];
+        if (c1 > upper[i] && c0 <= upper[i - 1]) marks[i] = -1;
+        else if (c1 < lower[i] && c0 >= lower[i - 1]) marks[i] = 1;
+      }
+      return { upper, lower, marks };
+    }
+  });
   // CVD (V1.14.0): mum başına Δ = 2·piyasa alışı − hacim (satır[6] = takerBuyQuoteVolume), CVD = yüklü ilk mumdan birikim.
   // Panel çizimi terminal.html'de (çubuk + çizgi); burada yalnız hesap.
   registry.register({
