@@ -136,6 +136,23 @@
       return { upper, lower, marks };
     }
   });
+  // MavilimW (Kıvanç Özbilgiç — fmal=3, smal=5 → zincir WMA 3, 5, 8, 13, 21, 34; dir: +1 mavi, -1 kırmızı, 0 sarı)
+  registry.register({
+    id: 'mavw',
+    calculate(rows) {
+      const n = rows.length, cl = rows.map(row => row[4]);
+      const fmal = 3, smal = 5, tmal = fmal + smal, Fmal = smal + tmal, Ftmal = tmal + Fmal, Smal = Fmal + Ftmal;
+      const m1 = TA.wma(cl, fmal), m2 = TA.wma(m1, smal), m3 = TA.wma(m2, tmal),
+        m4 = TA.wma(m3, Fmal), m5 = TA.wma(m4, Ftmal), mavw = TA.wma(m5, Smal);
+      const dir = new Int8Array(n);
+      for (let i = 1; i < n; i++) {
+        if (!isN(mavw[i]) || !isN(mavw[i - 1])) continue;
+        if (mavw[i] > mavw[i - 1]) dir[i] = 1;
+        else if (mavw[i] < mavw[i - 1]) dir[i] = -1;
+      }
+      return { mavw, dir };
+    }
+  });
   // CVD (V1.14.0): mum başına Δ = 2·piyasa alışı − hacim (satır[6] = takerBuyQuoteVolume), CVD = yüklü ilk mumdan birikim.
   // Panel çizimi terminal.html'de (çubuk + çizgi); burada yalnız hesap.
   registry.register({

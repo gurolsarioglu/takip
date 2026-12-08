@@ -439,12 +439,14 @@ class Chart {
     const top1 = 8, bot1 = K ? Math.round(pb * 0.82) - 4 : Math.round(plotH * 0.6), top2 = K ? Math.round(pb * 0.82) + 2 : Math.round(plotH * 0.66), bot2 = pb - 1;
     const T0 = this.tc || {};
     const NW = K && T0.nw ? this.indicators.get('nw') : null;
+    const MV = K && T0.mavw ? this.indicators.get('mavw') : null;
     let lo = Infinity, hi = -Infinity, vmax = 0;
     for (let i = i0; i < i1; i++) {
       const r = d[i];
       if (K) {
         if (r[3] < lo) lo = r[3]; if (r[2] > hi) hi = r[2]; if (r[5] > vmax) vmax = r[5];
         if (NW) { if (isN(NW.lower[i]) && NW.lower[i] < lo) lo = NW.lower[i]; if (isN(NW.upper[i]) && NW.upper[i] > hi) hi = NW.upper[i]; }
+        if (MV && isN(MV.mavw[i])) { if (MV.mavw[i] < lo) lo = MV.mavw[i]; if (MV.mavw[i] > hi) hi = MV.mavw[i]; }
       }
       else { if (r[2] != null) { if (r[2] < lo) lo = r[2]; if (r[2] > hi) hi = r[2]; } if (r[3] > vmax) vmax = r[3]; }
     }
@@ -533,6 +535,18 @@ class Chart {
       ln(NW.upper, '#089981');
       ln(NW.lower, '#f23645');
       c.setLineDash([]); c.lineWidth = 1; c.restore();
+    }
+    // MavilimW (3, 5): yönüne göre mavi (#2196f3) / kırmızı (#f23645) / sarı (#ffeb3b)
+    if (MV) {
+      c.save(); c.beginPath(); c.rect(0, 0, plotW, bot1 + 3); c.clip();
+      c.lineWidth = 2.0; c.lineJoin = 'round';
+      for (let i = Math.max(1, j0); i < j1; i++) {
+        const v0 = MV.mavw[i - 1], v1 = MV.mavw[i];
+        if (!isN(v0) || !isN(v1)) continue;
+        c.strokeStyle = MV.dir[i] > 0 ? '#2196f3' : MV.dir[i] < 0 ? '#f23645' : '#ffeb3b';
+        c.beginPath(); c.moveTo(X(i - 1), Y(v0)); c.lineTo(X(i), Y(v1)); c.stroke();
+      }
+      c.lineWidth = 1; c.restore();
     }
     // DEMA 9: kalın sarı çizgi, mumların üstünde
     if (TCON && T.dema) { c.save(); c.beginPath(); c.rect(0, 0, plotW, bot1 + 3); c.clip(); c.lineWidth = 2.6; c.lineJoin = 'round'; ln(I.dema, '#facc15'); c.lineWidth = 1; c.restore(); }
@@ -707,7 +721,7 @@ class Chart {
     if (L < -2 && this.oldDone && K) this.text('daha eski veri yok', Math.max(4, X(0) - barW / 2 - 4), (top1 + bot1) / 2, COL.mut, 'right');
     // başlık okuması
     const r = d[hov >= 0 ? hov : n - 1];
-    if (K) { const ch = r[1] ? (r[4] / r[1] - 1) * 100 : null; const bi = hov >= 0 ? hov : n - 1; this.info(`<span>${fmtT(r[0], this.iv, true)}</span> A <b>${fmtPx(r[1])}</b> Y <b>${fmtPx(r[2])}</b> D <b>${fmtPx(r[3])}</b> K <b>${fmtPx(r[4])}</b> <span class="${pcls(ch)}">${fmtPct(ch)}</span> H <b>$${fmtBig(r[5])}</b>${(() => { let extra = ''; const dm = this.tc && this.tc.dema ? this.indicators.get('dema') : null, v = dm && dm.dema[bi]; if (isN(v)) extra += ` <span style="color:#facc15">DEMA ${fmtPx(v)}</span>`; const nw = this.tc && this.tc.nw ? this.indicators.get('nw') : null; if (nw && isN(nw.upper[bi]) && isN(nw.lower[bi])) extra += ` <span style="color:#089981">NW ${fmtPx(nw.upper[bi])}</span><span style="color:var(--mut)">/</span><span style="color:#f23645">${fmtPx(nw.lower[bi])}</span>`; return extra; })()}`); }
+    if (K) { const ch = r[1] ? (r[4] / r[1] - 1) * 100 : null; const bi = hov >= 0 ? hov : n - 1; this.info(`<span>${fmtT(r[0], this.iv, true)}</span> A <b>${fmtPx(r[1])}</b> Y <b>${fmtPx(r[2])}</b> D <b>${fmtPx(r[3])}</b> K <b>${fmtPx(r[4])}</b> <span class="${pcls(ch)}">${fmtPct(ch)}</span> H <b>$${fmtBig(r[5])}</b>${(() => { let extra = ''; const dm = this.tc && this.tc.dema ? this.indicators.get('dema') : null, v = dm && dm.dema[bi]; if (isN(v)) extra += ` <span style="color:#facc15">DEMA ${fmtPx(v)}</span>`; const nw = this.tc && this.tc.nw ? this.indicators.get('nw') : null; if (nw && isN(nw.upper[bi]) && isN(nw.lower[bi])) extra += ` <span style="color:#089981">NW ${fmtPx(nw.upper[bi])}</span><span style="color:var(--mut)">/</span><span style="color:#f23645">${fmtPx(nw.lower[bi])}</span>`; const mv = this.tc && this.tc.mavw ? this.indicators.get('mavw') : null; if (mv && isN(mv.mavw[bi])) { const mc = mv.dir[bi] > 0 ? '#2196f3' : mv.dir[bi] < 0 ? '#f23645' : '#ffeb3b'; extra += ` <span style="color:${mc}">MAVW ${fmtPx(mv.mavw[bi])}</span>`; } return extra; })()}`); }
     else this.info(`<span>${fmtT(r[0], this.iv, true)}</span> OI <b>$${fmtBig(r[2])}</b> · <b>${fmtBig(r[1])}</b> adet · hacim <b>$${fmtBig(r[3])}</b>`);
   }
   timeTicks(i0, i1, barW) {
@@ -1020,7 +1034,7 @@ function bindMenu(button, menu, others) {   // others: aynı anda açık kalmama
   document.addEventListener('click', () => show(false));
   b.parentElement.addEventListener('keydown', e => { if (e.key === 'Escape' && m.classList.contains('open')) { show(false); b.focus(); } });
 }
-const TCDEF = [['dema', 'DEMA 9', 'kalın sarı çizgi'], ['nw', 'Nadaraya-Watson', 'LuxAlgo (8, 3) bant + ▼▲'], ['bs', 'Buy / Sell', 'TC Range Filter'], ['tp', 'TP / SL çizgileri', 'son Buy/Sell: SL %1, TP %1-2-3'], ['mx', 'Mild X', 'WT(9,12,4) ±53'], ['dv', 'Uyumsuzluk ▲▼', 'WT fraktal'], ['rib', 'Ribbon', 'SMA 5 / 8'], ['rb', 'Reversal Bands', '±3-6 adım'], ['sr', 'S/R bölgeleri', 'pivot 10'], ['liq', 'Tasfiyeler 💥', 'likidasyon baloncukları'], ['big', 'Balina İşlemleri 🐋', 'büyük piyasa alım/satım']];
+const TCDEF = [['dema', 'DEMA 9', 'kalın sarı çizgi'], ['nw', 'Nadaraya-Watson', 'LuxAlgo (8, 3) bant + ▼▲'], ['mavw', 'MavilimW', 'WMA (3, 5) mavi/kırmızı trend'], ['bs', 'Buy / Sell', 'TC Range Filter'], ['tp', 'TP / SL çizgileri', 'son Buy/Sell: SL %1, TP %1-2-3'], ['mx', 'Mild X', 'WT(9,12,4) ±53'], ['dv', 'Uyumsuzluk ▲▼', 'WT fraktal'], ['rib', 'Ribbon', 'SMA 5 / 8'], ['rb', 'Reversal Bands', '±3-6 adım'], ['sr', 'S/R bölgeleri', 'pivot 10'], ['liq', 'Tasfiyeler 💥', 'likidasyon baloncukları'], ['big', 'Balina İşlemleri 🐋', 'büyük piyasa alım/satım']];
 function renderTc() { $('#tcm').innerHTML = TCDEF.map(([k, nm, ds]) => `<label><input type="checkbox" data-tc="${k}" ${S.tc[k] ? 'checked' : ''}> ${nm}<small>${ds}</small></label>`).join('') + '<div class="ddf"><button data-all="1">Hepsi</button><button data-all="0">Hiçbiri</button></div>'; const k = TCDEF.filter(x => S.tc[x[0]]).length; $('#tcb').textContent = `Katmanlar (${k}/${TCDEF.length}) ▾`; $('#tcb').classList.toggle('on', k > 0); }
 function tcChanged() { store.set('tc', S.tc); renderTc(); for (const p of P) p.ch.requestDraw(); }
 bindMenu('#tcb', '#tcm', ['#pnm', '#colm']);

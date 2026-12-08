@@ -60,6 +60,34 @@ test('nw: 2 mumdan az veride çökmeden NaN döner', () => {
   assert.ok(nw && nw.upper.length === 1 && Number.isNaN(nw.upper[0]));
 });
 
+test('mavw: MavilimW (3, 5) 6 kademeli WMA (3-5-8-13-21-34) ve yön renklerini doğru hesaplar', () => {
+  const rows = [];
+  for (let i = 0; i < 200; i++) {
+    // İlk 130 bar yükseliş, son 70 bar düşüş
+    const close = i <= 130 ? 100 + i * 0.5 : 165 - (i - 130) * 1.2;
+    rows.push([1700000000000 + i * 3600e3, close, close + 1, close - 1, close, 1000, 500]);
+  }
+  const s = registry.createSession();
+  s.setCandles(rows, '1h');
+  const m = s.get('mavw');
+  assert.ok(m && m.mavw && m.dir, 'mavw ve dir dönmeli');
+  assert.equal(m.mavw.length, rows.length);
+  // Isınma süresi: (3-1)+(5-1)+(8-1)+(13-1)+(21-1)+(34-1) = 78 bar NaN, 78. indeks ilk dolu değer
+  assert.ok(Number.isNaN(m.mavw[77]), '77. bar hâlâ NaN');
+  assert.ok(Number.isFinite(m.mavw[78]), '78. bar ilk geçerli değer');
+  assert.equal(m.dir[120], 1, 'yükselişte mavi (+1)');
+  assert.equal(m.dir[199], -1, 'düşüşte kırmızı (-1)');
+});
+
+test('mavw: sabit fiyatta tam aynı değer ve yatay yön (0 = sarı) döner', () => {
+  const rows = Array.from({ length: 100 }, (_, i) => [1700000000000 + i * 3600e3, 50, 51, 49, 50, 100, 50]);
+  const s = registry.createSession();
+  s.setCandles(rows, '15m');
+  const m = s.get('mavw');
+  assert.ok(Math.abs(m.mavw[99] - 50) < 1e-10, 'sabit 50 fiyatta MAVW=50');
+  assert.equal(m.dir[99], 0, 'yatayda sarı (0)');
+});
+
 console.log(`\n${pass} geçti, ${fail} kaldı`);
 if (fail) process.exit(1);
 console.log('hepsi TAMAM');
