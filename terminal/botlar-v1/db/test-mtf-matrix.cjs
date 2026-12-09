@@ -90,6 +90,9 @@ test('gerçek terminal-indicators.js oturumu ile uçtan uca entegrasyon', () => 
   assert.equal(col.wt.tone, 'os');
   assert.equal(col.zone, 'os');
   assert.ok(col.dema.pct < 0);
+  const col1m = M.readPane({ i: 0, tf: '1m', data: rows, indicators: sess });
+  assert.equal(col1m.label, '1dk');
+  assert.equal(col1m.ready, true);
 });
 
 console.log(`\n${pass} geçti, ${fail} kaldı`);

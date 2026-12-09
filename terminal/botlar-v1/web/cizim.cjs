@@ -5,7 +5,7 @@
 
 const TYPES = new Set(['trend', 'arrow', 'measure', 'text', 'long', 'short']);
 const STYLES = new Set(['solid', 'dashed', 'dotted']);
-const IVS = new Set(['5m', '15m', '1h', '4h', '1d', '1w', '1M']);
+const IVS = new Set(['1m', '5m', '15m', '1h', '4h', '1d', '1w', '1M']);
 const MAX_PER_SYM = 200;
 const SQL = {
   create: `CREATE TABLE IF NOT EXISTS cizimler (

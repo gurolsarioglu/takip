@@ -4,7 +4,7 @@
 // Binance sınırları (GOREV-TERMINAL.md §4): istekler sırayla, aralık ≥150 ms (/futures/data/* ≥700 ms), ağırlık >1.500 → dakika sonuna kadar
 // bekleme, 429/418 → yeniden deneme yok, süre boyunca 503. Tarayıcı Binance'e hiç bağlanmaz. Testler: node db/test-terminal.cjs
 const FAPI = 'https://fapi.binance.com';
-const IVS = new Set(['5m', '15m', '1h', '4h', '1d', '1w', '1M']);
+const IVS = new Set(['1m', '5m', '15m', '1h', '4h', '1d', '1w', '1M']);
 const PERIODS = new Set(['5m', '15m', '1h', '4h', '1d']);
 const DATA_PERIODS = new Set(['5m', '15m', '30m', '1h', '2h', '4h', '6h', '12h', '1d']);
 const VERI_PARTS = new Set(['oi', 'topAcc', 'topPos', 'globAcc', 'taker', 'basis', 'fr']);
@@ -29,7 +29,7 @@ const SQL = {
   oi: `SELECT (extract(epoch FROM max(t)) * 1000)::float8 AS t, (array_agg(oi_usd ORDER BY t DESC))[1] AS v FROM oi_5m
        WHERE symbol = $1 AND t >= $2 GROUP BY date_bin($3::interval, t, timestamptz 'epoch') ORDER BY 1`,
 };
-const TF_SEC = { '5m': 300, '15m': 900, '1h': 3600, '4h': 14400, '1d': 86400, '1w': 86400, '1M': 86400 };
+const TF_SEC = { '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '4h': 14400, '1d': 86400, '1w': 86400, '1M': 86400 };
 // Trader Positioning = büyük hesapların hesap oranı, Market Exposure = tüm hesaplar (rules/four-s.cjs ile aynı tanım), Long/short positions = büyük hesapların pozisyon oranı
 const RATIO = [['top', 'topLongShortAccountRatio'], ['glob', 'globalLongShortAccountRatio'], ['pos', 'topLongShortPositionRatio']];
 const err = (code, msg, extra) => Object.assign(new Error(msg), { code }, extra || {});
@@ -128,7 +128,7 @@ function create(opt = {}) {
   });
   async function klines(p, deps) {
     const sym = cleanSym(p.get('symbol')); if (!sym) throw err(400, 'Geçersiz sembol');
-    const iv = p.get('interval') || ''; if (!IVS.has(iv)) throw err(400, 'Geçersiz zaman dilimi (5m 15m 1h 4h 1d 1w 1M)');
+    const iv = p.get('interval') || ''; if (!IVS.has(iv)) throw err(400, 'Geçersiz zaman dilimi (1m 5m 15m 1h 4h 1d 1w 1M)');
     const limit = clampInt(p.get('limit'), 1, 1000, 500), endS = p.get('end');
     let end = null; if (endS != null && endS !== '') { end = Math.round(Number(endS)); if (!Number.isFinite(end) || end <= 0) throw err(400, 'Geçersiz end'); }
     const path = `/fapi/v1/klines?symbol=${sym}&interval=${iv}&limit=${limit}${end ? `&endTime=${end}` : ''}`;

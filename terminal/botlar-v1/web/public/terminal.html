@@ -24,7 +24,7 @@
   <main aria-label="Grafik çalışma alanı">
     <div class="tb" role="group" aria-label="Grafik ayarları">
       <span class="toolbar-label" title="Tekerlek: yakınlaştır · Sürükle: kaydır · Çift tık: sıfırla · Saatler TR">GRAFİKLER</span>
-      <button data-lay="kisa" aria-label="Kısa: 5 dakika, 15 dakika, 1 saat, 4 saat" title="5dk · 15dk · 1s · 4s">Kısa</button><button data-lay="uzun" aria-label="Uzun: 4 saat, 1 gün, 1 hafta, 1 ay" title="4s · 1g · 1h · 1ay">Uzun</button>
+      <button data-lay="scalp" aria-label="Scalp: 1 dakika, 5 dakika, 15 dakika, 1 saat" title="1dk · 5dk · 15dk · 1s">Scalp</button><button data-lay="kisa" aria-label="Kısa: 5 dakika, 15 dakika, 1 saat, 4 saat" title="5dk · 15dk · 1s · 4s">Kısa</button><button data-lay="uzun" aria-label="Uzun: 4 saat, 1 gün, 1 hafta, 1 ay" title="4s · 1g · 1h · 1ay">Uzun</button>
       <div class="dd"><button id="tcb" aria-controls="tcm" aria-expanded="false" title="Fiyat grafiği üzerindeki çizimler: DEMA 9 ve Trader Club klonları (5in1 + S/R)">Katmanlar ▾</button><div class="ddm" id="tcm"></div></div>
       <div class="dd"><button id="pnb" aria-controls="pnm" aria-expanded="false" title="Her grafiğin altındaki bölmeler">Göstergeler<span aria-hidden="true"> ▾</span></button><div class="ddm" id="pnm"></div></div>
       <div class="tape" id="tape" title="Fareyi üstüne getirince durur"><div class="tape-in" id="tapeIn"></div><div class="tape-e" id="tapeE">Kayan yazı: coin seçilince canlı akış verisi toplanıyor…</div></div>
@@ -135,9 +135,9 @@ function applyTheme(t, redraw = true) {
 }
 { let saved = 'black'; try { const v = localStorage.getItem('v1.t.theme'); if (v != null) saved = JSON.parse(v); } catch (e) { } applyTheme(saved, false); }
 const FONT = '11px "Cascadia Mono",Consolas,monospace';
-const TFS = ['5m', '15m', '1h', '4h', '1d', '1w', '1M'], TFL = { '5m': '5dk', '15m': '15dk', '1h': '1s', '4h': '4s', '1d': '1g', '1w': '1h', '1M': '1ay' };
-const IVMS = { '5m': 300e3, '15m': 900e3, '1h': 3600e3, '4h': 14400e3, '1d': 864e5, '1w': 7 * 864e5, '1M': 30 * 864e5 };
-const LAYOUTS = { kisa: ['5m', '15m', '1h', '4h'], uzun: ['4h', '1d', '1w', '1M'] }, PERIODS = ['5m', '15m', '1h', '4h', '1d'];
+const TFS = ['1m', '5m', '15m', '1h', '4h', '1d', '1w', '1M'], TFL = { '1m': '1dk', '5m': '5dk', '15m': '15dk', '1h': '1s', '4h': '4s', '1d': '1g', '1w': '1h', '1M': '1ay' };
+const IVMS = { '1m': 60e3, '5m': 300e3, '15m': 900e3, '1h': 3600e3, '4h': 14400e3, '1d': 864e5, '1w': 7 * 864e5, '1M': 30 * 864e5 };
+const LAYOUTS = { scalp: ['1m', '5m', '15m', '1h'], kisa: ['5m', '15m', '1h', '4h'], uzun: ['4h', '1d', '1w', '1M'] }, PERIODS = ['5m', '15m', '1h', '4h', '1d'];
 const { registry: indicatorRegistry } = globalThis.TerminalIndicators;
 const INDICATOR_PANELS = new Map(indicatorRegistry.panels().map(({ id, panel }) => [id, panel]));
 const PANE_ORDER = [...INDICATOR_PANELS.keys(), 'cvd', 'me', 'fr', 'oi', 'tp'];   // cvd: kendi çizimi olan panel (hesap motorda, bkz. terminal-indicators.js)
@@ -441,6 +441,7 @@ class Chart {
     const NW = K && T0.nw ? this.indicators.get('nw') : null;
     const MV = K && T0.mavw ? this.indicators.get('mavw') : null;
     const LRC = K && T0.lrc ? this.indicators.get('lrc') : null;
+    const PM = K && T0.pmax ? this.indicators.get('pmax') : null;
     let lo = Infinity, hi = -Infinity, vmax = 0;
     for (let i = i0; i < i1; i++) {
       const r = d[i];
@@ -448,6 +449,7 @@ class Chart {
         if (r[3] < lo) lo = r[3]; if (r[2] > hi) hi = r[2]; if (r[5] > vmax) vmax = r[5];
         if (NW) { if (isN(NW.lower[i]) && NW.lower[i] < lo) lo = NW.lower[i]; if (isN(NW.upper[i]) && NW.upper[i] > hi) hi = NW.upper[i]; }
         if (MV && isN(MV.mavw[i])) { if (MV.mavw[i] < lo) lo = MV.mavw[i]; if (MV.mavw[i] > hi) hi = MV.mavw[i]; }
+        if (PM) { if (isN(PM.pmax[i])) { if (PM.pmax[i] < lo) lo = PM.pmax[i]; if (PM.pmax[i] > hi) hi = PM.pmax[i]; } if (isN(PM.mavg[i])) { if (PM.mavg[i] < lo) lo = PM.mavg[i]; if (PM.mavg[i] > hi) hi = PM.mavg[i]; } }
       }
       else { if (r[2] != null) { if (r[2] < lo) lo = r[2]; if (r[2] > hi) hi = r[2]; } if (r[3] > vmax) vmax = r[3]; }
     }
@@ -520,6 +522,20 @@ class Chart {
       this.text(`R ${LRC.pearsonR.toFixed(4)}`, rx, ry, '#93c5fd');
       c.restore();
     }
+    // PMax trend dolgusu (MAvg ile PMax arası yeşil/kırmızı bulut) — mumların altında
+    if (PM) {
+      c.save(); c.beginPath(); c.rect(0, 0, plotW, bot1 + 3); c.clip();
+      for (let i = Math.max(1, j0); i < j1; i++) {
+        if (!PM.dir[i] || PM.dir[i] !== PM.dir[i - 1]) continue;
+        const m0 = PM.mavg[i - 1], m1 = PM.mavg[i], p0 = PM.pmax[i - 1], p1 = PM.pmax[i];
+        if (!isN(m0) || !isN(m1) || !isN(p0) || !isN(p1)) continue;
+        c.fillStyle = PM.dir[i] > 0 ? 'rgba(8, 153, 129, 0.16)' : 'rgba(242, 54, 69, 0.16)';
+        c.beginPath();
+        c.moveTo(X(i - 1), Y(m0)); c.lineTo(X(i), Y(m1)); c.lineTo(X(i), Y(p1)); c.lineTo(X(i - 1), Y(p0));
+        c.closePath(); c.fill();
+      }
+      c.restore();
+    }
     // TC katmanları (mumların altında): S/R bölgeleri, Reversal Bands, Ribbon, TP/SL
     if (I) {
       c.save(); c.beginPath(); c.rect(0, 0, plotW, bot1 + 3); c.clip();
@@ -576,6 +592,14 @@ class Chart {
       }
       c.lineWidth = 1; c.restore();
     }
+    // PMax (EMA 10 / ATR 10 × 3): MAvg mavi (#0ea5e9) + PMax kırmızı (#f23645)
+    if (PM) {
+      c.save(); c.beginPath(); c.rect(0, 0, plotW, bot1 + 3); c.clip();
+      c.lineJoin = 'round';
+      c.lineWidth = 1.5; ln(PM.mavg, '#0ea5e9');
+      c.lineWidth = 2.0; ln(PM.pmax, '#f23645');
+      c.lineWidth = 1; c.restore();
+    }
     // DEMA 9: kalın sarı çizgi, mumların üstünde
     if (TCON && T.dema) { c.save(); c.beginPath(); c.rect(0, 0, plotW, bot1 + 3); c.clip(); c.lineWidth = 2.6; c.lineJoin = 'round'; ln(I.dema, '#facc15'); c.lineWidth = 1; c.restore(); }
     // mum altı/üstü işaretler üst üste binmesin: slot() her mum için sıradaki boş yeri verir
@@ -591,6 +615,15 @@ class Chart {
       else { c.moveTo(x, y + 4); c.lineTo(x - 4.5, y - 4); c.lineTo(x + 4.5, y - 4); }
       c.closePath(); c.fill();
       this.hits.push({ x, y, items: [{ dir: up ? 'up' : 'down', name: 'Nadaraya-Watson', strategy: up ? 'Alt bant taşması (▲)' : 'Üst bant taşması (▼)', t }] });
+    }
+    // PMax BUY / SELL kesişim etiketleri
+    if (PM) for (let i = i0; i < i1; i++) {
+      const m = PM.marks[i]; if (!m) continue;
+      const x = X(i), t = d[i][0], up = m > 0, sx = up ? 'BUY' : 'SELL', w = c.measureText(sx).width + 8, y = slot(i, up, 17);
+      c.fillStyle = up ? '#089981' : '#f23645';
+      c.fillRect(Math.round(x - w / 2), Math.round(y - 7), Math.ceil(w), 14);
+      this.text(sx, x, y, '#fff', 'center');
+      this.hits.push({ x, y, items: [{ dir: up ? 'up' : 'down', name: 'PMax', strategy: sx + ' (EMA 10 / ATR 10×3)', t }] });
     }
     // TC işaretleri: Buy/Sell etiketi, uyumsuzluk (içi boş üçgen), Mild X (çarpı)
     if (I) for (let i = i0; i < i1; i++) {
@@ -749,14 +782,14 @@ class Chart {
     if (L < -2 && this.oldDone && K) this.text('daha eski veri yok', Math.max(4, X(0) - barW / 2 - 4), (top1 + bot1) / 2, COL.mut, 'right');
     // başlık okuması
     const r = d[hov >= 0 ? hov : n - 1];
-    if (K) { const ch = r[1] ? (r[4] / r[1] - 1) * 100 : null; const bi = hov >= 0 ? hov : n - 1; this.info(`<span>${fmtT(r[0], this.iv, true)}</span> A <b>${fmtPx(r[1])}</b> Y <b>${fmtPx(r[2])}</b> D <b>${fmtPx(r[3])}</b> K <b>${fmtPx(r[4])}</b> <span class="${pcls(ch)}">${fmtPct(ch)}</span> H <b>$${fmtBig(r[5])}</b>${(() => { let extra = ''; const dm = this.tc && this.tc.dema ? this.indicators.get('dema') : null, v = dm && dm.dema[bi]; if (isN(v)) extra += ` <span style="color:#facc15">DEMA ${fmtPx(v)}</span>`; const nw = this.tc && this.tc.nw ? this.indicators.get('nw') : null; if (nw && isN(nw.upper[bi]) && isN(nw.lower[bi])) extra += ` <span style="color:#089981">NW ${fmtPx(nw.upper[bi])}</span><span style="color:var(--mut)">/</span><span style="color:#f23645">${fmtPx(nw.lower[bi])}</span>`; const mv = this.tc && this.tc.mavw ? this.indicators.get('mavw') : null; if (mv && isN(mv.mavw[bi])) { const mc = mv.dir[bi] > 0 ? '#2196f3' : mv.dir[bi] < 0 ? '#f23645' : '#ffeb3b'; extra += ` <span style="color:${mc}">MAVW ${fmtPx(mv.mavw[bi])}</span>`; } const lrc = this.tc && this.tc.lrc ? this.indicators.get('lrc') : null; if (lrc && lrc.valid) extra += ` <span style="color:#60a5fa">LRC R:${lrc.pearsonR.toFixed(2)}</span>`; return extra; })()}`); }
+    if (K) { const ch = r[1] ? (r[4] / r[1] - 1) * 100 : null; const bi = hov >= 0 ? hov : n - 1; this.info(`<span>${fmtT(r[0], this.iv, true)}</span> A <b>${fmtPx(r[1])}</b> Y <b>${fmtPx(r[2])}</b> D <b>${fmtPx(r[3])}</b> K <b>${fmtPx(r[4])}</b> <span class="${pcls(ch)}">${fmtPct(ch)}</span> H <b>$${fmtBig(r[5])}</b>${(() => { let extra = ''; const dm = this.tc && this.tc.dema ? this.indicators.get('dema') : null, v = dm && dm.dema[bi]; if (isN(v)) extra += ` <span style="color:#facc15">DEMA ${fmtPx(v)}</span>`; const nw = this.tc && this.tc.nw ? this.indicators.get('nw') : null; if (nw && isN(nw.upper[bi]) && isN(nw.lower[bi])) extra += ` <span style="color:#089981">NW ${fmtPx(nw.upper[bi])}</span><span style="color:var(--mut)">/</span><span style="color:#f23645">${fmtPx(nw.lower[bi])}</span>`; const mv = this.tc && this.tc.mavw ? this.indicators.get('mavw') : null; if (mv && isN(mv.mavw[bi])) { const mc = mv.dir[bi] > 0 ? '#2196f3' : mv.dir[bi] < 0 ? '#f23645' : '#ffeb3b'; extra += ` <span style="color:${mc}">MAVW ${fmtPx(mv.mavw[bi])}</span>`; } const lrc = this.tc && this.tc.lrc ? this.indicators.get('lrc') : null; if (lrc && lrc.valid) extra += ` <span style="color:#60a5fa">LRC R:${lrc.pearsonR.toFixed(2)}</span>`; const pm = this.tc && this.tc.pmax ? this.indicators.get('pmax') : null; if (pm && isN(pm.pmax[bi])) { const pc = pm.dir[bi] > 0 ? '#089981' : '#f23645'; extra += ` <span style="color:${pc}">PMax ${fmtPx(pm.pmax[bi])}</span>`; if (isN(pm.mavg[bi])) extra += `<span style="color:var(--mut)">/</span><span style="color:#0ea5e9">${fmtPx(pm.mavg[bi])}</span>`; } return extra; })()}`); }
     else this.info(`<span>${fmtT(r[0], this.iv, true)}</span> OI <b>$${fmtBig(r[2])}</b> · <b>${fmtBig(r[1])}</b> adet · hacim <b>$${fmtBig(r[3])}</b>`);
   }
   timeTicks(i0, i1, barW) {
     const d = this.data, ivMs = IVMS[this.iv], needBars = Math.max(1, Math.ceil(78 / barW)), need = needBars * ivMs, out = [];
     let mon = 0, step = 0;
     if (this.iv === '1M' || need > 14 * 864e5) { const nm = this.iv === '1M' ? needBars : Math.ceil(need / (30 * 864e5)); mon = [1, 2, 3, 6, 12, 24, 60, 120].find(x => x >= nm) || 120; }
-    else step = [5, 10, 15, 30, 60, 120, 180, 240, 360, 720, 1440, 2880, 4320, 10080, 20160].map(x => x * 60e3).find(x => x >= need);
+    else step = [1, 2, 3, 5, 10, 15, 30, 60, 120, 180, 240, 360, 720, 1440, 2880, 4320, 10080, 20160].map(x => x * 60e3).find(x => x >= need);
     const bucket = t => { const q = trDate(t); return mon ? Math.floor((q.getUTCFullYear() * 12 + q.getUTCMonth()) / mon) : Math.floor((t + TR) / step); };
     let prev = i0 > 0 ? bucket(d[i0 - 1][0]) : null;
     for (let i = i0; i < i1; i++) { const b = bucket(d[i][0]); if (prev !== null && b !== prev) out.push(i); prev = b; }
@@ -947,9 +980,9 @@ function tapeItems() {
   if (!sym) return it;
   it.push(`<span class="sep">${esc(nm)}</span>`);
   const U = S.uni && S.uni.rows, u = U && U[sym]; if (u && u[1]) { const x = trDate(u[1]); it.push(`<span><b class="dn">⚠ DELİST: ${p2(x.getUTCDate())}.${p2(x.getUTCMonth() + 1)} ${p2(x.getUTCHours())}:${p2(x.getUTCMinutes())} (TR) — açık pozisyonlar o an kapatılır</b></span>`); }
-  // 1) alış / satış baskısı: 5 dk mumlarından son 15 dk (geçmişi de kapsar), son 1 dk canlı akıştan
-  const p5 = P.find(p => p.tf === '5m' && p.loaded && p.ch.data.length);
-  let b15 = null, s15 = null; if (p5) { b15 = 0; s15 = 0; const D = p5.ch.data; for (let i = D.length - 1; i >= 0 && D[i][0] > tn - 15 * 60e3 - 300e3; i--) { if (!isN(D[i][6])) continue; b15 += D[i][6]; s15 += D[i][5] - D[i][6]; } if (!(b15 + s15 > 0)) b15 = s15 = null; }
+  // 1) alış / satış baskısı: 5 dk (yoksa 1 dk) mumlarından son 15 dk (geçmişi de kapsar), son 1 dk canlı akıştan
+  const p5 = P.find(p => p.tf === '5m' && p.loaded && p.ch.data.length) || P.find(p => p.tf === '1m' && p.loaded && p.ch.data.length);
+  let b15 = null, s15 = null; if (p5) { b15 = 0; s15 = 0; const D = p5.ch.data, stepMs = IVMS[p5.tf] || 300e3; for (let i = D.length - 1; i >= 0 && D[i][0] > tn - 15 * 60e3 - stepMs; i--) { if (!isN(D[i][6])) continue; b15 += D[i][6]; s15 += D[i][5] - D[i][6]; } if (!(b15 + s15 > 0)) b15 = s15 = null; }
   let sh1 = null; if (mins >= 0.5) { let b = 0, s2 = 0; for (const f of S.flow) if (f[0] >= tn - 60e3) { b += f[1]; s2 += f[2]; } if (b + s2 > 0) sh1 = b / (b + s2) * 100; }
   if (b15 != null) {
     const sh = b15 / (b15 + s15) * 100, lab = sh >= 55 ? `<b class="up">alıcılar baskın %${sh.toFixed(0)}</b>` : sh <= 45 ? `<b class="dn">satıcılar baskın %${(100 - sh).toFixed(0)}</b>` : `<b>dengeli (%${sh.toFixed(0)} alış)</b>`;
@@ -1062,7 +1095,7 @@ function bindMenu(button, menu, others) {   // others: aynı anda açık kalmama
   document.addEventListener('click', () => show(false));
   b.parentElement.addEventListener('keydown', e => { if (e.key === 'Escape' && m.classList.contains('open')) { show(false); b.focus(); } });
 }
-const TCDEF = [['dema', 'DEMA 9', 'kalın sarı çizgi'], ['nw', 'Nadaraya-Watson', 'LuxAlgo (8, 3) bant + ▼▲'], ['mavw', 'MavilimW', 'WMA (3, 5) mavi/kırmızı trend'], ['lrc', 'Lin Reg Channel', '100 mum ±2σ + Pearson R'], ['bs', 'Buy / Sell', 'TC Range Filter'], ['tp', 'TP / SL çizgileri', 'son Buy/Sell: SL %1, TP %1-2-3'], ['mx', 'Mild X', 'WT(9,12,4) ±53'], ['dv', 'Uyumsuzluk ▲▼', 'WT fraktal'], ['rib', 'Ribbon', 'SMA 5 / 8'], ['rb', 'Reversal Bands', '±3-6 adım'], ['sr', 'S/R bölgeleri', 'pivot 10'], ['liq', 'Tasfiyeler 💥', 'likidasyon baloncukları'], ['big', 'Balina İşlemleri 🐋', 'büyük piyasa alım/satım']];
+const TCDEF = [['dema', 'DEMA 9', 'kalın sarı çizgi'], ['nw', 'Nadaraya-Watson', 'LuxAlgo (8, 3) bant + ▼▲'], ['mavw', 'MavilimW', 'WMA (3, 5) mavi/kırmızı trend'], ['lrc', 'Lin Reg Channel', '100 mum ±2σ + Pearson R'], ['pmax', 'PMax', 'EMA(10) · ATR(10×3) + BUY/SELL'], ['bs', 'Buy / Sell', 'TC Range Filter'], ['tp', 'TP / SL çizgileri', 'son Buy/Sell: SL %1, TP %1-2-3'], ['mx', 'Mild X', 'WT(9,12,4) ±53'], ['dv', 'Uyumsuzluk ▲▼', 'WT fraktal'], ['rib', 'Ribbon', 'SMA 5 / 8'], ['rb', 'Reversal Bands', '±3-6 adım'], ['sr', 'S/R bölgeleri', 'pivot 10'], ['liq', 'Tasfiyeler 💥', 'likidasyon baloncukları'], ['big', 'Balina İşlemleri 🐋', 'büyük piyasa alım/satım']];
 function renderTc() { $('#tcm').innerHTML = TCDEF.map(([k, nm, ds]) => `<label><input type="checkbox" data-tc="${k}" ${S.tc[k] ? 'checked' : ''}> ${nm}<small>${ds}</small></label>`).join('') + '<div class="ddf"><button data-all="1">Hepsi</button><button data-all="0">Hiçbiri</button></div>'; const k = TCDEF.filter(x => S.tc[x[0]]).length; $('#tcb').textContent = `Katmanlar (${k}/${TCDEF.length}) ▾`; $('#tcb').classList.toggle('on', k > 0); }
 function tcChanged() { store.set('tc', S.tc); renderTc(); for (const p of P) p.ch.requestDraw(); }
 bindMenu('#tcb', '#tcm', ['#pnm', '#colm']);

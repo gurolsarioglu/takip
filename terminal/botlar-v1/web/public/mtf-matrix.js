@@ -3,7 +3,7 @@
 // Mevcut terminal-indicators.js oturumlarından okur; ek Binance isteği atmaz.
 // Testler: node db/test-mtf-matrix.cjs
 (function () {
-  const TFL = { '5m': '5dk', '15m': '15dk', '1h': '1s', '4h': '4s', '1d': '1g', '1w': '1h', '1M': '1ay' };
+  const TFL = { '1m': '1dk', '5m': '5dk', '15m': '15dk', '1h': '1s', '4h': '4s', '1d': '1g', '1w': '1h', '1M': '1ay' };
   const isFin = v => typeof v === 'number' && Number.isFinite(v);
 
   function lastFinite(arr) {

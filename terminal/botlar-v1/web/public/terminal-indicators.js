@@ -185,6 +185,51 @@
       return { valid: true, len, startIdx, endIdx, slope, startMid, endMid, stdDev, dev, pearsonR };
     }
   });
+  // PMax — Profit Maximizer (Kıvanç Özbilgiç varsayılan: Source=hl2, ATR=10 RMA, Mult=3.0, MA=EMA 10)
+  registry.register({
+    id: 'pmax',
+    calculate(rows) {
+      const n = rows.length;
+      const mavg = new Float64Array(n).fill(NaN);
+      const pmax = new Float64Array(n).fill(NaN);
+      const dir = new Int8Array(n);   // +1 yükseliş, -1 düşüş
+      const marks = new Int8Array(n); // +1 BUY (MAvg > PMax kesişimi), -1 SELL (MAvg < PMax kesişimi)
+      if (n < 2) return { mavg, pmax, dir, marks };
+      const atrLen = 10, mult = 3.0, maLen = 10;
+      const hl2 = new Array(n), tr = new Array(n);
+      for (let i = 0; i < n; i++) {
+        const h = rows[i][2], l = rows[i][3];
+        hl2[i] = (h + l) / 2;
+        if (i === 0) tr[i] = h - l;
+        else {
+          const pc = rows[i - 1][4];
+          tr[i] = Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc));
+        }
+      }
+      const atr = TA.rma(tr, atrLen);
+      const ma = TA.emaS(hl2, maLen);
+      let prevLs = NaN, prevSs = NaN, prevDir = 1;
+      for (let i = 0; i < n; i++) {
+        const m = ma[i], a = atr[i];
+        mavg[i] = m;
+        if (!isN(m) || !isN(a)) continue;
+        let ls = m - mult * a;
+        const lsPrev = isN(prevLs) ? prevLs : ls;
+        ls = m > lsPrev ? Math.max(ls, lsPrev) : ls;
+        let ss = m + mult * a;
+        const ssPrev = isN(prevSs) ? prevSs : ss;
+        ss = m < ssPrev ? Math.min(ss, ssPrev) : ss;
+        let d = prevDir;
+        if (d === -1 && m > ssPrev) d = 1;
+        else if (d === 1 && m < lsPrev) d = -1;
+        pmax[i] = d === 1 ? ls : ss;
+        dir[i] = d;
+        prevLs = ls; prevSs = ss; prevDir = d;
+      }
+      for (let i = 1; i < n; i++) marks[i] = crossAt(mavg, pmax, i);
+      return { mavg, pmax, dir, marks };
+    }
+  });
   // CVD (V1.14.0): mum başına Δ = 2·piyasa alışı − hacim (satır[6] = takerBuyQuoteVolume), CVD = yüklü ilk mumdan birikim.
   // Panel çizimi terminal.html'de (çubuk + çizgi); burada yalnız hesap.
   registry.register({

@@ -141,6 +141,7 @@
           <option value="wt_cross">WT Cross</option>
         </select>
         <select data-fiv title="Zaman dilimi" style="display:none">
+          <option value="1m">1dk</option>
           <option value="5m">5dk</option>
           <option value="15m" selected>15dk</option>
           <option value="1h">1s</option>

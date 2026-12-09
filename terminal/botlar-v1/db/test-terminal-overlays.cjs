@@ -128,6 +128,67 @@ test('lrc: 2 mumdan az veride çökmeden valid:false döner', () => {
   assert.ok(lrc && lrc.valid === false);
 });
 
+test('pmax: Profit Maximizer (hl2, EMA 10, ATR 10x3) ısınma, yön değişimi ve BUY/SELL sinyallerini doğru üretir', () => {
+  const rows = [];
+  // 0..49 yükseliş, 50..99 keskin düşüş (SELL), 100..149 keskin yükseliş (BUY)
+  let px = 100;
+  for (let i = 0; i < 150; i++) {
+    if (i < 50) px += 0.6;
+    else if (i < 100) px -= 1.2;
+    else px += 1.5;
+    rows.push([1700000000000 + i * 3600e3, px - 0.3, px + 0.8, px - 0.8, px, 1000, 500]);
+  }
+  const s = registry.createSession();
+  s.setCandles(rows, '1h');
+  const pm = s.get('pmax');
+  assert.ok(pm && pm.mavg && pm.pmax && pm.dir && pm.marks, 'pmax alanları dönmeli');
+  assert.equal(pm.pmax.length, rows.length);
+  // İlk 9 bar ısınma (NaN), 9. indeks ilk dolu değer
+  assert.ok(Number.isNaN(pm.pmax[8]), '8. bar ısınma NaN');
+  assert.ok(Number.isFinite(pm.pmax[9]) && Number.isFinite(pm.mavg[9]), '9. bar dolu');
+  // Yükseliş bölgesinde PMax < MAvg ve dir = +1
+  assert.equal(pm.dir[40], 1, 'yükselişte dir=+1');
+  assert.ok(pm.pmax[40] < pm.mavg[40], 'yükselişte PMax destek (MAvg altında)');
+  // Düşüş bölgesinde PMax > MAvg ve dir = -1
+  assert.equal(pm.dir[90], -1, 'düşüşte dir=-1');
+  assert.ok(pm.pmax[90] > pm.mavg[90], 'düşüşte PMax direnç (MAvg üstünde)');
+  // Toparlanmada tekrar dir = +1
+  assert.equal(pm.dir[145], 1, 'toparlanmada dir=+1');
+  // Düşüş geçişinde tam 1 SELL (-1) ve toparlanmada tam 1 BUY (+1) üretmeli
+  const sells = [], buys = [];
+  for (let i = 0; i < rows.length; i++) {
+    if (pm.marks[i] === -1) sells.push(i);
+    if (pm.marks[i] === 1) buys.push(i);
+  }
+  assert.equal(sells.length, 1, `1 SELL bekleniyordu, gelen ${sells.length}`);
+  assert.ok(sells[0] > 50 && sells[0] < 80, `SELL düşüş bölgesinde olmalı (${sells[0]})`);
+  assert.equal(buys.length, 1, `1 BUY bekleniyordu, gelen ${buys.length}`);
+  assert.ok(buys[0] > 100 && buys[0] < 130, `BUY toparlanma bölgesinde olmalı (${buys[0]})`);
+});
+
+test('pmax: yükseliş trendinde izleyen stop asla aşağı kaymaz (ratchet)', () => {
+  const rows = [];
+  // Güçlü yükseliş + ufak geri çekilmeler (yön kırılmadan)
+  for (let i = 0; i < 40; i++) {
+    const px = 100 + i * 1.0 + (i % 4 === 0 ? -0.3 : 0);
+    rows.push([1700000000000 + i * 3600e3, px, px + 0.5, px - 0.5, px, 1000, 500]);
+  }
+  const s = registry.createSession();
+  s.setCandles(rows, '15m');
+  const pm = s.get('pmax');
+  for (let i = 10; i < rows.length; i++) {
+    assert.equal(pm.dir[i], 1);
+    assert.ok(pm.pmax[i] >= pm.pmax[i - 1] - 1e-12, `bar ${i}: yükselişte PMax aşağı kaymamalı`);
+  }
+});
+
+test('pmax: 2 mumdan az veride çökmeden NaN döner', () => {
+  const s = registry.createSession();
+  s.setCandles([[1000, 10, 11, 9, 10, 100, 50]], '1m');
+  const pm = s.get('pmax');
+  assert.ok(pm && pm.pmax.length === 1 && Number.isNaN(pm.pmax[0]));
+});
+
 console.log(`\n${pass} geçti, ${fail} kaldı`);
 if (fail) process.exit(1);
 console.log('hepsi TAMAM');

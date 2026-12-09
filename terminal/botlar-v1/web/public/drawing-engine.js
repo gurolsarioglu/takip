@@ -4,7 +4,7 @@
 (function () {
   const TYPES = ['measure', 'arrow', 'trend', 'text', 'long', 'short'];
   const STYLES = ['solid', 'dashed', 'dotted'];
-  const IVS = new Set(['5m', '15m', '1h', '4h', '1d', '1w', '1M']);
+  const IVS = new Set(['1m', '5m', '15m', '1h', '4h', '1d', '1w', '1M']);
   const PALETTE = ['#facc15', '#38bdf8', '#73d5a5', '#ff8990', '#dda479', '#eeebe5', '#c084fc'];
   const DEFAULT_COLOR = { trend: '#facc15', arrow: '#38bdf8', measure: '#73d5a5', text: '#eeebe5', long: '#73d5a5', short: '#ff8990' };
   const DEFAULT_TEXT_COLOR = '#eeebe5';

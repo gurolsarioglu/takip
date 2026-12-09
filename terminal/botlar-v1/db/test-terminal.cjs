@@ -78,10 +78,11 @@ function fakeDb(o = {}) {
     ok(E.calls.length === 0, 'geçersiz isteklerde Binance\'e gidilmedi');
     await E.call('/api/t/klines?symbol=btc-usdt&interval=1M&limit=5000');
     ok(/symbol=BTCUSDT&interval=1M&limit=1000$/.test(E.calls[0].url), 'sembol temizlendi (btc-usdt → BTCUSDT), limit 5000 → 1000');
-    await E.call('/api/t/klines?symbol=BTCUSDT&interval=5m&limit=0'); ok(/limit=1$/.test(E.calls[1].url), 'limit 0 → 1');
-    await E.call('/api/t/klines?symbol=BTCUSDT&interval=5m&limit=xyz'); ok(/limit=500$/.test(E.calls[2].url), 'limit geçersiz → varsayılan 500');
-    await E.call('/api/t/klines?symbol=BTCUSDT&interval=1h&end=1700000000000'); ok(/endTime=1700000000000$/.test(E.calls[3].url), 'end → endTime');
-    await E.call('/api/t/oi?symbol=BTCUSDT&period=4h&limit=900'); ok(E.calls[4].url === 'https://fapi.binance.com/futures/data/openInterestHist?symbol=BTCUSDT&period=4h&limit=500', 'oi limit 900 → 500, doğru adres');
+    await E.call('/api/t/klines?symbol=BTCUSDT&interval=1m&limit=10'); ok(/symbol=BTCUSDT&interval=1m&limit=10$/.test(E.calls[1].url), 'interval 1m kabul edilir');
+    await E.call('/api/t/klines?symbol=BTCUSDT&interval=5m&limit=0'); ok(/limit=1$/.test(E.calls[2].url), 'limit 0 → 1');
+    await E.call('/api/t/klines?symbol=BTCUSDT&interval=5m&limit=xyz'); ok(/limit=500$/.test(E.calls[3].url), 'limit geçersiz → varsayılan 500');
+    await E.call('/api/t/klines?symbol=BTCUSDT&interval=1h&end=1700000000000'); ok(/endTime=1700000000000$/.test(E.calls[4].url), 'end → endTime');
+    await E.call('/api/t/oi?symbol=BTCUSDT&period=4h&limit=900'); ok(E.calls[5].url === 'https://fapi.binance.com/futures/data/openInterestHist?symbol=BTCUSDT&period=4h&limit=500', 'oi limit 900 → 500, doğru adres');
     ok((await E.call('/api/t/yok')).code === 'eslesmedi', 'bilinmeyen yol → false');
     ok((await E.call('/api/t/izleme', 'PUT')).code === 'eslesmedi', 'izleme PUT → false');
   }

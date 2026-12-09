@@ -3,11 +3,11 @@
 // Yatay seviye ('level'), eğik trend çizgisi kırılımı ('line') ve WT Cross ('wt_cross') alarmlarını destekler.
 // Tarayıcıda terminal.html yükler (globalThis.TerminalAlarms); Node testleri require ile çalıştırır.
 (function () {
-  const IVS = new Set(['5m', '15m', '1h', '4h', '1d', '1w', '1M']);
-  const IV_MS = { '5m': 300e3, '15m': 900e3, '1h': 3600e3, '4h': 14400e3, '1d': 864e5, '1w': 7 * 864e5, '1M': 30 * 864e5 };
+  const IVS = new Set(['1m', '5m', '15m', '1h', '4h', '1d', '1w', '1M']);
+  const IV_MS = { '1m': 60e3, '5m': 300e3, '15m': 900e3, '1h': 3600e3, '4h': 14400e3, '1d': 864e5, '1w': 7 * 864e5, '1M': 30 * 864e5 };
   const KINDS = new Set(['level', 'line', 'wt_cross']);
   const PANE_LABELS = { price: 'Fiyat', rsi: 'RSI', srsi: 'SRSI', wt: 'WT', cvd: 'CVD', me: 'ME', fr: 'FR', oi: 'OI', tp: 'TP' };
-  const IV_LABELS = { '5m': '5dk', '15m': '15dk', '1h': '1s', '4h': '4s', '1d': '1g', '1w': '1h', '1M': '1ay' };
+  const IV_LABELS = { '1m': '1dk', '5m': '5dk', '15m': '15dk', '1h': '1s', '4h': '4s', '1d': '1g', '1w': '1h', '1M': '1ay' };
 
   function genId() {
     return 'a_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
