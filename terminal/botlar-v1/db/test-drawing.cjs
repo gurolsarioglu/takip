@@ -300,6 +300,53 @@ function mockCtx() {
     assert.equal(g2.data.items.length, 0);
   });
 
+  await test('fib: Fibonacci düzeltme seviyeleri, ters çevirme, uzatma (1.272/1.618), hitTest, çizim ve kalıcılık', async () => {
+    const db = mockDb();
+    const mod = C.create();
+    const fib = D.createItem('fib', { t: t0 + iv * 2, p: 100 }, { t: t0 + iv * 8, p: 200 });
+    assert.equal(fib.type, 'fib');
+    assert.equal(fib.extendRight, false);
+    assert.equal(fib.reverse, false);
+    assert.equal(fib.ext, false);
+
+    // Standart 7 seviye: 0=200 (tepe), 0.618=138.2, 1=100 (dip)
+    const lv = D.calcFibLevels(fib);
+    assert.equal(lv.length, 7);
+    assert.ok(Math.abs(lv.find(x => x.r === 0).price - 200) < 1e-9);
+    assert.ok(Math.abs(lv.find(x => x.r === 0.382).price - 161.8) < 1e-9);
+    assert.ok(Math.abs(lv.find(x => x.r === 0.5).price - 150) < 1e-9);
+    assert.ok(Math.abs(lv.find(x => x.r === 0.618).price - 138.2) < 1e-9);
+    assert.ok(Math.abs(lv.find(x => x.r === 1).price - 100) < 1e-9);
+
+    // Ters (0↔1) + uzatma (1.272 / 1.618)
+    const fibRev = D.normalizeItem({ ...fib, reverse: true, ext: true, extendRight: true });
+    const lvR = D.calcFibLevels(fibRev);
+    assert.equal(lvR.length, 9);
+    assert.ok(Math.abs(lvR.find(x => x.r === 0).price - 100) < 1e-9);
+    assert.ok(Math.abs(lvR.find(x => x.r === 0.618).price - 161.8) < 1e-9);
+    assert.ok(Math.abs(lvR.find(x => x.r === 1.618).price - 261.8) < 1e-9);
+
+    // hitTest: 0.618 çizgisi üstüne tıklama isabet etmeli (extendRight ile sağda da)
+    const g = { L: 0, barW: 20, plotW: 400, top1: 10, bot1: 210, lo: 80, hi: 280 };
+    const y618 = D.priceToY(g, 161.8);
+    const hit = D.hitTest([fibRev], candles, iv, g, 350, y618, null, '15m');
+    assert.ok(hit && hit.item.id === fibRev.id && hit.part === 'body', 'extendRight ile sağ tarafta 0.618 çizgisi isabet etmeli');
+
+    // Canvas çizimi hatasız çalışmalı
+    const ctx = mockCtx();
+    D.drawAll(ctx, [fibRev], null, candles, iv, g, { selectedId: fibRev.id, chartIv: '15m' });
+    assert.ok(ctx.calls.some(([fn, args]) => fn === 'fillText' && String(args[0]).startsWith('0.618')), '0.618 etiketi çizilmeli');
+
+    // PostgreSQL doğrulama ve kayıt roundtrip
+    await mod.save({ symbol: 'BTCUSDT', item: fibRev }, db.q);
+    const listed = await mod.list(new URLSearchParams('symbol=BTCUSDT'), db.q);
+    assert.equal(listed.items.length, 1);
+    assert.equal(listed.items[0].type, 'fib');
+    assert.equal(listed.items[0].extendRight, true);
+    assert.equal(listed.items[0].reverse, true);
+    assert.equal(listed.items[0].ext, true);
+  });
+
   console.log(`\n${pass} geçti, ${fail} kaldı`);
   if (fail) process.exit(1);
   console.log('hepsi TAMAM');

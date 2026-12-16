@@ -12,5 +12,11 @@ parity/yedek
 *.dump
 *.tar
 *.tmp
+egitim/*.mp4
+egitim/*.m4v
+egitim/*.ts
+egitim/*.mkv
+egitim/*.mov
+egitim/*.webm
 .DS_Store
 Thumbs.db

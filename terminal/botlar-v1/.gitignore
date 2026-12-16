@@ -3,3 +3,9 @@ node_modules/
 telegram/ayarlar.json
 db/baglanti.json
 db/coingecko.json
+egitim/*.mp4
+egitim/*.m4v
+egitim/*.ts
+egitim/*.mkv
+egitim/*.mov
+egitim/*.webm

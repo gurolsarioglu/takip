@@ -9,6 +9,7 @@
     measure: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 15l8-6"/><path d="M13 9h3v3"/><path d="M11 15H8v-3"/></svg>',
     arrow: '<svg viewBox="0 0 24 24"><path d="M5 19L19 5"/><path d="M11 5h8v8"/></svg>',
     trend: '<svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="6" r="2.2"/><path d="M6.8 16.5L17.2 7.5"/></svg>',
+    fib: '<svg viewBox="0 0 24 24"><path d="M3 5h18"/><path d="M3 10h18" stroke-dasharray="2.5 2"/><path d="M3 14.5h18" stroke="#089981"/><path d="M3 19h18"/><circle cx="6" cy="19" r="1.6" fill="currentColor"/><circle cx="18" cy="5" r="1.6" fill="currentColor"/></svg>',
     text: '<svg viewBox="0 0 24 24"><path d="M5 6h14"/><path d="M12 6v13"/><path d="M9 19h6"/></svg>',
     long: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="9" rx="1.5" stroke="#73d5a5"/><rect x="4" y="13" width="16" height="7" rx="1.5" stroke="#ff8990"/><path d="M4 13h16"/></svg>',
     short: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="1.5" stroke="#ff8990"/><rect x="4" y="11" width="16" height="9" rx="1.5" stroke="#73d5a5"/><path d="M4 11h16"/></svg>',
@@ -154,6 +155,7 @@
         <button type="button" class="drw-btn" data-tool="measure" title="% Artış / Düşüş Ölçümü">${ICONS.measure}<span>% Ölçüm</span></button>
         <button type="button" class="drw-btn" data-tool="arrow" title="Yönlü Ok">${ICONS.arrow}<span>Ok</span></button>
         <button type="button" class="drw-btn" data-tool="trend" title="Trend Çizgisi">${ICONS.trend}<span>Trend</span></button>
+        <button type="button" class="drw-btn" data-tool="fib" title="Fibonacci Düzeltme (0 – 0.236 – 0.382 – 0.5 – 0.618 – 0.786 – 1)">${ICONS.fib}<span>Fib</span></button>
         <button type="button" class="drw-btn" data-tool="long" title="Long Pozisyon Kutusu (5x/10x ROE & R:R)">${ICONS.long}<span>Long</span></button>
         <button type="button" class="drw-btn" data-tool="short" title="Short Pozisyon Kutusu (5x/10x ROE & R:R)">${ICONS.short}<span>Short</span></button>
         <button type="button" class="drw-btn" data-tool="text" title="Metin / Not">${ICONS.text}<span>Metin</span></button>
@@ -262,6 +264,7 @@
       <button type="button" class="drw-btn" data-p="width" title="Çizgi kalınlığı">${ICONS.lineSolid}<span class="drw-wval" data-wval>2px</span></button>
       <button type="button" class="drw-btn" data-p="style" title="Çizgi stili (düz / kesikli / noktalı)" data-sbtn>${ICONS.lineSolid}</button>
       <button type="button" class="drw-btn" data-p="lev" title="Kaldıraç ve marjin ($)" data-levbtn style="display:none"><span class="drw-wval" data-levval>10x</span></button>
+      <button type="button" class="drw-btn" data-p="fib" title="Fibonacci seçenekleri (Sağa uzat / Ters / 1.618)" data-fibbtn style="display:none">${ICONS.fib}<span>Fib</span></button>
       <span class="drw-sep"></span>
       <button type="button" class="drw-btn" data-p="alarm" title="Trend çizgisine kırılım alarmı kur / kaldır" data-abtn style="display:none">${ICONS.alarm}</button>
       <button type="button" class="drw-btn" data-p="lock" title="Kilitle / kilidi aç" data-lbtn>${ICONS.unlock}</button>
@@ -292,6 +295,12 @@
         const isPos = it.type === 'long' || it.type === 'short';
         levBtn.style.display = isPos ? '' : 'none';
         if (isPos) prop.querySelector('[data-levval]').textContent = (it.leverage || 10) + 'x' + (it.margin > 0 ? ` · $${it.margin}` : '');
+      }
+      const fibBtn = prop.querySelector('[data-fibbtn]');
+      if (fibBtn) {
+        const isFib = it.type === 'fib';
+        fibBtn.style.display = isFib ? '' : 'none';
+        fibBtn.classList.toggle('on', isFib && !!(it.extendRight || it.reverse || it.ext));
       }
       const ab = prop.querySelector('[data-abtn]');
       if (ab) {
@@ -383,6 +392,13 @@
           </div>`;
         const inp = pop.querySelector('[data-mg-in]');
         inp.value = it.margin > 0 ? String(it.margin) : '';
+      } else if (kind === 'fib') {
+        pop.innerHTML = `
+          <div class="drw-row">
+            <button type="button" class="drw-btn${it.extendRight ? ' on' : ''}" data-fib-opt="extendRight" title="Çizgileri sağ kenara kadar uzat">Sağa uzat →</button>
+            <button type="button" class="drw-btn${it.reverse ? ' on' : ''}" data-fib-opt="reverse" title="0 ve 1 uçlarını ters çevir">Ters 0↔1</button>
+            <button type="button" class="drw-btn${it.ext ? ' on' : ''}" data-fib-opt="ext" title="1.272 ve 1.618 uzatma seviyelerini göster">1.272 / 1.618</button>
+          </div>`;
       }
       pop.classList.add('open');
       const br = (anchorBtn || prop).getBoundingClientRect();
@@ -424,6 +440,16 @@
       if (st) { updateSelected({ lineStyle: st.dataset.pickSt }); closePop(); return; }
       const lv = e.target.closest('[data-pick-lev]');
       if (lv) { updateSelected({ leverage: Number(lv.dataset.pickLev) }); return; }
+      const fo = e.target.closest('[data-fib-opt]');
+      if (fo) {
+        const it = getSelected();
+        if (it) {
+          const k = fo.dataset.fibOpt;
+          updateSelected({ [k]: !it[k] });
+          fo.classList.toggle('on', !!it[k]);
+        }
+        return;
+      }
       if (e.target.closest('[data-mg-ok]')) {
         const inp = pop.querySelector('[data-mg-in]');
         const v = Number(String(inp ? inp.value : '').replace(',', '.'));

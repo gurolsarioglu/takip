@@ -1,0 +1,56 @@
+# Funding RATE.mp4 | Süre: 22:00
+
+Funding rate'lerle scalping yapıldığını daha önce duyduğunuzu sanmıyorum.
+Funding rate takibiyle bütün büyük traderlar güzel işlemler alırlar ve bunu anlatmazlar.
+Funding rate, kripto vadeli işlem piyasalarında uzun ve kısa pozisyon sahipleri arasında belirli aralıklarla yapılan ödemelerdir.
+Vadeli işlemlerde ticaret yapan bir scalper, funding rate saatlerinde duyarlı olmak zorundadır.
+Gelin şimdi funding rate nedir, nelere dikkat etmeliyiz ve funding rate takibiyle nasıl işlemler alınır beraberce görelim.
+Piyasa dengede kalmak için pozitif funding rate durumlarında uzun pozisyon sahipleri kısa pozisyon sahiplerine ödeme yaparlar.
+Eğer vadeli işlem fiyatı buradaki gibi spot piyasadan daha yüksekse uzun pozisyonlar kısa pozisyonlara bir finansman ücreti öder.
+Bu durum vadeli işlem fiyatlarını düşürerek spot fiyata yaklaştırmayı amaçlar.
+Pozitif funding rate artışı daha çok boğa piyasasında olur ve buradaki gibi başında artı işareti olmaz.
+Pozitif funding rate de geri sayım sonunda long işlem açanlar short işlem açanlara ödeme yapar.
+Genelde piyasa boğa sezonunda olduğu için oyuncular short işlemlerinde dikkat etmek zorundadırlar.
+Bir coin'in standart olarak funding rate değeri buradaki gibi pozitif 0.0100'dür.
+Pozitif funding rate'ler doğal bir süreçtir.
+Pozitif funding rate'in artması ya da düşmesi vadeli işlemlerde negatif funding rate gibi etkisi olmamaktadır.
+Negatif funding rate durumunda ise kısa pozisyon sahipleri uzun pozisyon sahiplerine ödeme yapar.
+Bu durum vadeli işlem fiyatlarının spot piyasaya yakın olmasını sağlar.
+Funding rate spot piyasa fiyatlarıyla vadeli piyasalar arasındaki fiyat farkını dengeler.
+Eğer vadeli işlem fiyatı spot piyasadan daha yüksekse uzun pozisyonlar kısa pozisyonlara bir finansman ücreti öder.
+Bu durumda amaç vadeli işlem fiyatlarını arttırarak onları spot fiyata yaklaşmalarını sağlamaktır.
+Funding rate buradaki gibi eksi yöne doğru ilerlerken short işlem açmak isteyenler işlemden uzaklaşacaktır.
+Spot piyasadaki fiyat farkı daha yüksek olduğu için futures tarafta da o fiyatı yakalamak isteyen kullanıcılar buralarda long işlem açmak isteyebilirler.
+Funding rate ödemeleri normal şartlarda 8 saatte 1 olur.
+Fakat borsanın durumuna göre bu bazen 4 saate indirilir bazen de 2 saatlik zaman aralıklarıyla funding rate ödemeleri gerçekleşir.
+Funding rateleri borsanızdaki grafiğin üst tarafından takip edebilirsiniz.
+Buradaki gibi funding rate değeri eksi %2 iken short işleme asla girilmez.
+Çünkü kapanış saatine kadar funding rate değeri eksi 3'leri görebilir ve geçen süre içerisinde coin çok fazla yükselebilir.
+Bu sebeple eksi funding ratelerde short işlemlere girilmemektedir.
+Özellikle 2 saate düşürülen funding ratelerde eğer yanlışlıkla short işlemde kaldıysanız büyük problem var demektir.
+Örnek olarak 100 dolar 10x yani 1000 dolarlık hacimle yanlışlıkla short işlemde kaldığınızı düşünelim.
+Funding rate geri sayımlarının da her 2 saatte 1 olduğuna denk gelirseniz eğer buradaki gibi funding rate değeri eksi 2 ise her 2 saatte 1 ücret kesintisiyle karşılaşırsınız.
+Ve girdiğiniz rakam üzerinden değil kaldıraçlı kullandığınız rakam üzerinden fiyatlandırılırsınız.
+Yani eksi funding rate de terste kalan bir short işleminizde 1000 doların %2'si 20 dolar olacaktır.
+Eğer 5 defa funding rate ödeme yaparsanız toplamda giriş sermayeniz olan 100 doların tamamını kaybedersiniz.
+Kaybettiğiniz rakam sadece funding rate ödemeleridir.
+Ayrıca terste kaldığınız için daha büyük zararlar olabilir.
+Fakat biz bu durumu kendimiz için olumlu bir duruma getirebiliyoruz.
+Şimdi izleyeceğiniz videoda Funding Rate Botu ile alınmış bir işlem izleyeceksiniz.
+İşlemden sonra devam edeceğiz.
+Boğa sezonunda tüm coinler yükselir.
+Önemli olan ayı sezonunda pump yapacak coinleri bulabilmektir.
+Funding Rate Botumuzda ayı sezonunda pump yapabilecek potansiyel coinleri bulup çok güzel işlemler alabiliriz.
+Şimdi izleyeceğiniz işlem yaklaşık 20 dakika sürdü ve tamamını bu videoda izleyebilirsiniz.
+Lütfen bu videoyu sardırmayın çünkü zaman yönetimini de kendiniz yapmak zorundasınız.
+Burada sihirli bir değnek yok.
+Bazı işlemler 5 dakika sürebilir bazı işlemler 30 dakika bile sürebilir.
+Bu videoları bol bol izleyerek zaman algınızı da geliştirmeniz gerekiyor.
+Örnekteki gibi funding rate botundan peş peşe alarm geliyorsa bir pump habercisi olabilir.
+Hızlı bir şekilde funding rate artıyorsa ve yanlışlıkla short işleme girdiyseniz hemen işlemi kapatmanız gerekiyor.
+Çünkü funding rate oranı eksi 3, eksi 4'lere kadar ilerleyebilir ve sizi çok ciddi zararda bırakabilir.
+Düzenli şekilde funding rate artıyorsa da bu bir pump olabilir.
+Fakat %100 garantili hiçbir işlem olamaz.
+Bu yüzden sermayemizi bölüyoruz, yönetiyoruz ve ona göre işlemlere giriyoruz.
+Siz de Funding Rate botundan gelen alarmlarla en az 20 defa bu işlemlere girip kendiniz gözlemlemeniz gerekiyor.
+Şimdi bu videoyu sardırmadan, hızlandırmadan sabırla izleyin.

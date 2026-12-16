@@ -2,12 +2,25 @@
 // Botlar Terminal — saf çizim motoru (DOM bağımsız).
 // Tarayıcıda terminal.html yükler (globalThis.TerminalDrawings); Node testleri require ile çalıştırır.
 (function () {
-  const TYPES = ['measure', 'arrow', 'trend', 'text', 'long', 'short'];
+  const TYPES = ['measure', 'arrow', 'trend', 'fib', 'text', 'long', 'short'];
   const STYLES = ['solid', 'dashed', 'dotted'];
   const IVS = new Set(['1m', '5m', '15m', '1h', '4h', '1d', '1w', '1M']);
   const PALETTE = ['#facc15', '#38bdf8', '#73d5a5', '#ff8990', '#dda479', '#eeebe5', '#c084fc'];
-  const DEFAULT_COLOR = { trend: '#facc15', arrow: '#38bdf8', measure: '#73d5a5', text: '#eeebe5', long: '#73d5a5', short: '#ff8990' };
+  const DEFAULT_COLOR = { trend: '#facc15', arrow: '#38bdf8', measure: '#73d5a5', fib: '#94a3b8', text: '#eeebe5', long: '#73d5a5', short: '#ff8990' };
   const DEFAULT_TEXT_COLOR = '#eeebe5';
+  const FIB_CORE = [
+    { r: 0, label: '0', color: '#787b86', fill: 'rgba(120,123,134,0.08)' },
+    { r: 0.236, label: '0.236', color: '#f23645', fill: 'rgba(242,54,69,0.09)' },
+    { r: 0.382, label: '0.382', color: '#ff9800', fill: 'rgba(255,152,0,0.09)' },
+    { r: 0.5, label: '0.5', color: '#4caf50', fill: 'rgba(76,175,80,0.10)' },
+    { r: 0.618, label: '0.618', color: '#089981', fill: 'rgba(8,153,129,0.14)' },
+    { r: 0.786, label: '0.786', color: '#2196f3', fill: 'rgba(33,150,243,0.09)' },
+    { r: 1, label: '1', color: '#787b86', fill: 'rgba(120,123,134,0.08)' },
+  ];
+  const FIB_EXT = [
+    { r: 1.272, label: '1.272', color: '#a78bfa', fill: 'rgba(167,139,250,0.08)' },
+    { r: 1.618, label: '1.618', color: '#c084fc', fill: 'rgba(192,132,252,0.09)' },
+  ];
 
   function genId() {
     return 'd_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
@@ -57,6 +70,10 @@
       out.leverage = Number.isFinite(lev) ? Math.min(125, Math.max(1, lev)) : 10;
       const mg = Number(raw.margin);
       out.margin = Number.isFinite(mg) && mg >= 0 ? Math.min(1e8, Math.round(mg * 100) / 100) : 0;
+    } else if (type === 'fib') {
+      out.extendRight = raw.extendRight === true;
+      out.reverse = raw.reverse === true;
+      out.ext = raw.ext === true;
     }
     return out;
   }
@@ -85,6 +102,9 @@
       text: opts.text != null ? opts.text : (type === 'text' ? 'Not' : ''),
       leverage: opts.leverage || 10,
       margin: opts.margin || 0,
+      extendRight: opts.extendRight === true,
+      reverse: opts.reverse === true,
+      ext: opts.ext === true,
       locked: false,
     });
   }
@@ -221,6 +241,22 @@
     return { entry, tp, sl, lev, margin, tpPct, slPct, tpRoe, slRoe, rr, tpUsd, slUsd, liqDistPct, liqPrice };
   }
 
+  // Fibonacci düzeltme seviyeleri (TradingView standart: 0 = bitiş p1, 1 = başlangıç p0; reverse ile tersine çevrilir)
+  function calcFibLevels(item) {
+    if (!item || item.type !== 'fib' || !Array.isArray(item.points) || item.points.length !== 2) return [];
+    const p0 = item.points[0].p, p1 = item.points[1].p;
+    const base = item.reverse ? p0 : p1;
+    const span = item.reverse ? (p1 - p0) : (p0 - p1);
+    const defs = item.ext ? FIB_CORE.concat(FIB_EXT) : FIB_CORE;
+    return defs.map(d => ({
+      r: d.r,
+      label: d.label,
+      color: d.color,
+      fill: d.fill,
+      price: base + span * d.r,
+    }));
+  }
+
   // ---------- % Ölçüm hesabı ----------
   function formatDuration(ms) {
     const min = Math.round(Math.abs(ms) / 60e3);
@@ -314,6 +350,20 @@
         const y0 = Math.min(pts[0].y, pts[1].y, pts[2].y), y1 = Math.max(pts[0].y, pts[1].y, pts[2].y);
         if (mx >= x0 - 6 && mx <= x1 + 6 && my >= y0 - 6 && my <= y1 + 6) {
           return { item: it, part: 'body' };
+        }
+      } else if (it.type === 'fib') {
+        const x0 = Math.min(pts[0].x, pts[1].x);
+        const x1 = it.extendRight ? pg.plotW : Math.max(pts[0].x, pts[1].x, x0 + 20);
+        if (distToSegment(mx, my, pts[0].x, pts[0].y, pts[1].x, pts[1].y) <= 7) {
+          return { item: it, part: 'body' };
+        }
+        if (mx >= x0 - 6 && mx <= x1 + 6) {
+          for (const lv of calcFibLevels(it)) {
+            const ly = priceToY(pg, lv.price);
+            if (Number.isFinite(ly) && Math.abs(my - ly) <= 6) {
+              return { item: it, part: 'body' };
+            }
+          }
         }
       } else {
         if (distToSegment(mx, my, pts[0].x, pts[0].y, pts[1].x, pts[1].y) <= Math.max(7, it.lineWidth + 5)) {
@@ -546,6 +596,71 @@
         drawPill(slTxt, pS.y > pE.y ? pS.y + 10 : pS.y - 10, 'rgba(48,14,20,0.92)', '#ff8990', '#f6465d');
         drawPill(enTxt, pE.y, 'rgba(14,16,22,0.92)', '#facc15', '#52525b');
       }
+    } else if (it.type === 'fib') {
+      const [a, b] = pts;
+      const levels = calcFibLevels(it);
+      const x0 = Math.min(a.x, b.x);
+      const x1 = it.extendRight ? g.plotW : Math.max(a.x, b.x, x0 + 20);
+      const isOsc = g.pane && g.pane !== 'price';
+      const fmt = isOsc ? (g.fmt || (v => Number(v).toFixed(1))) : fmtPx;
+      const ys = levels.map(lv => priceToY(g, lv.price));
+
+      // Seviyeler arası yarı saydam bant dolgusu
+      c.setLineDash([]);
+      for (let k = 1; k < levels.length; k++) {
+        const yA = ys[k - 1], yB = ys[k];
+        if (!Number.isFinite(yA) || !Number.isFinite(yB)) continue;
+        const top = Math.min(yA, yB), h = Math.abs(yB - yA);
+        if (h < 0.5) continue;
+        c.fillStyle = levels[k].fill;
+        c.fillRect(x0, top, Math.max(0, x1 - x0), h);
+      }
+
+      // Başlangıç-bitiş kesikli kılavuz çizgisi
+      c.save();
+      c.strokeStyle = it.color || '#94a3b8';
+      c.globalAlpha = isDraft ? 0.65 : 0.55;
+      c.lineWidth = 1;
+      c.setLineDash([4, 4]);
+      c.beginPath();
+      c.moveTo(a.x, a.y);
+      c.lineTo(b.x, b.y);
+      c.stroke();
+      c.restore();
+
+      // Yatay Fib seviyeleri ve etiketler
+      const visibleX = x1 >= 0 && x0 <= g.plotW;
+      const labelX = Math.max(4, Math.min(g.plotW - 110, x0 + 5));
+      c.font = '600 10.5px "Cascadia Mono",Consolas,monospace';
+      c.textAlign = 'left';
+      c.textBaseline = 'bottom';
+      for (let k = 0; k < levels.length; k++) {
+        const lv = levels[k], y = ys[k];
+        if (!Number.isFinite(y)) continue;
+        const ry = Math.round(y) + 0.5;
+        c.strokeStyle = lv.color;
+        c.lineWidth = lv.r === 0.618 ? Math.max(1.5, it.lineWidth) : Math.max(1, it.lineWidth);
+        c.setLineDash(dashFor(it.lineStyle, it.lineWidth));
+        c.beginPath();
+        c.moveTo(x0, ry);
+        c.lineTo(x1, ry);
+        c.stroke();
+        if (visibleX) {
+          c.setLineDash([]);
+          const txt = `${lv.label} (${fmt(lv.price)})`;
+          const tw = c.measureText(txt).width;
+          c.fillStyle = 'rgba(8,10,14,0.74)';
+          c.fillRect(labelX - 2, ry - 14, tw + 4, 13);
+          c.fillStyle = lv.color;
+          c.fillText(txt, labelX, ry - 2);
+        }
+      }
+
+      if (it.text) {
+        c.setLineDash([]);
+        const mx = (x0 + Math.min(x1, g.plotW)) / 2, my = Math.min(a.y, b.y) - 12;
+        drawInlineLabel(c, it.text, mx, my, it.textColor);
+      }
     }
 
     if (selected) {
@@ -669,6 +784,8 @@
     STYLES,
     PALETTE,
     DEFAULT_COLOR,
+    FIB_CORE,
+    FIB_EXT,
     genId,
     cleanPane,
     normalizeItem,
@@ -686,6 +803,7 @@
     pointToScreen,
     snapToCandle,
     calcPosition,
+    calcFibLevels,
     calcMeasure,
     formatDuration,
     fmtPx,

@@ -14,8 +14,11 @@ services:
       - "127.0.0.1:3200:3200"
     volumes:
       - botlar_veri:/data
+      # İsteğe bağlı: yerel eğitim videolarınızı bağlamak için alttaki iki satırı açın
+      # - ./egitim:/data/egitim:ro
     environment:
       TZ: Europe/Istanbul
+      # EGITIM_DIR: /data/egitim
       # İsteğe bağlı CoinGecko Demo API anahtarı (piyasa özetinde arz/FDV için):
       # COINGECKO_API_KEY: "CG-..."
 

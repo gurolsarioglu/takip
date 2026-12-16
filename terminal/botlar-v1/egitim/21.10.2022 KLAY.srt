@@ -1,0 +1,1316 @@
+1
+00:00:00,000 --> 00:00:15,040
+Evet arkadaşlar ayın 16 sından beri hem mikrofon krizi yaşıyorum hem de diğer işlerim olduğu için
+
+2
+00:00:15,040 --> 00:00:23,440
+borsadaki işlemleri giremedim. Fakat gördüğünüz gibi zaten programın önünde gidiyorum.
+
+3
+00:00:23,440 --> 00:00:34,780
+Yani hem kendi kasa defterimde önde gidiyorum hem de size gösterebileceğim eğitimdeki kasa defterimizde önde gidiyorum.
+
+4
+00:00:35,240 --> 00:00:44,140
+Ben ayın 3'ünde başlamıştım işlemlere ve benim ayın 3'üne kadar zaten zamanım var.
+
+5
+00:00:45,000 --> 00:00:58,680
+Burada hem sesli olarak 72-75 dememe rağmen bir önceki yani ayın 16'sındaki dersimizde 75-75 yazmışım.
+
+6
+00:00:59,260 --> 00:01:03,180
+Bu da sizin başınıza gelebilecek olan bir problemdir.
+
+7
+00:01:04,140 --> 00:01:07,780
+Bunları dikkat ederek devam edeceğiz.
+
+8
+00:01:07,780 --> 00:01:37,660
+Buradaki düzeltmemi de yaptım fakat kasamız zaten herhangi bir şekilde herhangi bir işlem yapmadım 72 75'te şimdi bugün cuma ayın 21'i ve bitcoin'in saatliğinde V3'ten bahsedeceğim bugün ve bundan sonrakileri V3'e göre işlemlerde nasıl
+
+9
+00:01:37,660 --> 00:01:46,720
+nasıl pozisyon alacağımızdan konuşacağım bakın 15 12'de yaklaşık 20 dakika önce bir hacim
+
+10
+00:01:46,720 --> 00:01:57,880
+değişikliği geldi ve bu hacim artışıyla beraber Bitcoin bir dibi gördü ve tekrar bir tepki alıyor
+
+11
+00:01:57,880 --> 00:02:03,680
+Gibi. Gibi diyorum çünkü henüz belli değil.
+
+12
+00:02:05,340 --> 00:02:13,860
+Bugün yine ayı sezonunda bir cuma öğleden sonrasındayız.
+
+13
+00:02:14,480 --> 00:02:22,700
+Cuma öğle sonralarında şöyle bir hacim değişikliğinde, bir satış baskısı,
+
+14
+00:02:23,260 --> 00:02:37,120
+Büyük para babalarının tatile çıkmaları, hafta sonu tatillerine çıkmalarından dolayı hem bu eğitimin böyle tam bir 30 güne yaymaya çalışıyorum.
+
+15
+00:02:37,120 --> 00:02:44,220
+Hem belki piyasada böyle değişik bir şeyler olursa onların içinde işlem yapmaya çalışıyorum.
+
+16
+00:02:44,820 --> 00:02:55,040
+Hem de size an an gelen sinyallerle, bize alarmlarla, sinyal demeyin bunlar sinyal değil, bize bildirimdir.
+
+17
+00:02:56,000 --> 00:02:59,020
+Bunlarla neler yapabiliriz ona bakacağız.
+
+18
+00:02:59,020 --> 00:03:08,840
+Örneğin 15-12'de, şurada hem Ethereum hem Bitcoin.
+
+19
+00:03:11,180 --> 00:03:26,600
+Burada bir hacim değişikliği oldu ve bakın 15, 12, şurası 15, 13 diye de zaten devam etmiş mi bizimki etmemiş ama 15, 13'te de bir deyip yapmış.
+
+20
+00:03:28,700 --> 00:03:34,440
+Yine malum 4 saatlikte negatif bölgedeyiz.
+
+21
+00:03:36,940 --> 00:03:47,180
+günlüğe baktığımızda günlükte kendini şöyle bir atma çabası varken yine bir hafta sonuna
+
+22
+00:03:47,180 --> 00:03:56,920
+girdiğimizden dolayı burada bir negatif bölge görebiliriz. Bunlar tabii ki anlattığım şeyler
+
+23
+00:03:56,920 --> 00:04:01,920
+yani hafta sonu olayı bizim aylardır devam eden
+
+24
+00:04:06,940 --> 00:04:16,480
+Bir çöküş olduğu için, ayı sezonunda olduğumuz için dikkat etmemiz gerekiyor.
+
+25
+00:04:16,480 --> 00:04:24,500
+Eğer bir boğa sezonuna zaten girersek yine eğitimleri güncelleyerek devam edeceğiz.
+
+26
+00:04:25,800 --> 00:04:39,320
+Bu tür durumlarda değerli arkadaşlar önümüzü göremediğimiz hafta sonuna girerken bu tür durumlarda bu tür gelen bize alarmlarda bekliyoruz.
+
+27
+00:04:39,920 --> 00:04:43,340
+Şimdi bundan sonra zaten günümüz var.
+
+28
+00:04:44,360 --> 00:04:52,040
+Bugünle yetiştirirken ben zaten kasayı 3x zaten yapıyorum.
+
+29
+00:04:52,940 --> 00:04:56,420
+Genelde de zaten ben her ay yapıyorum kendi hesabımı.
+
+30
+00:04:56,420 --> 00:05:09,940
+Burada da size bu aylar bu ay içerisinde yani 3 Ekim'den itibaren işte 1, 2 ya da 3 Kasım'a kadar nasıl 3x yaptığımı adım adım zaten anlatacağım.
+
+31
+00:05:11,560 --> 00:05:14,420
+Şimdilik bekliyoruz.
+
+32
+00:05:16,040 --> 00:05:30,920
+Bugün eğer farklı bir sinyaller gelirse böyle keyifli bir hacim artışlarıyla beraber long ya da short fark etmez bir pozisyon alacağız.
+
+33
+00:05:31,460 --> 00:05:46,220
+Evet arkadaşlar, 3 dakika önce ve 2 dakika önce, daha önceki 15-16'dan sonra daha doğrusu, Clyde'ye bir sinyal geldi.
+
+34
+00:05:47,680 --> 00:05:51,200
+Şimdi arada başka bir şey, alarm gelmedi.
+
+35
+00:05:51,200 --> 00:06:12,820
+Şimdi bakıyorum 243 milyon bu saat diliminde var 15'te var saat 16 saat diliminde 3 dakika var bakın kapanışa 172 milyon burada bir tutarsızlık var.
+
+36
+00:06:14,880 --> 00:06:23,300
+Şu anda zaten biz bu 4 saatlik çizginin altındayız.
+
+37
+00:06:28,300 --> 00:06:37,380
+Buradan vurup çıkıp bunları kırabilecek durumda değil gibi görünüyor.
+
+38
+00:06:40,220 --> 00:06:48,420
+Günlükte de şöyle bir güzel bir doji trenlemesi yapmış ama neydi?
+
+39
+00:06:49,120 --> 00:06:50,660
+Bize şimdi lazım.
+
+40
+00:06:51,840 --> 00:06:53,640
+Biz yine bir vaziyet alalım.
+
+41
+00:06:55,060 --> 00:06:58,860
+Buradan bir bakalım.
+
+42
+00:06:59,580 --> 00:07:04,420
+Yani işimize gelirse, hoşumuza giderse.
+
+43
+00:07:10,220 --> 00:07:16,940
+Bu vaziyet.
+
+44
+00:07:20,980 --> 00:07:23,220
+Tekrar bakıyorum.
+
+45
+00:07:40,220 --> 00:07:45,740
+Şöyle bir bakıyoruz.
+
+46
+00:08:10,220 --> 00:08:37,480
+Evet.
+
+47
+00:08:40,220 --> 00:08:42,520
+Bekliyoruz arkadaşlar. Bekliyoruz.
+
+48
+00:08:43,920 --> 00:08:45,780
+Şimdi PTC'de şöyle bir
+
+49
+00:08:45,780 --> 00:08:49,900
+15-16 gibi
+
+50
+00:08:49,900 --> 00:08:53,100
+şunların geldiği zamanlardan
+
+51
+00:08:53,100 --> 00:08:54,100
+bir tepki aldı.
+
+52
+00:08:55,320 --> 00:08:57,120
+Ama ben bu tür
+
+53
+00:08:57,120 --> 00:08:58,960
+hafta sonlarındaki bu tepkiler
+
+54
+00:08:58,960 --> 00:09:01,880
+çok dikkatimi
+
+55
+00:09:01,880 --> 00:09:04,180
+hemen çekmiyor.
+
+56
+00:09:06,920 --> 00:09:08,940
+Bakalım şuna da bir
+
+57
+00:09:40,220 --> 00:09:52,100
+Şimdi bu klay aynı anda bakın hem hacim yükselmeleri hem de M1 aynı anda verebilir.
+
+58
+00:09:52,440 --> 00:10:08,180
+Bunun takibi bu şekilde zor olursa birisini telefonunuzla ya da sağ ekranda mobil, web üzerinden, telegramdan da takip edebilirsiniz.
+
+59
+00:10:08,360 --> 00:10:13,780
+Çünkü her zaman aynı şeyleri, alarmları V3 vermez.
+
+60
+00:10:14,380 --> 00:10:18,040
+Esasında bizim V3'ten beklentimiz daha farklı.
+
+61
+00:10:18,300 --> 00:10:19,420
+Onu size göstereceğim.
+
+62
+00:10:19,420 --> 00:10:27,260
+V3 böyle yavaş yavaş böyle bıdık bıdık çıkan %3'lerle hacimlerle çıkar.
+
+63
+00:10:29,360 --> 00:10:40,140
+V3 ve %3 artarken burası oran olarak %1 yükselmez.
+
+64
+00:10:41,220 --> 00:10:46,320
+%1 yükselmeden hacim %3 artarak gider.
+
+65
+00:10:47,040 --> 00:10:52,680
+Biz de bu artışlardan takılıp bir trene yürüyebiliriz.
+
+66
+00:10:52,680 --> 00:10:58,680
+Ondan uygun bir zaman daha dediğim gibi bugün ayın 21'i gelecektir.
+
+67
+00:10:59,360 --> 00:11:01,360
+bir uygun zaman.
+
+68
+00:11:01,360 --> 00:11:03,360
+Onu da izah edeceğim.
+
+69
+00:11:03,360 --> 00:11:05,360
+Ama biz şimdi şu
+
+70
+00:11:05,360 --> 00:11:07,360
+"clay"'ımızı
+
+71
+00:11:07,360 --> 00:11:09,360
+böyle bir
+
+72
+00:11:09,360 --> 00:11:11,360
+yakın markaja alalım.
+
+73
+00:11:13,360 --> 00:11:15,360
+Yine "isolate"
+
+74
+00:11:17,360 --> 00:11:19,360
+"onix"
+
+75
+00:11:21,360 --> 00:11:23,360
+yapalım.
+
+76
+00:11:29,360 --> 00:11:41,080
+Şurada bir hafif bir yataya sararken bakın stokastik iniyor gibi yaptı.
+
+77
+00:11:41,080 --> 00:11:51,140
+Ama burası şu an için böyle hemen bir short iştahım açıkçası kabarmadı.
+
+78
+00:11:52,960 --> 00:11:54,240
+Bu anlamda...
+
+79
+00:11:59,360 --> 00:12:05,760
+Eğitimi aynen yani kendim nasıl işlem açıyorsam...
+
+80
+00:12:09,340 --> 00:12:12,420
+Size de aynısını göstermeye çalışıyorum.
+
+81
+00:12:13,700 --> 00:12:17,800
+Slipten sonra bir tepki aldı. Dediğim gibi saat 17.
+
+82
+00:12:20,360 --> 00:12:22,400
+Bundan sonrasının için...
+
+83
+00:12:22,960 --> 00:12:31,540
+Klay şu anki görüntüleri göre.
+
+84
+00:12:31,540 --> 00:12:42,980
+Şort işlem.
+
+85
+00:12:42,980 --> 00:12:47,940
+Tekrar bir daha bakıyorum.
+
+86
+00:12:47,940 --> 00:12:50,940
+Tahtacılar ne yapıyor?
+
+87
+00:12:50,940 --> 00:13:06,680
+Şimdi 0.14'te, 0.15'te satışçılar çok gibi görünüyor. Ama bu konuyu biliyorsunuz bunlar tahtacı.
+
+88
+00:13:13,180 --> 00:13:35,620
+Şuranın mesafesi kalmadığı için belki küçük bir tırtlatma. Mesela şu anki durumda arkadaşlar bakın şu görüntüde özellikle testereye de çok katılmayalım, dahil olmayalım.
+
+89
+00:13:35,620 --> 00:13:41,280
+Hani şu testereler vardı ya, böyle bir aşağı bir yukarı, bir aşağı bir yukarı.
+
+90
+00:13:42,040 --> 00:13:47,960
+Şu anda da onlardan biri gibi dursa da bu bir doji olabilir.
+
+91
+00:13:48,480 --> 00:13:53,620
+Buradan sonrası, evet, BTC'nin durumuna göre bir tepki alabilir.
+
+92
+00:13:54,120 --> 00:13:57,220
+İçindeki hacim de hiç fena değil.
+
+93
+00:13:59,060 --> 00:14:04,680
+4 saatlik de şeyi var.
+
+94
+00:14:05,620 --> 00:14:06,800
+Bir hacim var.
+
+95
+00:14:07,640 --> 00:14:10,800
+Ama artık hepsinin de bir tepesine de gelmiş.
+
+96
+00:14:15,060 --> 00:14:18,200
+Yine ben şuraları bir beklemek istiyorum.
+
+97
+00:14:23,340 --> 00:14:30,380
+Çünkü bu tür kararlar öyle kaldır küldür alınabilecek bir karar değil.
+
+98
+00:14:31,840 --> 00:14:32,820
+Örnek veriyorum.
+
+99
+00:14:32,940 --> 00:14:34,560
+Bekledik, bekledik, bekledik.
+
+100
+00:14:35,620 --> 00:14:38,940
+ve istediğimiz gibi bir sorun çıkmadı diyelim.
+
+101
+00:14:39,720 --> 00:14:42,020
+Ne yapıyoruz arkadaşlar biliyor musunuz?
+
+102
+00:14:42,280 --> 00:14:43,300
+Hap atıyoruz.
+
+103
+00:14:44,840 --> 00:14:47,140
+Klay babamızın oğlu değil.
+
+104
+00:14:47,400 --> 00:14:48,420
+Biz buraya
+
+105
+00:14:48,940 --> 00:14:50,220
+parayla işlem yapıyoruz.
+
+106
+00:14:51,500 --> 00:14:53,540
+Baktık bu buradan
+
+107
+00:14:54,300 --> 00:14:57,380
+pataküte patakübe kırıyor, kırarak gidiyor.
+
+108
+00:14:58,660 --> 00:14:59,940
+Ona göre bir
+
+109
+00:15:00,200 --> 00:15:01,980
+vaziyet alırsak alırız.
+
+110
+00:15:05,620 --> 00:15:18,620
+Aksi halde hemen batır kütür işlem yapmak zorunda değiliz.
+
+111
+00:15:28,160 --> 00:15:31,760
+Yine bir uyumsuzluk vakası.
+
+112
+00:15:31,760 --> 00:15:45,300
+Fakat bu uyumsuzluk örnek veriyorum olası bir BTC para girmesiyle beraber diyelim ki şuralara çıktı.
+
+113
+00:15:48,360 --> 00:15:54,880
+Bakın diyelim bu uyumsuzluğumuz bizim yine değişmiyor ki.
+
+114
+00:15:56,180 --> 00:15:57,140
+Yine değişmeyecek.
+
+115
+00:15:57,600 --> 00:15:58,440
+Hadi şöyle olur.
+
+116
+00:15:59,660 --> 00:16:00,500
+Daha da olmaz.
+
+117
+00:16:01,760 --> 00:16:24,240
+Sonrasında ise evet daha çok daha çok daha çok hani bunu boğada göreceğiz daha çok paralar girdiğinde ise burası aşağıya gelir uyumsuzluk olarak bu yukarı çıkar hafif şöyle inerken böyle yapar.
+
+118
+00:16:24,240 --> 00:16:47,280
+Buradan sonrasında stokastiklerle beraber evet bir pump böyle olur. Girilecekse de şunun üzeri beklenir. Hele bir 4 saatliği kırsın beklenebilir.
+
+119
+00:16:47,280 --> 00:16:55,280
+Şu anda biz bekliyoruz.
+
+120
+00:17:06,280 --> 00:17:08,280
+Saatlikte ne diyorlar?
+
+121
+00:17:13,280 --> 00:17:21,000
+243 milyondan 186 milyon hacime düşüyor.
+
+122
+00:17:21,000 --> 00:17:23,360
+Burada demek ki satış olmamış.
+
+123
+00:17:23,820 --> 00:17:26,120
+Bir o kadar daha para alınmış.
+
+124
+00:17:26,380 --> 00:17:30,000
+Yani o kadar parayla Klay alınmış.
+
+125
+00:17:39,200 --> 00:17:42,420
+0.14'e düşüştüler.
+
+126
+00:17:43,280 --> 00:17:56,220
+Tamam oyunun zurnanın zırt dediği yer.
+
+127
+00:17:57,000 --> 00:17:59,320
+Yasa yapıcılar böyle bir yapar yapar yapar.
+
+128
+00:18:00,160 --> 00:18:04,360
+Tabii ki çoğalırsa buradaki paralar da coin ne yapsın dayanamaz pırt der çıkar.
+
+129
+00:18:04,360 --> 00:18:10,820
+Ama şu gerçeği bizim değiştirmez.
+
+130
+00:18:11,700 --> 00:18:13,580
+Bakalım 15 dakikada.
+
+131
+00:18:17,040 --> 00:18:19,360
+Hadi bir de 30 dakikaya bakalım.
+
+132
+00:18:21,760 --> 00:18:23,160
+30 dakika da gönüllü.
+
+133
+00:18:26,520 --> 00:18:31,580
+Ama nedir? Eğer öyle bir şey olursa şu an, şu an canlı canlı bakacağız.
+
+134
+00:18:33,200 --> 00:18:36,020
+Ama gördünüz. Ben atlamadım.
+
+135
+00:18:37,440 --> 00:18:38,240
+Atlamadım.
+
+136
+00:18:38,800 --> 00:18:40,200
+Baktım göremiyorum.
+
+137
+00:18:41,160 --> 00:18:42,700
+Kapatırım kardeşim ya
+
+138
+00:18:46,020 --> 00:18:48,320
+çok da dert değil
+
+139
+00:18:51,920 --> 00:18:54,480
+bunun ne zili biter ne liti biter
+
+140
+00:18:55,760 --> 00:18:57,540
+ne btc domu biter
+
+141
+00:18:59,340 --> 00:18:59,840
+bitmez
+
+142
+00:19:02,660 --> 00:19:05,740
+mesela zil yüzde 3 vermiş
+
+143
+00:19:09,060 --> 00:19:10,860
+m1'de yüzde 3
+
+144
+00:19:11,160 --> 00:19:13,140
+Artmamış. Bakın.
+
+145
+00:19:14,760 --> 00:19:17,400
+M1'de %1 artmamış ama
+
+146
+00:19:17,400 --> 00:19:20,700
+Lig'de hacim %3
+
+147
+00:19:20,700 --> 00:19:23,240
+artmış. Bir gidip
+
+148
+00:19:23,240 --> 00:19:23,640
+gelelim.
+
+149
+00:19:36,920 --> 00:19:38,280
+17'ye bak.
+
+150
+00:19:41,160 --> 00:19:46,500
+Hani zaten şöyle bir dünya yok biliyorsunuz.
+
+151
+00:19:47,040 --> 00:19:50,420
+Buraya geldiği anda ben buranın ucunu göreyim.
+
+152
+00:19:51,040 --> 00:19:52,480
+Gideyim ayarımı yapayım.
+
+153
+00:19:52,840 --> 00:19:53,900
+Hadi buradan işleme git.
+
+154
+00:19:54,000 --> 00:19:54,760
+Zaten yok.
+
+155
+00:19:55,560 --> 00:19:56,580
+Öyle bir dünya yok.
+
+156
+00:19:57,320 --> 00:19:58,500
+Süpermen'de değiliz.
+
+157
+00:20:03,180 --> 00:20:05,720
+91 milyondan 59 milyona.
+
+158
+00:20:07,300 --> 00:20:14,640
+Fakat bakın 1 saatlikte 12 dakikada zil.
+
+159
+00:20:19,400 --> 00:20:28,640
+Hacim değişikliği 1 saatlikte evet ben buradan en azından bir şurayı belki görürüm.
+
+160
+00:20:32,640 --> 00:20:43,880
+Yani bir öncekine bakarsanız bir de şimdikine bakarsanız aradaki farkı görürsünüz. Zaten diğeri hani yırtmış artık. Ben oradan onu short beklerim.
+
+161
+00:20:45,380 --> 00:20:50,560
+Klayı. Ama buradaki şu bir saatliğe göre.
+
+162
+00:20:54,660 --> 00:21:05,840
+Hacim takibiyle, şimdi şuradaki o dediğim gibi %3 artışlar, örnek veriyorum, niye vermiştir bu?
+
+163
+00:21:07,400 --> 00:21:12,820
+%1'lik bir şey olmamıştır ya da bizim bot yakalayamamıştır. O da var.
+
+164
+00:21:12,820 --> 00:21:23,200
+Yani, çünkü çok fazla şey tarıyor botlar.
+
+165
+00:21:24,660 --> 00:21:25,680
+Bu da olmayabilir.
+
+166
+00:21:27,480 --> 00:21:28,240
+Bekliyoruz.
+
+167
+00:21:28,240 --> 00:21:29,780
+Clive ne yapmış?
+
+168
+00:21:41,820 --> 00:21:43,600
+Burası 3 böyleydi.
+
+169
+00:21:44,880 --> 00:21:46,160
+Hafif bir.
+
+170
+00:21:47,960 --> 00:21:49,500
+Nasıl hafif ya? Burası değildi.
+
+171
+00:21:52,560 --> 00:21:53,340
+54.
+
+172
+00:21:54,660 --> 00:22:13,100
+Bıdık bıdık bir yükseliş yapmış ama ben hala bakın bu ne 30 dakikalıklarda ne şeyde ben şu işlemi göremedim.
+
+173
+00:22:14,380 --> 00:22:15,920
+Ben göremedim.
+
+174
+00:22:18,480 --> 00:22:20,520
+Göremediğim için de
+
+175
+00:22:22,580 --> 00:22:23,860
+%1.5
+
+176
+00:22:24,100 --> 00:22:25,140
+Giremedik.
+
+177
+00:22:25,900 --> 00:22:27,440
+Çok mu önemli?
+
+178
+00:22:29,740 --> 00:22:30,760
+Değil.
+
+179
+00:22:33,840 --> 00:22:36,660
+En azından ben bunun
+
+180
+00:22:37,420 --> 00:22:39,720
+peşinin biraz sönmesini
+
+181
+00:22:41,000 --> 00:22:43,060
+ve şortunu
+
+182
+00:22:43,300 --> 00:22:44,340
+beklerim.
+
+183
+00:22:44,380 --> 00:23:01,240
+Onu da göremezsem, baktım kafam karışıyor.
+
+184
+00:23:02,140 --> 00:23:03,420
+Kardeşim bu bir yere gidiyor.
+
+185
+00:23:03,580 --> 00:23:04,600
+İşte o an bir şey oluyor.
+
+186
+00:23:04,680 --> 00:23:06,380
+Hafta içleri çok olur bu.
+
+187
+00:23:07,900 --> 00:23:09,760
+Baktık böyle bir şeyler oluyor.
+
+188
+00:23:09,840 --> 00:23:10,660
+Ben de anlamadım.
+
+189
+00:23:11,240 --> 00:23:12,660
+Uzak dururuz kardeşim.
+
+190
+00:23:13,660 --> 00:23:22,320
+Bakın kendim nasıl kendi kendime konuşarak işlem yapıyorsam aynısını yapmaya çalışıyorum sizinle.
+
+191
+00:23:39,000 --> 00:24:06,380
+Şuralarda bekleyenler tamam mı bakın bir saatliğin içindekiler böyle bir pırt yaptı biraz sonra bu hafif hafif böyle geri çekilirse bakın Cursor'ın ucuna dikkat edin 1 ve 15 dakikalıklara bakın şuralar böyle bir şu uyumsuzluğa göre gelirse zaten korkacaklar başlayacaklar satış baskısı.
+
+192
+00:24:09,000 --> 00:24:27,000
+Hikaye de bu. Fakat şurada tahtacılar 14'te de sağlam duruyorlar. Az önce yoktu.
+
+193
+00:25:39,000 --> 00:25:45,840
+Siz de bu bakış açısını geliştirin arkadaşlar.
+
+194
+00:25:47,300 --> 00:25:57,120
+Bu bakış açısıyla başaramamanız mümkün değil.
+
+195
+00:25:58,580 --> 00:25:59,160
+Değil.
+
+196
+00:26:03,320 --> 00:26:17,740
+Yani ben başaramadım diyen kişi ya bu eğitimde anlatılanları anlamamıştır ya da çok paniktir. Başka bir açıklaması gerçekten yok.
+
+197
+00:26:25,420 --> 00:26:29,800
+Bakarım yenilere bakarım. Bakın bir şey kaçmıyor ki önümde.
+
+198
+00:26:33,320 --> 00:26:49,140
+Mesela 17-15'te de 2 dakika önce, biliyorsunuz şuna baktığında, buliş yani bir düşüş ATR'ye göre çıkmış.
+
+199
+00:26:49,880 --> 00:26:54,020
+Bu tabii ki hani 15 dakikalık bir ATR'ye göre.
+
+200
+00:26:55,060 --> 00:26:55,760
+Yani ne demek?
+
+201
+00:26:56,920 --> 00:26:59,760
+ATR'si var bunun, Fibonacci'si var.
+
+202
+00:27:00,560 --> 00:27:01,980
+Bakalım, bakalım.
+
+203
+00:27:03,320 --> 00:27:12,320
+Birçok indikatöre göre 15 dakikalıklar, 1 saatlikler, bakın bu da yine Fibon, burada çıkar görürsünüz.
+
+204
+00:27:13,080 --> 00:27:14,580
+Bunlara göre bizi uyarıyor.
+
+205
+00:27:15,760 --> 00:27:19,120
+Bu bizim trading sinyal denilen şey.
+
+206
+00:27:20,260 --> 00:27:21,200
+Bu ne demek?
+
+207
+00:27:21,840 --> 00:27:28,780
+Yani ATR'ye göre işlem yapan robotlar, onlar da bunu görüyor.
+
+208
+00:27:29,440 --> 00:27:48,900
+Görüyor, eğer ATR'de 15 dakikalıktaki o anki robotlarda şey varsa, yüklü bir işlem varsa, BTC'de, pat, hemen işlemleri kapatıp ya satışa geçiyorlar ya da alım yapmıyorlar.
+
+209
+00:27:49,080 --> 00:27:50,820
+Haliyle o zaman düşebiliyor.
+
+210
+00:27:51,360 --> 00:27:55,680
+Mesela bu ATR'nin şu anki şeyi, tabii ki bu bize bir şey değil.
+
+211
+00:27:55,680 --> 00:27:57,240
+ATR işte
+
+212
+00:27:57,240 --> 00:27:59,680
+M15'e göre 15 dakikalığa göre
+
+213
+00:27:59,680 --> 00:28:01,400
+işte bul iş verdi.
+
+214
+00:28:01,640 --> 00:28:02,860
+Hop hadi bu da short.
+
+215
+00:28:03,860 --> 00:28:04,160
+Yok.
+
+216
+00:28:04,940 --> 00:28:05,220
+Yok.
+
+217
+00:28:07,500 --> 00:28:08,040
+Bu bir kere
+
+218
+00:28:08,040 --> 00:28:10,240
+Klay. Yani
+
+219
+00:28:10,240 --> 00:28:11,280
+Klay diye bir şey bu.
+
+220
+00:28:12,760 --> 00:28:14,400
+Bir de bu geldi diye de olmayacak.
+
+221
+00:28:14,640 --> 00:28:16,700
+Bunlar sadece bizim
+
+222
+00:28:16,700 --> 00:28:18,880
+radarımızı
+
+223
+00:28:18,880 --> 00:28:19,800
+açmamıza
+
+224
+00:28:19,800 --> 00:28:21,520
+yarayan
+
+225
+00:28:21,520 --> 00:28:24,560
+sinyaller.
+
+226
+00:28:25,680 --> 00:28:36,540
+Evet yani bıdık bıdık gele gele zaten bu Aslında yüzde 80'i de vermiş Aslında
+
+227
+00:28:36,540 --> 00:28:49,320
+şurasında da bir hikaye var zaten şu da vermiş kaç dakika geçti bakın 17 19'dayım
+
+228
+00:28:49,320 --> 00:29:01,500
+17.15 17.19 daha 4 dakika olmuş zaten şu bu lişkeleli.
+
+229
+00:29:01,500 --> 00:29:13,240
+Mesela zilli bir yüzde üç daha hacim değişimi olmamış.
+
+230
+00:29:13,240 --> 00:29:26,040
+Şimdi burada küçük bir kalkışma oldu yani en azından şey görebiliyoruz.
+
+231
+00:29:26,300 --> 00:29:34,240
+Pump olamadığını en azından gördük.
+
+232
+00:29:43,240 --> 00:29:46,320
+Buradan itibaren başlayıp.
+
+233
+00:29:48,880 --> 00:29:49,640
+Yok.
+
+234
+00:29:53,480 --> 00:29:54,760
+Yok, doğru doğru.
+
+235
+00:29:56,040 --> 00:29:57,320
+Doğru gidiyoruz.
+
+236
+00:29:58,340 --> 00:30:01,160
+Acele etmiyoruz, havayı kokluyoruz.
+
+237
+00:30:04,480 --> 00:30:06,540
+Bizim koca olan ne yapıyor?
+
+238
+00:30:07,300 --> 00:30:08,080
+Onu bir
+
+239
+00:30:08,840 --> 00:30:10,120
+tartıyoruz.
+
+240
+00:30:13,240 --> 00:30:21,440
+hani illa bir gözü bir toprağa bir bakıyor bunun da yani
+
+241
+00:30:21,440 --> 00:30:33,980
+beni hiç etkilemedi arkadaşlar işin açıkçası sadece benim hani yapacaklarım biraz uzadı
+
+242
+00:30:33,980 --> 00:30:37,060
+Ama beni öyle madde anlamda öyle
+
+243
+00:30:37,300 --> 00:30:40,120
+BTC'nin buralara gelmesi beni hiç
+
+244
+00:30:40,640 --> 00:30:42,180
+enteres etmedi.
+
+245
+00:30:44,740 --> 00:30:47,040
+Ben çünkü bu kafayla bakıyorum.
+
+246
+00:30:49,600 --> 00:30:51,900
+Beklemem gereken yeri bekliyorum.
+
+247
+00:30:54,980 --> 00:30:56,000
+Şimdi bir
+
+248
+00:30:56,500 --> 00:30:59,320
+12 dakikada mesela 180.
+
+249
+00:30:59,580 --> 00:31:00,340
+Evet.
+
+250
+00:31:03,980 --> 00:31:05,780
+75.
+
+251
+00:31:12,420 --> 00:31:14,740
+Fly'ın gücü
+
+252
+00:31:20,360 --> 00:31:22,420
+yetmeyecek gibi görünüyor.
+
+253
+00:31:33,980 --> 00:31:44,480
+Evet arkadaşlar şurayı da bir kırmızıcık daha görürsem
+
+254
+00:31:44,480 --> 00:31:46,520
+Onun içinde
+
+255
+00:31:46,520 --> 00:31:49,340
+Hadi bir de şeye de bakalım
+
+256
+00:31:49,340 --> 00:31:54,720
+Panik yapmaya gerek yok
+
+257
+00:31:54,720 --> 00:31:58,300
+Şu linkimizi açalım da
+
+258
+00:31:58,300 --> 00:32:02,400
+Hepsini de görelim
+
+259
+00:32:02,400 --> 00:32:12,640
+Denk yapalım sarı olsun.
+
+260
+00:32:12,640 --> 00:32:26,460
+Bir saatlikte böyle.
+
+261
+00:32:26,460 --> 00:32:27,460
+Burakalıkta.
+
+262
+00:32:30,460 --> 00:32:31,460
+Durum bu.
+
+263
+00:32:33,460 --> 00:32:34,460
+Yani.
+
+264
+00:32:42,460 --> 00:32:43,460
+Neye göre?
+
+265
+00:32:44,460 --> 00:32:45,460
+Hacim düşüşüne göre.
+
+266
+00:32:47,460 --> 00:32:50,460
+Geri kaldırayım da her yeri sıralamayalım.
+
+267
+00:32:51,460 --> 00:32:53,460
+Hacimin düşüşüne göre.
+
+268
+00:32:53,460 --> 00:32:55,460
+BTC'nin durumuna göre.
+
+269
+00:32:56,460 --> 00:33:12,080
+Evet arkadaşlar artık ben yavaş yavaş
+
+270
+00:33:12,080 --> 00:33:20,780
+Sport hazırlığımıza girebilirim.
+
+271
+00:33:26,460 --> 00:33:35,780
+Marketten satanlar az önce bizi böyle hemen hırtlattı.
+
+272
+00:33:35,780 --> 00:33:39,140
+Birisi de basmış marketten satmış.
+
+273
+00:33:39,620 --> 00:33:42,980
+Ben de marketten aldığım için hop havada yakaladım.
+
+274
+00:33:44,180 --> 00:33:48,260
+Amacımız bizim buralardan alıp şunlara satmak.
+
+275
+00:33:56,460 --> 00:34:04,240
+Bekliyoruz.
+
+276
+00:35:56,460 --> 00:36:07,520
+Bu görüntü az önceki şu bana göre son çırpınışları.
+
+277
+00:36:07,760 --> 00:36:26,260
+Bunları da siz zaten söylediğim şekildeki rakamlarla taşında durarak böyle güzel güzel öğrendiklerinize göre aklınızda bir şeyler şekillenecek bu eğitimin sonunda.
+
+278
+00:36:26,460 --> 00:36:27,480
+illaki
+
+279
+00:36:28,500 --> 00:36:30,560
+zaten sizde
+
+280
+00:36:31,060 --> 00:36:32,100
+bunları
+
+281
+00:36:32,600 --> 00:36:33,880
+görebileceksiniz
+
+282
+00:36:36,700 --> 00:36:39,000
+yeter ki acele etmeyin
+
+283
+00:47:26,460 --> 00:47:54,800
+Değerli arkadaşlar bir süre sonra kendinizde affınıza sığınarak şeyler görebilirsiniz.
+
+284
+00:47:54,800 --> 00:48:19,160
+Yani biraz kibirlenmeler olacaktır. Gayet doğal, gayet normal. Hepimiz insanız. Yani benim tahminlerime göre de bu pazartesiye kadar düşer. Yani bu kadar uzun süreli, bugün daha cuma, uzun süreli tahminlerinizi, tahminleriniz sizde kalsın.
+
+285
+00:48:20,460 --> 00:48:35,300
+Ya kardeşim bu var ya ben şimdi biraz sonra işte bırakırım iyice sonra bu pazartesiye kadar düşer gibi tahminleriniz olmasın.
+
+286
+00:48:36,760 --> 00:48:45,020
+Biz kısa kısa yerlerden ısırık alıp kaçıyoruz.
+
+287
+00:48:45,900 --> 00:48:52,720
+Ve sizden beklenen, daha doğrusu sizin bu programdan beklentiniz bence şu olsun.
+
+288
+00:48:54,200 --> 00:48:57,760
+Öncelikle bir kasayı, ya bir 3x yapın ya.
+
+289
+00:48:58,660 --> 00:49:00,020
+Bir ayda şu 10 doları.
+
+290
+00:49:01,000 --> 00:49:01,740
+Bir 40 görün.
+
+291
+00:49:02,400 --> 00:49:03,840
+40 olmadı mı 30 görün.
+
+292
+00:49:04,140 --> 00:49:04,600
+O da olur.
+
+293
+00:49:05,020 --> 00:49:11,160
+İkinci ay bir daha çalışırsınız yine 10 dolarla. Sonra yavaş yavaş arttırın.
+
+294
+00:49:12,960 --> 00:49:16,540
+Yani birden hiçbir şey
+
+295
+00:49:16,800 --> 00:49:21,400
+olmuyor biliyorsunuz. Bu sizde de olmayabilir.
+
+296
+00:49:22,420 --> 00:49:23,700
+Pes etmeyin.
+
+297
+00:49:24,980 --> 00:49:26,780
+Yeter.
+
+298
+00:49:27,540 --> 00:49:28,580
+Şimdi
+
+299
+00:49:35,020 --> 00:49:47,160
+Buradan şurası, buradan da baya baya 13.68'lere rahat gelir.
+
+300
+00:49:48,400 --> 00:49:49,440
+Bakacağız.
+
+301
+00:49:51,280 --> 00:49:52,340
+Bakacağız.
+
+302
+01:02:05,020 --> 01:02:20,860
+Tahtaya bir bakalım.
+
+303
+01:02:27,860 --> 01:02:32,180
+Tahtada yerler değişmiş.
+
+304
+01:02:35,020 --> 01:02:45,600
+1453'ten girmişiz bizde.
+
+305
+01:02:47,040 --> 01:02:48,240
+Şimdi gördüm.
+
+306
+01:03:00,760 --> 01:03:03,000
+Bu var ya sanki şöyle bir
+
+307
+01:03:03,000 --> 01:03:04,500
+patlatacak bunu.
+
+308
+01:03:04,920 --> 01:03:09,520
+Ondan sonra kaldığı yere devam edecek gibi de durmuyor değil hani.
+
+309
+01:03:10,300 --> 01:03:13,880
+Zaten biliyorsunuz hani %10'ları gördüysek...
+
+310
+01:03:15,160 --> 01:03:16,700
+Kır tıkır almak lazım.
+
+311
+01:03:20,280 --> 01:03:23,600
+Hadi bir 0.14.54'e...
+
+312
+01:03:26,160 --> 01:03:26,940
+Koyalım mı?
+
+313
+01:03:27,960 --> 01:03:28,720
+Stop.
+
+314
+01:07:34,920 --> 01:08:03,020
+Patlayan mı bir şey oldu?
+
+315
+01:08:04,920 --> 01:08:19,580
+Spotta mı mal alınıyor acaba?
+
+316
+01:09:34,920 --> 01:10:00,920
+bu bize bir macera yaşatacak Arkadaşlar
+
+317
+01:10:00,920 --> 01:10:18,040
+Yani şu an için diyorum bir macera yaşatacak yoksa bu büyük ihtimal gidecek tepes üstü düşer.
+
+318
+01:10:18,040 --> 01:10:21,500
+Şimdi bir macera yaşamanın bir anlamı var mı?
+
+319
+01:10:23,440 --> 01:10:31,300
+Örneğin şu anki para yaklaşık 100-123 dolarlar olarak düşünün bunu.
+
+320
+01:10:31,840 --> 01:10:32,860
+Bu şey değil yani.
+
+321
+01:10:37,860 --> 01:10:39,580
+Az bir para değil yani.
+
+322
+01:10:48,040 --> 01:11:06,800
+S-T-R'ye bağladı bu.
+
+323
+01:11:18,040 --> 01:11:28,540
+%13-14 kazançlar.
+
+324
+01:11:28,540 --> 01:11:35,440
+Hiç affetmem ya.
+
+325
+01:11:48,040 --> 01:12:03,100
+Bence siz de affetmeyin arkadaşlar, bunlar büyük paralardır.
+
+326
+01:12:03,100 --> 01:12:11,440
+Kafasına "stang" diye vuruyoruz, ondan sonra isterse nereye giderse gitsin.
+
+327
+01:12:11,440 --> 01:12:14,600
+Evet, 2x'i geçtik.
+
+328
+01:12:17,040 --> 01:12:20,140
+3156, 84.
+
+329
+01:12:41,440 --> 01:12:57,460
+Evet arkadaşlar bir sonraki fırsatta görüşmek üzere.
+

@@ -1,0 +1,14 @@
+# Dema9 ve 5m.mp4 | Süre: 01:15
+
+Şimdi bir indikatör daha eklemenizi istiyorum.
+İndikatör bölümüne tıklayın.
+Double Ema.
+Bu indikatörü ekleyin.
+Ayarlar bölümüne gidin.
+Ve rengini kendi görebileceğiniz bir renge getirerek çizgisini kalınlaştırın.
+Double Ema'ları biz dönüşlerde, short işlemlerde kullanıyoruz.
+Örneğin M1 alarmından sonra eğer 5 dakikalık grafikte buradaki gibi bir çizgi varsa bunun yönü hala yukarı olabilir.
+O yüzden bekliyoruz ve mum grafiklerin DEMA 9 indikatörünün altına gelmesini bekliyoruz.
+Şu nokta bir short işlem için uygun noktadır.
+Buradan Linreg negatif bölgesinden Mavilim indikatörüne kadar short işlem alınabilir demektir bu.
+DEMA9 indikatörünü özellikle 5 dakikalık grafiklerde M1 botundan sonraki gelen alarmlarla takip edelim.

@@ -40,6 +40,17 @@ test('buildPanelSpec: bot kimliğindeki güvenli olmayan karakterler temizlenir'
   assert.equal(s.url, 'http://localhost:3200/sinyal.html?bot=m1-premium&sym=SOLUSDT');
 });
 
+test('buildPanelSpec: egitim için tekil anahtar, kodlanmış URL ve yol koruması', () => {
+  const e = D.buildPanelSpec('egitim', { file: 'M1 bot ve Cros KASA.mp4', title: 'M1 bot ve Cros KASA' }, 'http://localhost:3200');
+  assert.equal(e.key, 'egitim');
+  assert.equal(e.kind, 'egitim');
+  assert.equal(e.title, 'M1 bot ve Cros KASA');
+  assert.equal(e.url, 'http://localhost:3200/egitim.html?f=M1%20bot%20ve%20Cros%20KASA.mp4');
+  assert.equal(D.buildPanelSpec('egitim', { file: '' }), null);
+  assert.equal(D.buildPanelSpec('egitim', { file: '../server.cjs' }), null);
+  assert.equal(D.buildPanelSpec('egitim', { file: 'alt\\video.mp4' }), null);
+});
+
 console.log(`\n${pass} geçti, ${fail} kaldı`);
 if (fail) process.exit(1);
 console.log('hepsi TAMAM');

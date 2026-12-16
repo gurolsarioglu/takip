@@ -1,0 +1,18 @@
+# v3.mp4 | Süre: 01:30
+
+Bir kripto para için hacim can demektir.
+Hacim olmadan scalping yapılamaz.
+V3 hacim botu bir indikatördür ve en az %8'lik hacim değişikliğini bize bildirir.
+Bu durum coinlerde hareketlenmelere sebep olabilir.
+Buradan gelen alarmlarla birlikte BTC yönünü iyi takip etmemiz gereklidir.
+V3 botu bizim için en az %8 hacim değişikliği olan coinleri bulur ve bize bildirir.
+Bu coinlerin grafiklerini TradingView'da açarak izlememiz ve takibi almamız gereklidir.
+Ayrıca buradaki gibi çok fazla hacim değişiklikleri coin'i derinden sarsabilir.
+Coin'deki hacim değişikliği ile birlikte BTC'nin yönünü aynı anda görmelisiniz.
+Bu durum ancak yaşanarak anlaşılabilen bir durumdur.
+Özellikle %20 ve üzeri hacim değişiklikleri alarmlarını birkaç defa gözlemlemeniz ve test etmeniz gerekiyor.
+Unutmayın bu botlar canlı borsalardan alınan verilerle anlık olarak çalışmaktadır.
+Canlı borsalarda dünyada hiçbir bot al ya da sat sinyali vermez.
+Anlatılan bilgiler ışığında analizinizi kendiniz yapmak zorundasınız.
+Çok fazla hacim değişiklikleri long pozisyonda da olabilir, short pozisyonda da olabilir.
+Bu yüzden Trade and View grafiğini açarak incelemeniz gerekmektedir.

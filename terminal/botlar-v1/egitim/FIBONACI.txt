@@ -1,0 +1,11 @@
+# FIBONACI.mp4 | Süre: 02:18
+
+Yine 3. pencerede 4 saatlik zaman diliminde Udemy eğitiminde de bahsettiğim Fibonacci çizim araçlarıyla bol bol çizim yapmalısınız.
+Ve coin'in destek direnç noktalarından nerelerden dönüp nerelere dokunabileceğini 3. grafikte 4 saatlik zaman aralıklarında bol bol pratik yapmanız gerekiyor.
+Udemy eğitiminde anlatılan Fibonacci ödevlerinizi mutlaka yapın ve sürekli bütün coinlerde zaman buldukça bu çizimleri yaparak bu coinin nerelere dokunup nerelere gidebileceğini 3. penceremizde 4 saatlik zaman dilimlerinde bol bol deneyimleyin.
+Şimdi size Fibonacci ile alakalı sadece günlük grafikte kullanabileceğiniz otomatik bir Fibonacci aracından bahsedeceğim.
+Günlük grafiğe tıklayın ve indikatörler bölümünden Auto Fib Extension'ı ekleyin.
+Otomatik Fibonacci aracı günlük grafiklerde çok daha başarılı çalışmaktadır.
+Diğer zaman aralıklarında manuel olarak bakabilirsiniz ama günlük grafiklerde bu aracı kullanabilirsiniz.
+Listenizden otomatik olarak açıp bu şekilde bir gezintiye çıktığınızda Otofibo aracı size günlükte nerelere dokunabileceğini ya da nerelere coin'in düşebileceği konusunda fikir verecektir.
+Benim kullandığım indikatörlere şöyle genelden bakacak olursak görüntüsü bu şekilde. Siz de buna benzeyen bir görüntüye sahip olabilirsiniz ve unutmayın sürekli indikatör değiştirmek size zarar verecektir. Belli başlı indikatörlere alışın ve onları değiştirmeyin. Çünkü TradingView indikatörlerinden daha önemli indikatörlerimiz var onları ileriki derslerde göreceğiz.

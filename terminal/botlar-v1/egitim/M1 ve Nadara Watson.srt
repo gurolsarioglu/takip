@@ -1,0 +1,20 @@
+1
+00:00:00,000 --> 00:00:11,440
+M1 botundan sonra short işleme girerken bu çift ünlemlilerde buradaki gibi nadarayanın arasının açık olmasına dikkat edin.
+
+2
+00:00:12,140 --> 00:00:16,800
+Bakın burada 5 dakikalık grafikte bizim sr indikatörümüz üstte.
+
+3
+00:00:16,800 --> 00:00:24,800
+1 saatlik grafikte ise linrek orta bandına dayanmış ve ben buradan short işlem aldım.
+
+4
+00:01:30,000 --> 00:01:51,260
+M1 alarmı sonrasında hemen nadaraya Watson mesafesini ölçüyoruz.
+
+5
+00:01:52,100 --> 00:02:01,040
+Bize uygun geldiğinde 5 dakikalığın arası da bu şekilde açıksa short işlemler alınabilir.
+

@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   unit-tests:
-    name: Birim Testleri (12 Paket)
+    name: Birim Testleri (13 Paket)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -51,6 +51,7 @@ jobs:
             db/test-radar.cjs \
             db/test-mtf-matrix.cjs \
             db/test-popout.cjs \
+            db/test-egitim.cjs \
             db/test-terminal-overlays.cjs; do
             echo "=== $t ==="
             node "$t"
@@ -130,8 +131,10 @@ jobs:
             "/terminal.html" \
             "/sinyal.html" \
             "/veri.html" \
+            "/egitim.html" \
             "/api/kasa" \
             "/api/t/izleme" \
+            "/api/t/egitim" \
             "/api/t/cizim?symbol=BTCUSDT" \
             "/api/t/alarm" \
             "/api/t/pozisyon" \

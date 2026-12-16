@@ -3,7 +3,7 @@
 // terminal.cjs içinden /api/t/cizim (GET, POST, DELETE) uçları için çağrılır.
 // Testler: node db/test-drawing.cjs
 
-const TYPES = new Set(['trend', 'arrow', 'measure', 'text', 'long', 'short']);
+const TYPES = new Set(['trend', 'arrow', 'measure', 'text', 'long', 'short', 'fib']);
 const STYLES = new Set(['solid', 'dashed', 'dotted']);
 const IVS = new Set(['1m', '5m', '15m', '1h', '4h', '1d', '1w', '1M']);
 const MAX_PER_SYM = 200;
@@ -60,6 +60,10 @@ function validateItem(raw) {
     out.leverage = Number.isFinite(lev) ? Math.min(125, Math.max(1, lev)) : 10;
     const mg = Number(raw.margin);
     out.margin = Number.isFinite(mg) && mg >= 0 ? Math.min(1e8, Math.round(mg * 100) / 100) : 0;
+  } else if (type === 'fib') {
+    out.extendRight = raw.extendRight === true;
+    out.reverse = raw.reverse === true;
+    out.ext = raw.ext === true;
   }
   return out;
 }

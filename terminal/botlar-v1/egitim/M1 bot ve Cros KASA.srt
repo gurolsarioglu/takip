@@ -1,0 +1,192 @@
+1
+00:00:00,000 --> 00:00:06,220
+İkinci leveldayız. Denize düşmeden yüzme öğrenemezsiniz. Size nasıl scalping yapılır öğreteceğim.
+
+2
+00:00:06,800 --> 00:00:14,400
+50 dolarla cross margin yönetimi çok keyifli. Bu bölümde hem scalping deneyimi hem de swing trade deneyimi edineceksiniz.
+
+3
+00:00:14,980 --> 00:00:19,260
+10 dolar sermayenizi 3 kat karla toplam 40 dolar yaptığınızı düşünüyorum.
+
+4
+00:00:19,760 --> 00:00:23,720
+Yapmadıysanız o bölümü mutlaka bitirin. Bu sizin için çok faydalı olacak.
+
+5
+00:00:23,720 --> 00:00:27,140
+Şimdi 40 dolar olan sermayenizi 50 dolara yükseltin.
+
+6
+00:00:27,420 --> 00:00:30,400
+Ve işlemlere cross margin ile girmenizi istiyorum.
+
+7
+00:00:30,560 --> 00:00:33,500
+Kasanızda sadece 50 dolar olduğundan emin olun.
+
+8
+00:00:33,960 --> 00:00:36,280
+Daha fazla sermaye ile bu bölüme başlamayın.
+
+9
+00:00:36,620 --> 00:00:39,320
+Scalping yapılabilmesi için volatilite olması gerekir.
+
+10
+00:00:39,740 --> 00:00:41,780
+M1Bot scalping için çok gerekli.
+
+11
+00:00:42,380 --> 00:00:44,680
+M1Bot kitapçığını indirin ve okuyun.
+
+12
+00:00:45,080 --> 00:00:52,080
+Gelen alarmlara göre kitapçığa uygun şartlarda olanlarla 1 dolar 10x işlemlere girmenizi istiyorum.
+
+13
+00:00:52,080 --> 00:00:58,400
+Bunu bol bol yapmanızı ve sadece 1 dolar 10x'lerle tekrarlamanızı istiyorum.
+
+14
+00:00:58,940 --> 00:01:03,880
+Yanlış işlem bile olsa alarmlardan sonra hemen işleme girin ve deneyim kazanın.
+
+15
+00:01:04,320 --> 00:01:06,060
+Başka türlü tecrübe edinemezsiniz.
+
+16
+00:01:06,600 --> 00:01:09,940
+YouTube kanalında fazlaca M1 bot örnekleri gösteriyorum.
+
+17
+00:01:10,380 --> 00:01:13,380
+Oradan da takip ederek gözünüzün alışmasını sağlayın.
+
+18
+00:01:22,080 --> 00:01:42,060
+Buradaki gibi %8'leri %10'ları gördüğünüzde de mutlaka işlemden çıkarak bol pratik kazanın.
+
+19
+00:01:42,060 --> 00:01:46,200
+M1 botundan gelen alarmlara bol bol işleme girmenizi istiyorum.
+
+20
+00:01:46,620 --> 00:01:50,920
+Bu bölümde gerekirse 50 dolar sermayenizin tamamını kaybetmenizi istiyorum.
+
+21
+00:01:51,360 --> 00:01:54,600
+Evet yanlış duymadınız 50 doları gerekirse kaybedin.
+
+22
+00:01:55,000 --> 00:01:58,840
+Yeter ki nerede kaybettiğini anla ve bundan ders çıkar.
+
+23
+00:01:59,080 --> 00:02:03,040
+Sonraki bölümlerde 4S ve 4S Sniper bot eğitimini göreceksiniz.
+
+24
+00:02:03,120 --> 00:02:11,040
+Yine 1 dolar 10x'lerle 4S ve 4S Sniper'dan gelen alarmları takip ederek yönü görmeye çalışın.
+
+25
+00:02:11,440 --> 00:02:17,560
+Haftalık ve günlük grafiklerde yükselen trendde miyiz yoksa düşen trendde mi bunu anlamaya çalışın.
+
+26
+00:02:17,620 --> 00:02:19,180
+Bu hemen çok kolay olmayacak.
+
+27
+00:02:19,300 --> 00:02:23,740
+Bu bölümün adı bol pratik ve başarabilmeniz için bol pratik yapmanız lazım.
+
+28
+00:02:23,740 --> 00:02:31,800
+Buradaki alarmlardan içinize sinen coinleri seçip 1 dolar 10x'lerle swing trade bırakmanızı istiyorum.
+
+29
+00:02:31,960 --> 00:02:38,680
+Çünkü bütün büyük traderlar yön görmek için 1 dolar 10x'lerle yön görme işlemleri açarlar.
+
+30
+00:02:38,840 --> 00:02:46,160
+Bazı işlemlerde ekranda gördüğünüz gibi eksi 250 eksi 300 PNL'leri sizin de görmenizi istiyorum.
+
+31
+00:02:46,160 --> 00:02:54,180
+En az %200 eksi PNL gördüğünüzde yine 1 dolar 10x'lerle ekleme yapın ve takip edin.
+
+32
+00:02:54,300 --> 00:03:00,160
+Bu sizin psikolojinizi yönetmeniz ve büyük zaman dilimlerinde işlemlerinizi takip etmeniz için önemli olacaktır.
+
+33
+00:03:00,900 --> 00:03:03,160
+4 saatlik grafiklerde yönleri anlamaya çalışın.
+
+34
+00:03:04,140 --> 00:03:09,760
+4S ve 4S Sniper'dan gelen alarmları analiz ederek 1 dolar 10x'lerle işlemlere girin.
+
+35
+00:03:10,240 --> 00:03:11,740
+Swing Trade deneyimi kazanın.
+
+36
+00:03:11,740 --> 00:03:20,580
+Büyük traderlar 4 saatlik grafiklere göre 1 dolar 10x'lerle işleme bırakırlar ve süreci izlerler.
+
+37
+00:03:21,080 --> 00:03:27,920
+Doğru bir yer geldiğinde de kısa aralıklarda scalping yapıp güzel karlarını alıp çekilirler.
+
+38
+00:03:28,660 --> 00:03:29,880
+Bu bölümün ödevleri
+
+39
+00:03:29,880 --> 00:03:32,400
+M1 botla bol bol işleme girin.
+
+40
+00:03:33,180 --> 00:03:38,620
+Sermayenizin %1 ve %2'leriyle işleme girerek sermaye yönetimini öğrenin.
+
+41
+00:03:38,880 --> 00:03:44,260
+M1 bot sonrasında uyumsuzlukları arayın, yakalayın ve işleme girin.
+
+42
+00:03:45,440 --> 00:03:51,220
+4S ve 4S sniper botlarıyla 1 dolar 10x swing trade deneyimini yaşayın.
+
+43
+00:03:52,540 --> 00:03:59,220
+Swing trade yaparken en az %200-%300 eksileri görün ve sadece bir defa ekleme yapın.
+
+44
+00:03:59,680 --> 00:04:01,160
+İşlemi kurtarmaya çalışın.
+
+45
+00:04:01,640 --> 00:04:04,800
+Vadeli işlemlerde ekleme yapmak bizim son tercihimizdir.
+
+46
+00:04:04,800 --> 00:04:08,600
+Öncelikle işlem terse giderse zararına işlemi kapatırız.
+
+47
+00:04:08,880 --> 00:04:14,040
+Ama burada sizin para ekleme deneyimini ve eksile bekleme deneyimini yaşamanızı istiyorum.
+
+48
+00:04:14,360 --> 00:04:17,480
+Bu sayede kroz kasa deneyimini de yaşamış olacaksınız.
+

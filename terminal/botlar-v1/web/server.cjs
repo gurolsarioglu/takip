@@ -7,6 +7,8 @@ const http = require('node:http');
 const { createFeed } = require('./signal-feed.cjs');
 const { createArchive } = require('./signal-archive.cjs');
 const terminal = require('./terminal.cjs'); // Terminal sayfasının /api/t/* uçları (GOREV-TERMINAL.md)
+const { createEgitim } = require('./egitim.cjs');
+const egitim = createEgitim();
 
 const VERSION = fs.readFileSync(path.join(__dirname, '..', 'VERSION'), 'utf8').trim();
 const ROOT = path.join(__dirname, '..', 'data');
@@ -169,6 +171,7 @@ const send = (res, code, obj) => { res.writeHead(code, { 'content-type': 'applic
 http.createServer((req, res) => {
   try {
     const u = new URL(req.url, 'http://x');
+    if (egitim.handle(req, res, u, { send, readBody })) return;
     if (u.pathname.startsWith('/api/t/') && terminal.handle(req, res, u, { q, send, readBody, log })) return;
     if (u.pathname === '/api/t/signal-archive') {
       if (req.method !== 'GET') return send(res, 405, { error: 'GET gerekli' });

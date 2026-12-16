@@ -6,7 +6,7 @@
 (function () {
   function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
 
-  function buildPanelSpec(kind, { bot = '', label = '', sym = '' } = {}, origin = 'http://localhost:3200') {
+  function buildPanelSpec(kind, { bot = '', label = '', sym = '', file = '', title = '' } = {}, origin = 'http://localhost:3200') {
     const cleanSym = String(sym || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     const base = String(origin || 'http://localhost:3200').replace(/\/+$/, '');
     if (kind === 'sinyal') {
@@ -45,6 +45,20 @@
         fallbackName: 'botlar-veri',
         w: 1120,
         h: 760,
+      };
+    }
+    if (kind === 'egitim') {
+      const cleanFile = String(file || '').trim();
+      if (!cleanFile || cleanFile.includes('/') || cleanFile.includes('\\') || cleanFile.includes('\0') || cleanFile === '.' || cleanFile === '..') return null;
+      const cleanTitle = String(title || '').trim() || cleanFile.replace(/\.[^.]+$/, '');
+      return {
+        key: 'egitim',
+        kind: 'egitim',
+        title: cleanTitle,
+        url: `${base}/egitim.html?f=${encodeURIComponent(cleanFile)}`,
+        fallbackName: 'botlar-egitim',
+        w: 980,
+        h: 580,
       };
     }
     return null;
@@ -101,6 +115,7 @@
         .pip-host[data-count="1"] { overflow: hidden; }
         .pip-col { position: relative; flex: 1 1 360px; min-width: 260px; height: 100%; display: flex; flex-direction: column; border-right: 1px solid #242830; }
         .pip-col[data-kind="veri"] { flex: 2 1 560px; min-width: 260px; }
+        .pip-col[data-kind="egitim"] { flex: 2 1 560px; min-width: 300px; }
         .pip-host[data-count="1"] .pip-col { flex: 1 1 100%; min-width: 0; }
         .pip-col:last-child { border-right: 0; }
         .pip-col.flash { box-shadow: inset 0 0 0 2px #dda479; }
@@ -123,7 +138,8 @@
         const w = win.innerWidth, h = win.innerHeight;
         if (w >= 260 && h >= 240) {
           const onlyVeri = panels.size === 1 && panels.has('veri');
-          store.set(onlyVeri ? 'pipVeriSize' : 'pipSize', { w, h });
+          const onlyEgitim = panels.size === 1 && panels.has('egitim');
+          store.set(onlyVeri ? 'pipVeriSize' : onlyEgitim ? 'pipEgitimSize' : 'pipSize', { w, h });
         }
       };
       win.addEventListener('resize', saveSize);
@@ -138,6 +154,12 @@
       if (!pipWin || pipWin.closed || !hostEl) return;
       const existing = panels.get(spec.key);
       if (existing) {
+        if (existing.spec.url !== spec.url) {
+          existing.spec = spec;
+          existing.iframe.src = spec.url;
+          existing.iframe.title = spec.title;
+          syncTitleAndLayout();
+        }
         existing.wrap.classList.add('flash');
         setTimeout(() => existing.wrap.classList.remove('flash'), 650);
         try { existing.wrap.scrollIntoView({ inline: 'nearest', behavior: 'smooth' }); } catch { }
@@ -164,6 +186,8 @@
       const iframe = doc.createElement('iframe');
       iframe.src = spec.url;
       iframe.title = spec.title;
+      iframe.allow = 'autoplay; fullscreen';
+      iframe.allowFullscreen = true;
       col.append(closeBtn, iframe);
       hostEl.append(col);
       panels.set(spec.key, { spec, wrap: col, iframe });
@@ -202,9 +226,9 @@
         return pipWin;
       }
 
-      const sizeKey = spec.kind === 'veri' ? 'pipVeriSize' : 'pipSize';
+      const sizeKey = spec.kind === 'veri' ? 'pipVeriSize' : spec.kind === 'egitim' ? 'pipEgitimSize' : 'pipSize';
       const saved = store && typeof store.get === 'function' ? store.get(sizeKey, null) : null;
-      const maxW = spec.kind === 'veri' ? 1920 : 1440;
+      const maxW = spec.kind === 'veri' || spec.kind === 'egitim' ? 1920 : 1440;
       const width = saved && Number.isFinite(saved.w) ? clamp(Math.round(saved.w), 280, maxW) : spec.w;
       const height = saved && Number.isFinite(saved.h) ? clamp(Math.round(saved.h), 260, 1200) : spec.h;
 

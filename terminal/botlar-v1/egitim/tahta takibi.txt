@@ -1,0 +1,78 @@
+# tahta takibi.ts | Süre: 07:03
+
+Trading View indikatörlerinden daha önemli indikatörler olduğunu söylemiştim.
+Bugün bunlardan 3 tanesini inceleyeceğiz.
+Öncelikle Order Book'u inceleyelim.
+Order Book, alıcıları ve satıcıları gösteren bir paneldir.
+Panelin hemen üst kısmındaki ayarlar sekmesine tıklayın ve buradaki checkbox'ı işaretleyin.
+Alıcı ve satıcıların oranlarını hemen alt kısımda görebilirsiniz.
+Yine üst sağ taraftaki sekmeye tıklayarak da buradaki ayarlardan en büyük olanına tıklamanızı istiyorum.
+Genel anlamda emir defterimizdeki alıcıları ve satıcıları bu kısımda görebiliyoruz.
+Üst taraftaki yeşil sekmeye tıkladığımızda alıcıları görebiliyoruz.
+Kırmızıya tıkladığımızda da satıcıları görebiliyoruz.
+Burası bir indikatördür.
+Yani 25 dolardan 1.151.000 dolarlık alıcı olduğunu, dolar seviyelerinde ise yaklaşık 200.000 dolarlık da satıcı olduğunu görebiliyoruz.
+Burasını bir indikatör olarak düşünmelisiniz.
+Çünkü buradaki değerler anında yer değiştirebilir ve kullanıcılar hemen buradan vazgeçebilirler.
+Öncelikle birbirine yakın olan aralıkları kontrol etmemiz lazım.
+Yani burada eğer bitcoin seviyesi yükselirken alıcılar daha fazlaysa burada 25 dolar seviyesine kadar coin inebilir.
+Buradaki alıcıları toplayıp yukarı doğru çıkabilir anlamına gelir.
+Az önce saat 12'de söylediklerimi izlediniz ve dinlediniz.
+Şu an saat 24'ü geçmiş durumda ve söylediğim gibi biraz aşağıya düştü ve tekrar toparlanıp yükseldi.
+Fakat order book manipülasyona çok açık bir yerdir.
+Büyük pump grupları buralarda manipülasyonlar yapabilir.
+İsterseniz küçük bir manipülasyonda biz yapalım.
+Sağ tarafta 10x üzerine tıkladığımda pencere açılacak.
+Kaldıraç ayarını yaparken bize maksimum pozisyonun 25.000 dolara kadar açılabileceğini bize gösteriyor.
+X değerini düşürdükçe bu oran daha da artacaktır.
+Örneğin 2x'de 1 milyon dolara kadar işlem yapılabiliyormuş bu coin'de.
+Biz 10x'de 25 bin doları görelim.
+Şimdi 32 değerine bakmanızı istiyorum.
+374 dolarlık bir emir var.
+Limite geliyorum.
+32'den 25 bin dolarlık bir short işlem verdiğimde
+Ve bakın tahtada benim verdiğim emir hemen görünüyor.
+Siz de bu şekilde order book seviyeleri düşük olan coinleri bulup bu tahtada verdiğiniz emirleri görebilirsiniz.
+Eğer büyük bir kullanıcı kitlesine sahip olursanız binlerce kişiyi bu kısma emir verdirerek burayı milyonlarca dolar seviyesine kadar çok kolay çıkarabilirsiniz.
+Ve artık siz de bu işin manipülasyoncusu olmuş olursunuz.
+Buralara verilen emirler anında yer değiştirebilir, kötü amaçlı olarak emir verilmiş olabilir.
+Biz burayı sadece nerede alıcıların olduğuna bakıyoruz, satıcılar daha düşükse bunun long ihtimali olabileceğini hesaplayabiliyoruz.
+Ya da işleme girdikten sonra yüklü bir şekilde satıcıları görüyorsanız o kısımdan coin dönebilir.
+Burayı da bir indikatör olarak kullanmamız gerekiyor.
+Fakat şu anda baktığımız order book sadece Binance Futures borsasının order bookudur.
+Yani bu işin spot tarafı var bu coin başka borsalarda da listeleniyor.
+O yüzden bu coin ile alakalı tüm alıcılar satıcılar bu kısımda değiller.
+Bunun da bilinciyle bu kısmı indikatör olarak kullanabiliriz.
+Şimdi 32 dolara verdiğim emri iptal ettiğimde tekrar yerine gelecektir.
+Siz de bu şekilde Order Book'ta kendi emirleriniz nasıl göründüğünü test edebilirsiniz.
+Bir diğer indikatörümüz ise Coin Glass verileri.
+Bu konu gerçekten çok önemli ve çok keyifli.
+Burayı ihmal etmeyin sürekli her işlemde kontrol etmeye çalışın.
+Coinglass.com'a giriyoruz.
+Likidasyon bölümünden Likidasyon Heatmap'i tıklıyoruz.
+Hemen alt tarafta açılır bir menü göreceksiniz.
+Buraya tıkladığınızda ilgilendiğiniz coin'in ismini yazarak hangi borsada olduğunu bulun ve ona tıklayın.
+Standart olarak 24 saatlik açılır siz bunu 12 saate indirebilirsiniz.
+Buradaki renklerin anlamları şu şekilde.
+Sarı renkli olanlar likidasyonun daha fazla olduğunu gösterirken daha koyu renktekiler likidasyonun daha az seviyede olduğunu bize gösterir.
+Unutmayın coin'ler her zaman şunu yapmak ister.
+Eğer likidasyon fazlaysa buradaki yerleri patlatmak isterler.
+Şu anda bu coin'in Binance Futures borsasında 27 seviyelerinde likidasyonun daha fazla olduğunu görebiliyoruz.
+Yani coin eğer bitcoin de izin verirse bu coin yukarı doğru çıkarak burayı likide etmeye çalışacaktır.
+Yine ilgilendiğiniz coin'in diğer borsalardaki durumuna da bakmak zorundasınız.
+Örneğin ağır coin Bybit borsasında ve OKEX borsasında listeleniyor.
+Buralardaki durumuna da bakalım.
+Bybit borsasında ise 27 seviyesinin daha yükseğinde likidasyon seviyesini görebiliyoruz.
+Eğer bu likidasyonlar artarsa coin şu anki bulunduğu yerden likidasyon seviyelerine kadar yükselebilir ya da tam tersi.
+Eğer likidasyon seviyeleri daha aşağıdaysa bu coin oralara kadar inebilir anlamına gelir.
+Coin Glass likidasyon heatmap kısmını da indikatör olarak kullanıyoruz.
+Buraları da takip edelim.
+İşlemlere girdiğimizde likidasyon seviyelerinin nerelerde olduğunu gözlemleyelim.
+Bir sonraki kullanacağımız indikatörümüz ise Binance duyurular.
+Bu duyuruları biz Trader Club botları içerisine koyduk.
+Bizim için önemli olan delistleri ya da yeni listelenen kripto paraları bizim telegram botuna çekerek daha kolay ulaşılmasını sağladık.
+Buralara gelen alarmları dikkatlice bakın.
+Hangi coin delist edilecekse o coinlerde işlem yapmamaya özen gösterin.
+Çünkü her zaman delist edilecek coinlerin fiyatı düşeceği ya da yükseleceği anlamına gelmez.
+her an alım-satım çiftlerinden kaldırılabilir ve zarar edebilirsiniz.
+Buralardan da Minus duyurular botumuzunu kullanarak piyasayı daha iyi takip etmeye çalışın.

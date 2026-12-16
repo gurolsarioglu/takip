@@ -1,0 +1,304 @@
+1
+00:00:00,000 --> 00:00:04,160
+Trading View indikatörlerinden daha önemli indikatörler olduğunu söylemiştim.
+
+2
+00:00:04,680 --> 00:00:07,360
+Bugün bunlardan 3 tanesini inceleyeceğiz.
+
+3
+00:00:07,960 --> 00:00:10,120
+Öncelikle Order Book'u inceleyelim.
+
+4
+00:00:10,460 --> 00:00:14,720
+Order Book, alıcıları ve satıcıları gösteren bir paneldir.
+
+5
+00:00:14,980 --> 00:00:21,280
+Panelin hemen üst kısmındaki ayarlar sekmesine tıklayın ve buradaki checkbox'ı işaretleyin.
+
+6
+00:00:21,500 --> 00:00:24,860
+Alıcı ve satıcıların oranlarını hemen alt kısımda görebilirsiniz.
+
+7
+00:00:24,860 --> 00:00:32,440
+Yine üst sağ taraftaki sekmeye tıklayarak da buradaki ayarlardan en büyük olanına tıklamanızı istiyorum.
+
+8
+00:00:32,780 --> 00:00:37,380
+Genel anlamda emir defterimizdeki alıcıları ve satıcıları bu kısımda görebiliyoruz.
+
+9
+00:00:37,680 --> 00:00:41,840
+Üst taraftaki yeşil sekmeye tıkladığımızda alıcıları görebiliyoruz.
+
+10
+00:00:42,220 --> 00:00:45,520
+Kırmızıya tıkladığımızda da satıcıları görebiliyoruz.
+
+11
+00:00:46,120 --> 00:00:47,380
+Burası bir indikatördür.
+
+12
+00:00:47,380 --> 00:00:59,140
+Yani 25 dolardan 1.151.000 dolarlık alıcı olduğunu, dolar seviyelerinde ise yaklaşık 200.000 dolarlık da satıcı olduğunu görebiliyoruz.
+
+13
+00:00:59,560 --> 00:01:01,960
+Burasını bir indikatör olarak düşünmelisiniz.
+
+14
+00:01:02,320 --> 00:01:08,620
+Çünkü buradaki değerler anında yer değiştirebilir ve kullanıcılar hemen buradan vazgeçebilirler.
+
+15
+00:01:09,060 --> 00:01:13,140
+Öncelikle birbirine yakın olan aralıkları kontrol etmemiz lazım.
+
+16
+00:01:13,140 --> 00:01:22,920
+Yani burada eğer bitcoin seviyesi yükselirken alıcılar daha fazlaysa burada 25 dolar seviyesine kadar coin inebilir.
+
+17
+00:01:23,420 --> 00:01:27,640
+Buradaki alıcıları toplayıp yukarı doğru çıkabilir anlamına gelir.
+
+18
+00:01:28,860 --> 00:01:33,800
+Az önce saat 12'de söylediklerimi izlediniz ve dinlediniz.
+
+19
+00:01:34,380 --> 00:01:42,880
+Şu an saat 24'ü geçmiş durumda ve söylediğim gibi biraz aşağıya düştü ve tekrar toparlanıp yükseldi.
+
+20
+00:01:43,140 --> 00:01:46,700
+Fakat order book manipülasyona çok açık bir yerdir.
+
+21
+00:01:47,080 --> 00:01:50,140
+Büyük pump grupları buralarda manipülasyonlar yapabilir.
+
+22
+00:01:50,560 --> 00:01:53,200
+İsterseniz küçük bir manipülasyonda biz yapalım.
+
+23
+00:01:53,600 --> 00:01:57,160
+Sağ tarafta 10x üzerine tıkladığımda pencere açılacak.
+
+24
+00:01:57,480 --> 00:02:05,240
+Kaldıraç ayarını yaparken bize maksimum pozisyonun 25.000 dolara kadar açılabileceğini bize gösteriyor.
+
+25
+00:02:05,620 --> 00:02:09,420
+X değerini düşürdükçe bu oran daha da artacaktır.
+
+26
+00:02:11,860 --> 00:02:17,860
+Örneğin 2x'de 1 milyon dolara kadar işlem yapılabiliyormuş bu coin'de.
+
+27
+00:02:18,220 --> 00:02:21,800
+Biz 10x'de 25 bin doları görelim.
+
+28
+00:02:23,640 --> 00:02:26,680
+Şimdi 32 değerine bakmanızı istiyorum.
+
+29
+00:02:27,420 --> 00:02:30,960
+374 dolarlık bir emir var.
+
+30
+00:02:31,420 --> 00:02:32,240
+Limite geliyorum.
+
+31
+00:02:34,060 --> 00:02:41,200
+32'den 25 bin dolarlık bir short işlem verdiğimde
+
+32
+00:02:41,200 --> 00:02:45,220
+Ve bakın tahtada benim verdiğim emir hemen görünüyor.
+
+33
+00:02:45,960 --> 00:02:54,460
+Siz de bu şekilde order book seviyeleri düşük olan coinleri bulup bu tahtada verdiğiniz emirleri görebilirsiniz.
+
+34
+00:02:54,460 --> 00:03:06,160
+Eğer büyük bir kullanıcı kitlesine sahip olursanız binlerce kişiyi bu kısma emir verdirerek burayı milyonlarca dolar seviyesine kadar çok kolay çıkarabilirsiniz.
+
+35
+00:03:06,540 --> 00:03:10,940
+Ve artık siz de bu işin manipülasyoncusu olmuş olursunuz.
+
+36
+00:03:11,200 --> 00:03:17,140
+Buralara verilen emirler anında yer değiştirebilir, kötü amaçlı olarak emir verilmiş olabilir.
+
+37
+00:03:17,720 --> 00:03:27,540
+Biz burayı sadece nerede alıcıların olduğuna bakıyoruz, satıcılar daha düşükse bunun long ihtimali olabileceğini hesaplayabiliyoruz.
+
+38
+00:03:27,860 --> 00:03:34,840
+Ya da işleme girdikten sonra yüklü bir şekilde satıcıları görüyorsanız o kısımdan coin dönebilir.
+
+39
+00:03:35,280 --> 00:03:38,180
+Burayı da bir indikatör olarak kullanmamız gerekiyor.
+
+40
+00:03:38,180 --> 00:03:44,340
+Fakat şu anda baktığımız order book sadece Binance Futures borsasının order bookudur.
+
+41
+00:03:44,680 --> 00:03:49,420
+Yani bu işin spot tarafı var bu coin başka borsalarda da listeleniyor.
+
+42
+00:03:49,860 --> 00:03:55,180
+O yüzden bu coin ile alakalı tüm alıcılar satıcılar bu kısımda değiller.
+
+43
+00:03:55,800 --> 00:04:00,380
+Bunun da bilinciyle bu kısmı indikatör olarak kullanabiliriz.
+
+44
+00:04:00,640 --> 00:04:04,980
+Şimdi 32 dolara verdiğim emri iptal ettiğimde tekrar yerine gelecektir.
+
+45
+00:04:06,020 --> 00:04:12,860
+Siz de bu şekilde Order Book'ta kendi emirleriniz nasıl göründüğünü test edebilirsiniz.
+
+46
+00:04:13,180 --> 00:04:16,380
+Bir diğer indikatörümüz ise Coin Glass verileri.
+
+47
+00:04:17,020 --> 00:04:19,440
+Bu konu gerçekten çok önemli ve çok keyifli.
+
+48
+00:04:19,920 --> 00:04:24,340
+Burayı ihmal etmeyin sürekli her işlemde kontrol etmeye çalışın.
+
+49
+00:04:24,660 --> 00:04:26,860
+Coinglass.com'a giriyoruz.
+
+50
+00:04:27,360 --> 00:04:30,980
+Likidasyon bölümünden Likidasyon Heatmap'i tıklıyoruz.
+
+51
+00:04:32,840 --> 00:04:35,040
+Hemen alt tarafta açılır bir menü göreceksiniz.
+
+52
+00:04:35,040 --> 00:04:42,400
+Buraya tıkladığınızda ilgilendiğiniz coin'in ismini yazarak hangi borsada olduğunu bulun ve ona tıklayın.
+
+53
+00:04:42,580 --> 00:04:47,440
+Standart olarak 24 saatlik açılır siz bunu 12 saate indirebilirsiniz.
+
+54
+00:04:47,900 --> 00:04:50,320
+Buradaki renklerin anlamları şu şekilde.
+
+55
+00:04:51,040 --> 00:05:00,560
+Sarı renkli olanlar likidasyonun daha fazla olduğunu gösterirken daha koyu renktekiler likidasyonun daha az seviyede olduğunu bize gösterir.
+
+56
+00:05:00,900 --> 00:05:03,260
+Unutmayın coin'ler her zaman şunu yapmak ister.
+
+57
+00:05:03,260 --> 00:05:08,200
+Eğer likidasyon fazlaysa buradaki yerleri patlatmak isterler.
+
+58
+00:05:08,460 --> 00:05:15,340
+Şu anda bu coin'in Binance Futures borsasında 27 seviyelerinde likidasyonun daha fazla olduğunu görebiliyoruz.
+
+59
+00:05:15,640 --> 00:05:22,940
+Yani coin eğer bitcoin de izin verirse bu coin yukarı doğru çıkarak burayı likide etmeye çalışacaktır.
+
+60
+00:05:23,280 --> 00:05:28,160
+Yine ilgilendiğiniz coin'in diğer borsalardaki durumuna da bakmak zorundasınız.
+
+61
+00:05:28,360 --> 00:05:34,940
+Örneğin ağır coin Bybit borsasında ve OKEX borsasında listeleniyor.
+
+62
+00:05:35,180 --> 00:05:36,600
+Buralardaki durumuna da bakalım.
+
+63
+00:05:37,120 --> 00:05:43,140
+Bybit borsasında ise 27 seviyesinin daha yükseğinde likidasyon seviyesini görebiliyoruz.
+
+64
+00:05:43,520 --> 00:05:52,920
+Eğer bu likidasyonlar artarsa coin şu anki bulunduğu yerden likidasyon seviyelerine kadar yükselebilir ya da tam tersi.
+
+65
+00:05:52,920 --> 00:05:59,780
+Eğer likidasyon seviyeleri daha aşağıdaysa bu coin oralara kadar inebilir anlamına gelir.
+
+66
+00:06:00,120 --> 00:06:05,040
+Coin Glass likidasyon heatmap kısmını da indikatör olarak kullanıyoruz.
+
+67
+00:06:05,540 --> 00:06:06,920
+Buraları da takip edelim.
+
+68
+00:06:07,200 --> 00:06:12,360
+İşlemlere girdiğimizde likidasyon seviyelerinin nerelerde olduğunu gözlemleyelim.
+
+69
+00:06:12,760 --> 00:06:17,200
+Bir sonraki kullanacağımız indikatörümüz ise Binance duyurular.
+
+70
+00:06:17,580 --> 00:06:21,200
+Bu duyuruları biz Trader Club botları içerisine koyduk.
+
+71
+00:06:21,200 --> 00:06:31,320
+Bizim için önemli olan delistleri ya da yeni listelenen kripto paraları bizim telegram botuna çekerek daha kolay ulaşılmasını sağladık.
+
+72
+00:06:31,840 --> 00:06:34,640
+Buralara gelen alarmları dikkatlice bakın.
+
+73
+00:06:35,080 --> 00:06:40,260
+Hangi coin delist edilecekse o coinlerde işlem yapmamaya özen gösterin.
+
+74
+00:06:40,540 --> 00:06:47,120
+Çünkü her zaman delist edilecek coinlerin fiyatı düşeceği ya da yükseleceği anlamına gelmez.
+
+75
+00:06:47,120 --> 00:06:51,720
+her an alım-satım çiftlerinden kaldırılabilir ve zarar edebilirsiniz.
+
+76
+00:06:52,160 --> 00:06:58,220
+Buralardan da Minus duyurular botumuzunu kullanarak piyasayı daha iyi takip etmeye çalışın.
+

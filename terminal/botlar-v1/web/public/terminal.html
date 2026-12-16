@@ -53,6 +53,7 @@
       <div class="lh" id="lh" role="group" aria-label="Sıralama"></div>
       <div class="wl" id="wl"></div>
     </section>
+    <details class="egitim-box" id="egitim-box"><summary class="rail-head">Eğitim<span class="egitim-cnt" id="egitimCnt"></span></summary><div class="egitim-list" id="egitimList"><p class="egitim-empty">Yükleniyor…</p></div></details>
     <details class="mtf-box" id="mtf-box" open><summary class="rail-head">MTF Matrisi<span class="mtf-sum" id="mtfSum"></span></summary><div class="mtf-wrap" id="mtfGrid"></div></details>
     <details class="market-summary" id="market-summary" open><summary class="rail-head">Piyasa özeti</summary><div class="oz" id="oz"></div></details>
     <details class="signals-box" id="signals-box" open>
@@ -1358,7 +1359,11 @@ $('#sugg').addEventListener('mousedown', e => { const d = e.target.closest('[dat
 
 // ---------- Adres çubuksuz bağımsız pencereler (Chrome Document PiP + popup yedeği): Coin kartı (/kart.html) + Bot sinyalleri (/sinyal.html) ----------
 const cardBus = (() => { try { return new BroadcastChannel('v1-terminal'); } catch (e) { return null; } })();
-if (cardBus) cardBus.onmessage = e => { if (e.data && e.data.selectSym) select(e.data.selectSym); };
+if (cardBus) cardBus.onmessage = e => {
+  if (e.data && e.data.selectSym) select(e.data.selectSym);
+  if (e.data && e.data.egitimUpdated) loadEgitim();
+};
+window.addEventListener('storage', e => { if (e.key === 'v1.t.egitimSync') loadEgitim(); });
 POPOUT = globalThis.TerminalPopoutDock ? globalThis.TerminalPopoutDock.create({ store }) : null;
 function openCardWin() {
   if (!S.sym) return;
@@ -1380,6 +1385,37 @@ function openVeriWin(sym) {
   if (!win) {
     const el = $('#aerr');
     if (el) el.textContent = 'Veri penceresi tarayıcı tarafından engellendi; açılır pencerelere izin verin.';
+  }
+}
+let activeEgitimFile = '';
+function openEgitimWin(file, title) {
+  if (!file) return;
+  activeEgitimFile = file;
+  document.querySelectorAll('#egitimList .egitim-item').forEach(b => b.classList.toggle('on', b.dataset.file === file));
+  if (POPOUT) { POPOUT.open('egitim', { file, title }); return; }
+  const win = window.open(`/egitim.html?f=${encodeURIComponent(file)}`, 'botlar-egitim', 'popup=yes,resizable=yes,width=980,height=580');
+  if (!win) {
+    const el = $('#aerr');
+    if (el) el.textContent = 'Eğitim penceresi tarayıcı tarafından engellendi; açılır pencerelere izin verin.';
+  }
+}
+async function loadEgitim() {
+  const listEl = $('#egitimList'), cntEl = $('#egitimCnt');
+  if (!listEl) return;
+  try {
+    const res = await api('/api/t/egitim');
+    const vids = Array.isArray(res?.videos) ? res.videos : [];
+    const doneCnt = vids.filter(v => v.watched).length;
+    if (cntEl) cntEl.textContent = vids.length ? (doneCnt ? `${doneCnt}/${vids.length}` : String(vids.length)) : '';
+    if (!vids.length) {
+      listEl.innerHTML = '<p class="egitim-empty">Eğitim klasöründe video yok.</p>';
+      return;
+    }
+    listEl.innerHTML = vids.map(v =>
+      `<button type="button" class="egitim-item${v.name === activeEgitimFile ? ' on' : ''}${v.watched ? ' watched' : ''}" data-file="${esc(v.name)}" data-title="${esc(v.title)}" title="${esc(v.name)}${v.watched ? ' · İzlendi' : ''}"><span class="ep" aria-hidden="true">${v.watched ? '✓' : '▶'}</span><span class="en">${esc(v.title)}</span>${v.hasUserNote ? '<span class="un" title="Kendi notun var">✎</span>' : ''}</button>`
+    ).join('');
+  } catch (e) {
+    listEl.innerHTML = `<p class="egitim-empty">Videolar alınamadı: ${esc(errText(e))}</p>`;
   }
 }
 // ---------- Coin seçimi ve yoklama ----------
@@ -1469,6 +1505,17 @@ function renderMtf() {
 $('#themeBtn')?.addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'black' ? 'dark' : 'black'));
 buildPanes(); buildOi(); renderLay(); applyCols();
 {
+  const egBox = $('#egitim-box');
+  if (egBox) {
+    egBox.open = store.get('egitimOpen', false) === true;
+    egBox.addEventListener('toggle', () => { store.set('egitimOpen', egBox.open); if (egBox.open) loadEgitim(); });
+  }
+  $('#egitimList')?.addEventListener('click', e => {
+    const b = e.target.closest('.egitim-item');
+    if (!b) return;
+    openEgitimWin(b.dataset.file, b.dataset.title);
+  });
+  loadEgitim();
   const mtfBox = $('#mtf-box');
   if (mtfBox) {
     mtfBox.open = store.get('mtfOpen', true) !== false;

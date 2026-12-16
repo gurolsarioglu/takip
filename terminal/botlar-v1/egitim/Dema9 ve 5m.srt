@@ -1,0 +1,48 @@
+1
+00:00:00,000 --> 00:00:02,720
+Şimdi bir indikatör daha eklemenizi istiyorum.
+
+2
+00:00:03,360 --> 00:00:05,040
+İndikatör bölümüne tıklayın.
+
+3
+00:00:05,560 --> 00:00:06,460
+Double Ema.
+
+4
+00:00:08,580 --> 00:00:10,240
+Bu indikatörü ekleyin.
+
+5
+00:00:11,820 --> 00:00:13,080
+Ayarlar bölümüne gidin.
+
+6
+00:00:15,200 --> 00:00:21,080
+Ve rengini kendi görebileceğiniz bir renge getirerek çizgisini kalınlaştırın.
+
+7
+00:00:23,700 --> 00:00:28,080
+Double Ema'ları biz dönüşlerde, short işlemlerde kullanıyoruz.
+
+8
+00:00:29,180 --> 00:00:38,320
+Örneğin M1 alarmından sonra eğer 5 dakikalık grafikte buradaki gibi bir çizgi varsa bunun yönü hala yukarı olabilir.
+
+9
+00:00:38,800 --> 00:00:46,900
+O yüzden bekliyoruz ve mum grafiklerin DEMA 9 indikatörünün altına gelmesini bekliyoruz.
+
+10
+00:00:46,900 --> 00:00:51,060
+Şu nokta bir short işlem için uygun noktadır.
+
+11
+00:00:51,460 --> 00:01:00,340
+Buradan Linreg negatif bölgesinden Mavilim indikatörüne kadar short işlem alınabilir demektir bu.
+
+12
+00:01:00,340 --> 00:01:10,240
+DEMA9 indikatörünü özellikle 5 dakikalık grafiklerde M1 botundan sonraki gelen alarmlarla takip edelim.
+
