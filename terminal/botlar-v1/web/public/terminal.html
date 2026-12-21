@@ -439,6 +439,8 @@ class Chart {
     const INDON = PL.length > 0, pb = plotH - PH.reduce((a, b) => a + b, 0), PT = []; { let y = pb; for (const h of PH) { PT.push(y); y += h; } }
     const top1 = 8, bot1 = K ? Math.round(pb * 0.82) - 4 : Math.round(plotH * 0.6), top2 = K ? Math.round(pb * 0.82) + 2 : Math.round(plotH * 0.66), bot2 = pb - 1;
     const T0 = this.tc || {};
+    const HA = K && T0.ha ? this.indicators.get('ha') : null;
+    const MF = K && T0.mflow ? this.indicators.get('mflow') : null;
     const NW = K && T0.nw ? this.indicators.get('nw') : null;
     const MV = K && T0.mavw ? this.indicators.get('mavw') : null;
     const LRC = K && T0.lrc ? this.indicators.get('lrc') : null;
@@ -448,6 +450,7 @@ class Chart {
       const r = d[i];
       if (K) {
         if (r[3] < lo) lo = r[3]; if (r[2] > hi) hi = r[2]; if (r[5] > vmax) vmax = r[5];
+        if (HA) { if (HA.low[i] < lo) lo = HA.low[i]; if (HA.high[i] > hi) hi = HA.high[i]; }
         if (NW) { if (isN(NW.lower[i]) && NW.lower[i] < lo) lo = NW.lower[i]; if (isN(NW.upper[i]) && NW.upper[i] > hi) hi = NW.upper[i]; }
         if (MV && isN(MV.mavw[i])) { if (MV.mavw[i] < lo) lo = MV.mavw[i]; if (MV.mavw[i] > hi) hi = MV.mavw[i]; }
         if (PM) { if (isN(PM.pmax[i])) { if (PM.pmax[i] < lo) lo = PM.pmax[i]; if (PM.pmax[i] > hi) hi = PM.pmax[i]; } if (isN(PM.mavg[i])) { if (PM.mavg[i] < lo) lo = PM.mavg[i]; if (PM.mavg[i] > hi) hi = PM.mavg[i]; } }
@@ -562,9 +565,45 @@ class Chart {
     if (K) {
       for (const up of [true, false]) {
         const col = up ? COL.up : COL.dn; c.strokeStyle = col; c.fillStyle = col; c.beginPath();
-        for (let i = i0; i < i1; i++) { const r = d[i]; if ((r[4] >= r[1]) !== up) continue; const x = Math.round(X(i)) + 0.5; c.moveTo(x, Math.round(Y(r[2]))); c.lineTo(x, Math.round(Y(r[3])) + 1); }
+        for (let i = i0; i < i1; i++) {
+          const r = d[i], o = HA ? HA.open[i] : r[1], h = HA ? HA.high[i] : r[2], l = HA ? HA.low[i] : r[3], cl = HA ? HA.close[i] : r[4];
+          if ((cl >= o) !== up) continue;
+          const x = Math.round(X(i)) + 0.5; c.moveTo(x, Math.round(Y(h))); c.lineTo(x, Math.round(Y(l)) + 1);
+        }
         c.stroke();
-        if (bw >= 2.5) { c.beginPath(); for (let i = i0; i < i1; i++) { const r = d[i]; if ((r[4] >= r[1]) !== up) continue; const x = X(i), y1 = Y(Math.max(r[1], r[4])), y2 = Y(Math.min(r[1], r[4])); c.rect(Math.round(x - bw / 2), Math.round(y1), Math.max(1, Math.round(bw)), Math.max(1, Math.round(y2 - y1))); } c.fill(); }
+        if (bw >= 2.5) {
+          c.beginPath();
+          for (let i = i0; i < i1; i++) {
+            const r = d[i], o = HA ? HA.open[i] : r[1], cl = HA ? HA.close[i] : r[4];
+            if ((cl >= o) !== up) continue;
+            const x = X(i), y1 = Y(Math.max(o, cl)), y2 = Y(Math.min(o, cl));
+            c.rect(Math.round(x - bw / 2), Math.round(y1), Math.max(1, Math.round(bw)), Math.max(1, Math.round(y2 - y1)));
+          }
+          c.fill();
+        }
+      }
+      // Mum İçi Akış: yalnız ≥2× hacim + ≥%55 ters akışta dış çerçeve fiyat yönü (kırmızı/yeşil), iç kısım oran kadar altın sarı (#fbbf24)
+      if (MF && bw >= 2.5) {
+        for (let i = i0; i < i1; i++) {
+          const dv = MF.div[i]; if (dv !== 2 && dv !== -2) continue;
+          const r = d[i], o = HA ? HA.open[i] : r[1], cl = HA ? HA.close[i] : r[4];
+          const buyDom = dv > 0, bp = MF.buyPct[i];
+          const ratio = isN(bp) ? clamp((buyDom ? bp : 100 - bp) / 100, 0.25, 1) : 0.6;
+          const rx = Math.round(X(i) - bw / 2), rw = Math.max(2, Math.round(bw));
+          const ry = Math.round(Y(Math.max(o, cl))), rh = Math.max(4, Math.round(Y(Math.min(o, cl)) - ry));
+          const ins = rw >= 4 ? 1 : 0;
+          const innerH = Math.max(2, rh - ins * 2), innerW = Math.max(1, rw - ins * 2);
+          const fillH = Math.max(2, Math.round(innerH * ratio));
+          // Kırmızı mumda alış baskın → alttan yukarı sarı; yeşil mumda satış baskın → üstten aşağı sarı
+          const fy = buyDom ? (ry + rh - ins - fillH) : (ry + ins);
+          c.fillStyle = '#fbbf24';
+          c.fillRect(rx + ins, fy, innerW, fillH);
+          // Dış çerçeve her zaman gerçek fiyat yönü renginde (yeşil/kırmızı)
+          c.strokeStyle = cl >= o ? COL.up : COL.dn;
+          c.lineWidth = 1.25;
+          c.strokeRect(rx + 0.5, ry + 0.5, Math.max(1, rw - 1), Math.max(1, rh - 1));
+          c.lineWidth = 1;
+        }
       }
     } else {
       c.beginPath(); let started = false, fx = 0, lx = 0;
@@ -605,7 +644,28 @@ class Chart {
     if (TCON && T.dema) { c.save(); c.beginPath(); c.rect(0, 0, plotW, bot1 + 3); c.clip(); c.lineWidth = 2.6; c.lineJoin = 'round'; ln(I.dema, '#facc15'); c.lineWidth = 1; c.restore(); }
     // mum altı/üstü işaretler üst üste binmesin: slot() her mum için sıradaki boş yeri verir
     c.save(); c.beginPath(); c.rect(0, 0, plotW, bot1 + 3); c.clip();
-    const stk = new Map(), slot = (idx, below, h) => { const key = idx * 2 + (below ? 1 : 0), o = stk.get(key) || 0, r = d[idx]; stk.set(key, o + h); const raw = below ? Y(r[3]) + 5 + o + h / 2 : Y(r[2]) - 5 - o - h / 2; return yManual ? raw : (below ? Math.min(bot1 + 2, raw) : Math.max(top1, raw)); };
+    const stk = new Map(), slot = (idx, below, h) => { const key = idx * 2 + (below ? 1 : 0), o = stk.get(key) || 0, r = d[idx]; stk.set(key, o + h); const hiP = HA ? Math.max(r[2], HA.high[idx]) : r[2], loP = HA ? Math.min(r[3], HA.low[idx]) : r[3]; const raw = below ? Y(loP) + 5 + o + h / 2 : Y(hiP) - 5 - o - h / 2; return yManual ? raw : (below ? Math.min(bot1 + 2, raw) : Math.max(top1, raw)); };
+    // Mum İçi Akış: güçlü (≥2× hacim) ters akış sarı elmas işareti + hover ipucu (kısa gövdeli doji/çekiç mumlarda da görünür)
+    if (MF) for (let i = i0; i < i1; i++) {
+      const dv = MF.div[i]; if (dv !== 2 && dv !== -2) continue;
+      const up = dv > 0, x = X(i), t = d[i][0], y = slot(i, up, 11);
+      const bp = MF.buyPct[i], dl = MF.delta[i], vr = MF.volRatio[i];
+      c.fillStyle = '#fbbf24';
+      c.beginPath();
+      c.moveTo(x, y - 4); c.lineTo(x + 4, y); c.lineTo(x, y + 4); c.lineTo(x - 4, y);
+      c.closePath(); c.fill();
+      c.strokeStyle = up ? COL.up : COL.dn; c.lineWidth = 1.1; c.stroke(); c.lineWidth = 1;
+      const sgn = dl >= 0 ? '+' : '−';
+      this.hits.push({
+        x, y,
+        items: [{
+          dir: up ? 'up' : 'down',
+          name: up ? 'Güçlü Gizli Alım' : 'Güçlü Gizli Satış',
+          strategy: `Alış %${bp.toFixed(0)} · ${vr.toFixed(1)}× hacim · Δ ${sgn}$${fmtBig(Math.abs(dl))}`,
+          t,
+        }],
+      });
+    }
     // Nadaraya-Watson taşma işaretleri: üst bantta kırmızı ▼, alt bantta yeşil ▲
     if (NW) for (let i = i0; i < i1; i++) {
       const m = NW.marks[i]; if (!m) continue;
@@ -783,7 +843,7 @@ class Chart {
     if (L < -2 && this.oldDone && K) this.text('daha eski veri yok', Math.max(4, X(0) - barW / 2 - 4), (top1 + bot1) / 2, COL.mut, 'right');
     // başlık okuması
     const r = d[hov >= 0 ? hov : n - 1];
-    if (K) { const ch = r[1] ? (r[4] / r[1] - 1) * 100 : null; const bi = hov >= 0 ? hov : n - 1; this.info(`<span>${fmtT(r[0], this.iv, true)}</span> A <b>${fmtPx(r[1])}</b> Y <b>${fmtPx(r[2])}</b> D <b>${fmtPx(r[3])}</b> K <b>${fmtPx(r[4])}</b> <span class="${pcls(ch)}">${fmtPct(ch)}</span> H <b>$${fmtBig(r[5])}</b>${(() => { let extra = ''; const dm = this.tc && this.tc.dema ? this.indicators.get('dema') : null, v = dm && dm.dema[bi]; if (isN(v)) extra += ` <span style="color:#facc15">DEMA ${fmtPx(v)}</span>`; const nw = this.tc && this.tc.nw ? this.indicators.get('nw') : null; if (nw && isN(nw.upper[bi]) && isN(nw.lower[bi])) extra += ` <span style="color:#089981">NW ${fmtPx(nw.upper[bi])}</span><span style="color:var(--mut)">/</span><span style="color:#f23645">${fmtPx(nw.lower[bi])}</span>`; const mv = this.tc && this.tc.mavw ? this.indicators.get('mavw') : null; if (mv && isN(mv.mavw[bi])) { const mc = mv.dir[bi] > 0 ? '#2196f3' : mv.dir[bi] < 0 ? '#f23645' : '#ffeb3b'; extra += ` <span style="color:${mc}">MAVW ${fmtPx(mv.mavw[bi])}</span>`; } const lrc = this.tc && this.tc.lrc ? this.indicators.get('lrc') : null; if (lrc && lrc.valid) extra += ` <span style="color:#60a5fa">LRC R:${lrc.pearsonR.toFixed(2)}</span>`; const pm = this.tc && this.tc.pmax ? this.indicators.get('pmax') : null; if (pm && isN(pm.pmax[bi])) { const pc = pm.dir[bi] > 0 ? '#089981' : '#f23645'; extra += ` <span style="color:${pc}">PMax ${fmtPx(pm.pmax[bi])}</span>`; if (isN(pm.mavg[bi])) extra += `<span style="color:var(--mut)">/</span><span style="color:#0ea5e9">${fmtPx(pm.mavg[bi])}</span>`; } return extra; })()}`); }
+    if (K) { const ch = r[1] ? (r[4] / r[1] - 1) * 100 : null; const bi = hov >= 0 ? hov : n - 1; this.info(`${HA ? '<span class="ha-badge" title="Görsel Heikin-Ashi mumları · Göstergeler ve bot sinyalleri gerçek mumdan hesaplanır">HA</span> ' : ''}<span>${fmtT(r[0], this.iv, true)}</span> A <b>${fmtPx(r[1])}</b> Y <b>${fmtPx(r[2])}</b> D <b>${fmtPx(r[3])}</b> K <b>${fmtPx(r[4])}</b> <span class="${pcls(ch)}">${fmtPct(ch)}</span> H <b>$${fmtBig(r[5])}</b>${(() => { let extra = ''; if (MF && isN(MF.buyPct[bi])) { const bp = MF.buyPct[bi], dl = MF.delta[bi], vr = MF.volRatio[bi], dv = MF.div[bi]; const fc = dl >= 0 ? 'var(--up)' : 'var(--dn)'; const sgn = dl >= 0 ? '+' : '−'; extra += ` <span style="color:${fc}">Alış %${bp.toFixed(0)} Δ${sgn}$${fmtBig(Math.abs(dl))}${isN(vr) && vr >= 2 ? ' ' + vr.toFixed(1) + '×' : ''}</span>`; if (dv === 2) extra += ' <span style="color:#fbbf24;font-weight:700">⚡Gizli Alım</span>'; else if (dv === -2) extra += ' <span style="color:#fbbf24;font-weight:700">⚡Gizli Satış</span>'; } const dm = this.tc && this.tc.dema ? this.indicators.get('dema') : null, v = dm && dm.dema[bi]; if (isN(v)) extra += ` <span style="color:#facc15">DEMA ${fmtPx(v)}</span>`; const nw = this.tc && this.tc.nw ? this.indicators.get('nw') : null; if (nw && isN(nw.upper[bi]) && isN(nw.lower[bi])) extra += ` <span style="color:#089981">NW ${fmtPx(nw.upper[bi])}</span><span style="color:var(--mut)">/</span><span style="color:#f23645">${fmtPx(nw.lower[bi])}</span>`; const mv = this.tc && this.tc.mavw ? this.indicators.get('mavw') : null; if (mv && isN(mv.mavw[bi])) { const mc = mv.dir[bi] > 0 ? '#2196f3' : mv.dir[bi] < 0 ? '#f23645' : '#ffeb3b'; extra += ` <span style="color:${mc}">MAVW ${fmtPx(mv.mavw[bi])}</span>`; } const lrc = this.tc && this.tc.lrc ? this.indicators.get('lrc') : null; if (lrc && lrc.valid) extra += ` <span style="color:#60a5fa">LRC R:${lrc.pearsonR.toFixed(2)}</span>`; const pm = this.tc && this.tc.pmax ? this.indicators.get('pmax') : null; if (pm && isN(pm.pmax[bi])) { const pc = pm.dir[bi] > 0 ? '#089981' : '#f23645'; extra += ` <span style="color:${pc}">PMax ${fmtPx(pm.pmax[bi])}</span>`; if (isN(pm.mavg[bi])) extra += `<span style="color:var(--mut)">/</span><span style="color:#0ea5e9">${fmtPx(pm.mavg[bi])}</span>`; } return extra; })()}`); }
     else this.info(`<span>${fmtT(r[0], this.iv, true)}</span> OI <b>$${fmtBig(r[2])}</b> · <b>${fmtBig(r[1])}</b> adet · hacim <b>$${fmtBig(r[3])}</b>`);
   }
   timeTicks(i0, i1, barW) {
@@ -807,7 +867,7 @@ class Chart {
 
 // ---------- Uygulama durumu ----------
 const S = { flow: [], flowSince: 0, big: [], liqC: [], gliq: null, oiHist: [], tapeAt: 0, uiS: null, markAt: 0, es: null, liveAt: 0, livePx: null, liveDir: 0, uiT: null, uni: null, uniErr: '', mode: store.get('mode', 'all') === 'mine' ? 'mine' : 'all', radar: null, filt: '', dlOnly: false, shown: [], sym: null, list: [], listErr: '', listOk: false, tick: null, tickErr: '', coin: null, coinErr: '', gen: 0, oiGen: 0,
-  tfs: store.get('tfs', LAYOUTS.kisa.slice()), oiP: store.get('oiP', '5m'), panes: Object.assign({ cvd: true, me: false, fr: false, oi: false, tp: false }, Object.fromEntries([...INDICATOR_PANELS].map(([id, panel]) => [id, panel.enabled])), store.get('ind', true) === false ? { rsi: false, srsi: false, wt: false } : {}, store.get('panes', {})), son: null, frIv: null, ob: null, tc: Object.assign({ bs: true, tp: false, mx: true, dv: true, rib: false, rb: false, sr: true, liq: true, big: true }, store.get('tc', {})), sigOn: store.get('sig', true), sigM1: store.get('m1', false),
+  tfs: store.get('tfs', LAYOUTS.kisa.slice()), oiP: store.get('oiP', '5m'), panes: Object.assign({ cvd: true, me: false, fr: false, oi: false, tp: false }, Object.fromEntries([...INDICATOR_PANELS].map(([id, panel]) => [id, panel.enabled])), store.get('ind', true) === false ? { rsi: false, srsi: false, wt: false } : {}, store.get('panes', {})), son: null, frIv: null, ob: null, tc: Object.assign({ ha: false, mflow: false, bs: true, tp: false, mx: true, dv: true, rib: false, rb: false, sr: true, liq: true, big: true }, store.get('tc', {})), sigOn: store.get('sig', true), sigM1: store.get('m1', false),
   cols: (store.get('cols', null) || ['px', 'chg', 'b5', 'fr']).filter(k => ['px', 'chg', 'vol', 'm5', 'b5', 'v5', 'fr', 'lq'].includes(k)), zt: null, sort: { k: null, dir: 1 }, pauseUntil: 0, bots: {}, sigs: [], stamp: null, max: -1, oiRows: [] };
 if (!Array.isArray(S.tfs) || S.tfs.length !== 4 || !S.tfs.every(t => TFS.includes(t))) S.tfs = LAYOUTS.kisa.slice();
 if (!PERIODS.includes(S.oiP)) S.oiP = '5m';
@@ -1096,11 +1156,11 @@ function bindMenu(button, menu, others) {   // others: aynı anda açık kalmama
   document.addEventListener('click', () => show(false));
   b.parentElement.addEventListener('keydown', e => { if (e.key === 'Escape' && m.classList.contains('open')) { show(false); b.focus(); } });
 }
-const TCDEF = [['dema', 'DEMA 9', 'kalın sarı çizgi'], ['nw', 'Nadaraya-Watson', 'LuxAlgo (8, 3) bant + ▼▲'], ['mavw', 'MavilimW', 'WMA (3, 5) mavi/kırmızı trend'], ['lrc', 'Lin Reg Channel', '100 mum ±2σ + Pearson R'], ['pmax', 'PMax', 'EMA(10) · ATR(10×3) + BUY/SELL'], ['bs', 'Buy / Sell', 'TC Range Filter'], ['tp', 'TP / SL çizgileri', 'son Buy/Sell: SL %1, TP %1-2-3'], ['mx', 'Mild X', 'WT(9,12,4) ±53'], ['dv', 'Uyumsuzluk ▲▼', 'WT fraktal'], ['rib', 'Ribbon', 'SMA 5 / 8'], ['rb', 'Reversal Bands', '±3-6 adım'], ['sr', 'S/R bölgeleri', 'pivot 10'], ['liq', 'Tasfiyeler 💥', 'likidasyon baloncukları'], ['big', 'Balina İşlemleri 🐋', 'büyük piyasa alım/satım']];
-function renderTc() { $('#tcm').innerHTML = TCDEF.map(([k, nm, ds]) => `<label><input type="checkbox" data-tc="${k}" ${S.tc[k] ? 'checked' : ''}> ${nm}<small>${ds}</small></label>`).join('') + '<div class="ddf"><button data-all="1">Hepsi</button><button data-all="0">Hiçbiri</button></div>'; const k = TCDEF.filter(x => S.tc[x[0]]).length; $('#tcb').textContent = `Katmanlar (${k}/${TCDEF.length}) ▾`; $('#tcb').classList.toggle('on', k > 0); }
+const TCDEF = [['ha', 'Heikin-Ashi', 'görsel mum · sinyaller gerçek'], ['mflow', 'Mum İçi Akış', '≥2× ters akış · sarı dolgu'], ['dema', 'DEMA 9', 'kalın sarı çizgi'], ['nw', 'Nadaraya-Watson', 'LuxAlgo (8, 3) bant + ▼▲'], ['mavw', 'MavilimW', 'WMA (3, 5) mavi/kırmızı trend'], ['lrc', 'Lin Reg Channel', '100 mum ±2σ + Pearson R'], ['pmax', 'PMax', 'EMA(10) · ATR(10×3) + BUY/SELL'], ['bs', 'Buy / Sell', 'TC Range Filter'], ['tp', 'TP / SL çizgileri', 'son Buy/Sell: SL %1, TP %1-2-3'], ['mx', 'Mild X', 'WT(9,12,4) ±53'], ['dv', 'Uyumsuzluk ▲▼', 'WT fraktal'], ['rib', 'Ribbon', 'SMA 5 / 8'], ['rb', 'Reversal Bands', '±3-6 adım'], ['sr', 'S/R bölgeleri', 'pivot 10'], ['liq', 'Tasfiyeler 💥', 'likidasyon baloncukları'], ['big', 'Balina İşlemleri 🐋', 'büyük piyasa alım/satım']];
+function renderTc() { $('#tcm').innerHTML = TCDEF.map(([k, nm, ds]) => `<label${k === 'mflow' ? ' class="tc-sep"' : ''}><input type="checkbox" data-tc="${k}" ${S.tc[k] ? 'checked' : ''}> ${nm}<small>${ds}</small></label>`).join('') + '<div class="ddf"><button data-all="1">Hepsi</button><button data-all="0">Hiçbiri</button></div>'; const k = TCDEF.filter(x => S.tc[x[0]]).length; $('#tcb').textContent = `Katmanlar (${k}/${TCDEF.length}) ▾`; $('#tcb').classList.toggle('on', k > 0); }
 function tcChanged() { store.set('tc', S.tc); renderTc(); for (const p of P) p.ch.requestDraw(); }
 bindMenu('#tcb', '#tcm', ['#pnm', '#colm']);
-$('#tcm').addEventListener('click', e => { e.stopPropagation(); const a = e.target.closest('[data-all]'); if (a) { for (const x of TCDEF) S.tc[x[0]] = a.dataset.all === '1'; tcChanged(); $(`#tcm [data-all="${a.dataset.all}"]`).focus({ preventScroll: true }); } });
+$('#tcm').addEventListener('click', e => { e.stopPropagation(); const a = e.target.closest('[data-all]'); if (a) { const on = a.dataset.all === '1'; for (const x of TCDEF) { if (on && x[0] === 'ha') continue; S.tc[x[0]] = on; } tcChanged(); $(`#tcm [data-all="${a.dataset.all}"]`).focus({ preventScroll: true }); } });
 $('#tcm').addEventListener('change', e => { const k = e.target.dataset.tc; if (k) { S.tc[k] = e.target.checked; tcChanged(); $(`#tcm [data-tc="${k}"]`).focus({ preventScroll: true }); } });
 renderTc();
 // sütun menüsü

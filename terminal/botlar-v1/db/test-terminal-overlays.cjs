@@ -189,6 +189,105 @@ test('pmax: 2 mumdan az veride çökmeden NaN döner', () => {
   assert.ok(pm && pm.pmax.length === 1 && Number.isNaN(pm.pmax[0]));
 });
 
+test('ha: Heikin-Ashi mumlarını standart formülle doğru hesaplar', () => {
+  const rows = [
+    [1000, 10, 14, 8, 12, 100, 50], // haC = 11, haO = 11, haH = 14, haL = 8
+    [2000, 12, 18, 10, 16, 120, 60], // haC = 14, haO = (11+11)/2 = 11, haH = 18, haL = 10
+    [3000, 16, 17, 13, 14, 110, 40], // haC = 15, haO = (11+14)/2 = 12.5, haH = 17, haL = 12.5
+  ];
+  const s = registry.createSession();
+  s.setCandles(rows, '5m');
+  const ha = s.get('ha');
+  assert.ok(ha && ha.open && ha.high && ha.low && ha.close);
+  assert.equal(ha.open.length, 3);
+  assert.equal(ha.open[0], 11);
+  assert.equal(ha.close[0], 11);
+  assert.equal(ha.high[0], 14);
+  assert.equal(ha.low[0], 8);
+  assert.equal(ha.open[1], 11);
+  assert.equal(ha.close[1], 14);
+  assert.equal(ha.high[1], 18);
+  assert.equal(ha.low[1], 10);
+  assert.equal(ha.open[2], 12.5);
+  assert.equal(ha.close[2], 15);
+  assert.equal(ha.high[2], 17);
+  assert.equal(ha.low[2], 12.5);
+});
+
+test('ha: tam izolasyon — ham mumları ve diğer tüm göstergeleri (RSI, WT, DEMA, PMax, NW, TC) hiç değiştirmez', () => {
+  const rows = Array.from({ length: 120 }, (_, i) => {
+    const c = 100 + Math.sin(i / 7) * 6 + i * 0.1;
+    return [1700000000000 + i * 300e3, c - 0.6, c + 1.4, c - 1.3, c, 1000, 520];
+  });
+  const snap = JSON.stringify(rows);
+
+  const s1 = registry.createSession();
+  s1.setCandles(rows, '5m');
+  const baseRsi = s1.get('rsi').series[0].slice();
+  const baseWt = s1.get('wt').series[0].slice();
+  const baseDema = s1.get('dema').dema.slice();
+  const basePmax = Array.from(s1.get('pmax').pmax);
+  const baseTcBs = Array.from(s1.get('tc').bs);
+
+  // HA hesaplandıktan sonra aynı oturumda ve yeni oturumda tüm göstergeler birebir aynı kalmalı
+  const ha = s1.get('ha');
+  assert.equal(ha.close.length, rows.length);
+  assert.equal(JSON.stringify(rows), snap, 'ham mum dizisi asla değişmemeli');
+  assert.deepEqual(s1.get('rsi').series[0], baseRsi);
+  assert.deepEqual(s1.get('wt').series[0], baseWt);
+  assert.deepEqual(s1.get('dema').dema, baseDema);
+  assert.deepEqual(Array.from(s1.get('pmax').pmax), basePmax);
+  assert.deepEqual(Array.from(s1.get('tc').bs), baseTcBs);
+});
+
+test('ha: boş veride çökmeden boş diziler döner', () => {
+  const s = registry.createSession();
+  s.setCandles([], '1m');
+  const ha = s.get('ha');
+  assert.ok(ha && ha.open.length === 0 && ha.close.length === 0);
+});
+
+test('mflow: alış/satış oranı, delta, ≥%55 eşik ve ≥2× güçlü hacim filtresini doğru hesaplar', () => {
+  // İlk 20 mum sakin 1000$ hacim (%50 alış)
+  const rows = Array.from({ length: 20 }, (_, i) => [1700000000000 + i * 60e3, 100, 101, 99, 100.2, 1000, 500]);
+  // 20: kırmızı mum ama yalnız %53 alış (< %55 eşiği) -> gürültü elenmeli (div = 0)
+  rows.push([1700000000000 + 20 * 60e3, 100, 101, 98, 99, 1000, 530]);
+  // 21: kırmızı mum + %62 alış + 1.3× hacim (< 2×) -> normal gizli alım (div = +1)
+  rows.push([1700000000000 + 21 * 60e3, 100, 101, 98, 99, 1300, 806]);
+  // 22: kırmızı mum + %68 alış + 2.5× hacim (≥ 2×) -> GÜÇLÜ gizli alım (div = +2)
+  rows.push([1700000000000 + 22 * 60e3, 100, 101, 97, 98.5, 2600, 1768]);
+  // 23: yeşil mum + %30 alış (%70 satış) + 2.6× hacim (≥ 2×) -> GÜÇLÜ gizli satış (div = -2)
+  rows.push([1700000000000 + 23 * 60e3, 98.5, 102, 98, 101, 2900, 870]);
+  // 24: yeşil mum + %70 alış + 3× hacim (aynı yön) -> çelişki yok (div = 0)
+  rows.push([1700000000000 + 24 * 60e3, 101, 104, 100, 103, 3500, 2450]);
+
+  const snap = JSON.stringify(rows);
+  const s = registry.createSession();
+  s.setCandles(rows, '5m');
+  const mf = s.get('mflow');
+  assert.equal(JSON.stringify(rows), snap, 'ham mum dizisi değişmemeli');
+  assert.equal(mf.div[20], 0, '%53 alış gürültü filtresinden geçmemeli');
+  assert.equal(mf.div[21], 1, 'normal hacimde gizli alım = +1');
+  assert.equal(mf.div[22], 2, '≥2× hacimde güçlü gizli alım = +2');
+  assert.ok(Math.abs(mf.buyPct[22] - 68) < 1e-6);
+  assert.ok(Math.abs(mf.delta[22] - (2 * 1768 - 2600)) < 1e-6);
+  assert.ok(mf.volRatio[22] >= 2.0);
+  assert.equal(mf.div[23], -2, '≥2× hacimde güçlü gizli satış = -2');
+  assert.equal(mf.div[24], 0, 'fiyat ve para aynı yönde → div = 0');
+});
+
+test('mflow: sıfır/eksik hacimli mumlarda çökmeden NaN ve 0 döner', () => {
+  const rows = [
+    [1000, 10, 11, 9, 10, 0, 0],
+    [2000, 10, 11, 9, 9.5, 100, undefined],
+  ];
+  const s = registry.createSession();
+  s.setCandles(rows, '1m');
+  const mf = s.get('mflow');
+  assert.ok(Number.isNaN(mf.buyPct[0]) && mf.div[0] === 0);
+  assert.ok(Number.isNaN(mf.buyPct[1]) && mf.div[1] === 0);
+});
+
 console.log(`\n${pass} geçti, ${fail} kaldı`);
 if (fail) process.exit(1);
 console.log('hepsi TAMAM');

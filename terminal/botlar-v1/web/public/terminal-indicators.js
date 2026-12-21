@@ -230,6 +230,64 @@
       return { mavg, pmax, dir, marks };
     }
   });
+  // Heikin-Ashi (görsel mum dönüşümü — ham OHLCV'yi değiştirmez; göstergeler ve bot sinyalleri gerçek mumdan hesaplanır)
+  registry.register({
+    id: 'ha',
+    calculate(rows) {
+      const n = rows.length;
+      const open = new Float64Array(n), high = new Float64Array(n), low = new Float64Array(n), close = new Float64Array(n);
+      for (let i = 0; i < n; i++) {
+        const r = rows[i];
+        const o = r[1], h = r[2], l = r[3], c = r[4];
+        const hc = (o + h + l + c) / 4;
+        const ho = i === 0 ? (o + c) / 2 : (open[i - 1] + close[i - 1]) / 2;
+        open[i] = ho;
+        close[i] = hc;
+        high[i] = Math.max(h, ho, hc);
+        low[i] = Math.min(l, ho, hc);
+      }
+      return { open, high, low, close };
+    }
+  });
+  // Mum İçi Para Akışı (görsel orderflow — ham OHLCV'yi değiştirmez; göstergeler ve bot sinyalleri etkilenmez)
+  // r[5] = toplam hacim (USDT), r[6] = takerBuyQuoteVolume (piyasa alışı USDT).
+  // div: +1/+2 kırmızı mumda alış baskın (≥%55, ≥2× hacimde +2 güçlü gizli alım),
+  //      -1/-2 yeşil mumda satış baskın (≥%55, ≥2× hacimde -2 güçlü gizli satış).
+  registry.register({
+    id: 'mflow',
+    calculate(rows) {
+      const n = rows.length;
+      const buyPct = new Float64Array(n).fill(NaN);
+      const delta = new Float64Array(n).fill(NaN);
+      const volRatio = new Float64Array(n).fill(NaN);
+      const div = new Int8Array(n);
+      const WIN = 20, IMB = 55, STRONG_VOL = 2.0;
+      let sumVol = 0, cntVol = 0;
+      for (let i = 0; i < n; i++) {
+        const r = rows[i];
+        const o = r[1], c = r[4], qv = r[5], bq = r[6];
+        // Ortalama hacim (önceki en çok 20 mum, mevcut mumun kendi patlaması ortalamayı şişirmesin diye i öncesi)
+        const avgVol = cntVol >= 5 ? sumVol / cntVol : NaN;
+        if (isN(qv) && qv > 0) { sumVol += qv; cntVol++; }
+        if (i >= WIN) {
+          const old = rows[i - WIN][5];
+          if (isN(old) && old > 0) { sumVol -= old; cntVol--; }
+        }
+        if (!isN(qv) || qv <= 0 || !isN(bq)) continue;
+        const clampedBuy = Math.min(qv, Math.max(0, bq));
+        const bp = (clampedBuy / qv) * 100;
+        const d = 2 * clampedBuy - qv;
+        const vr = isN(avgVol) && avgVol > 0 ? qv / avgVol : NaN;
+        buyPct[i] = bp;
+        delta[i] = d;
+        volRatio[i] = vr;
+        const strong = isN(vr) && vr >= STRONG_VOL;
+        if (c < o && bp >= IMB) div[i] = strong ? 2 : 1;
+        else if (c > o && (100 - bp) >= IMB) div[i] = strong ? -2 : -1;
+      }
+      return { buyPct, delta, volRatio, div };
+    }
+  });
   // CVD (V1.14.0): mum başına Δ = 2·piyasa alışı − hacim (satır[6] = takerBuyQuoteVolume), CVD = yüklü ilk mumdan birikim.
   // Panel çizimi terminal.html'de (çubuk + çizgi); burada yalnız hesap.
   registry.register({

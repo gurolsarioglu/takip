@@ -183,3 +183,7 @@
 .row .vbtn { flex: 0 0 auto; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 3px; background: transparent; color: var(--mut); opacity: .55; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 .row:hover .vbtn, .row:focus-within .vbtn, .row.sel .vbtn { opacity: 1; }
 .row .vbtn:hover, .row .vbtn:focus-visible { color: var(--warn); background: rgba(237, 195, 109, .14); }
+
+/* Heikin-Ashi görsel mum rozeti ve Katmanlar menü ayırıcısı */
+.ha-badge { display: inline-block; padding: 0 4px; border-radius: 3px; font: 700 9.5px/14px var(--mono); letter-spacing: .04em; color: var(--acc); background: var(--accent-fill); border: 1px solid rgba(221, 164, 121, .5); vertical-align: 1px; }
+#tcm label.tc-sep { padding-bottom: 6px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
