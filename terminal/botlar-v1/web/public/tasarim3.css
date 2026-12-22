@@ -1,0 +1,75 @@
+/* Tasarım 3 "Defter" — terminalde Tasarım 2'nin ortak yerleşiminden ayrıldığı yerler. tasarim2.css'ten SONRA yüklenir.
+   Yuvarlak köşe ve dolgu yerine cetvel çizgisi: toplamın altında çift çizgi, kenarda kırmızı marj çizgisi, satırlarda defter bandı. */
+:root[data-design="3"] body { font-stretch: 86%; }
+:root[data-design="3"] .theme-btn { display: none; }
+:root[data-design="3"] .kbd-btn { margin-left: auto; }
+:root[data-design="3"] .workspace-top { border-bottom: 4px double var(--tx); }
+:root[data-design="3"] .brand::before { display: none; }
+:root[data-design="3"] .logo { font-size: 20px; font-weight: 800; font-stretch: 112%; }
+:root[data-design="3"] a.btn { border-color: transparent; background: transparent; color: var(--acc); text-decoration: underline; text-underline-offset: 3px; }
+:root[data-design="3"] .sum .sy { font-stretch: 108%; font-weight: 760; }
+:root[data-design="3"] .sum .pxl { font-stretch: 90%; padding-bottom: 2px; border-bottom: 4px double currentColor; }
+:root[data-design="3"] :is(.kbd-btn, .design-btn) { background: transparent; color: var(--tx); border-color: var(--line); }
+:root[data-design="3"] .design-btn.on { background: var(--tx); color: var(--panel); border-color: var(--tx); }
+
+/* seçenekler sekme gibi: seçili olanın altı mürekkeple çizilir */
+:root[data-design="3"] .tb { background: var(--panel); }
+:root[data-design="3"] .tb > [data-lay], :root[data-design="3"] .per, :root[data-design="3"] .per button { background: transparent; }
+:root[data-design="3"] .tb > [data-lay] { margin: 0 -4px 0 0; border-radius: 0; padding: 0 10px; }
+:root[data-design="3"] .tb > [data-lay="uzun"] { margin-right: 8px; border-radius: 0; }
+:root[data-design="3"] :is(.tb > [data-lay].on, .per button.on, .modes > button.on) { background: transparent; color: var(--tx); font-weight: 720; border-radius: 0; box-shadow: inset 0 -3px 0 var(--tx); }
+:root[data-design="3"] :is(.ddm, .sugg, .alm-panel, .pos-panel, .drw-prop, .drw-pop, .kbd-modal, .cg-modal, .tip) { border-color: var(--tx); border-radius: 2px; }
+:root[data-design="3"] :is(.d2-tools .drw-tools .drw-btn, .alm-mini, .alm-item, .pos-item, .pos-acts button) { border-radius: 2px; }
+:root[data-design="3"] :is(.alm-sym, .pos-sym) { color: var(--tx); }
+:root[data-design="3"] .alm-tag { background: var(--panel2); color: var(--tx); }
+:root[data-design="3"] :is(.alm-head .alm-place, .alm-mini.on) { color: var(--warn); }
+:root[data-design="3"] .alm-head .alm-place.on { color: #fff; background: var(--warn); }
+:root[data-design="3"] .alm-form .alm-add, :root[data-design="3"] .pos-form .pos-add { background: var(--tx); border-color: var(--tx); color: var(--panel); }
+:root[data-design="3"] :is(.alm-btn, .pos-btn, .alm-mini, .pos-acts button, .alm-acts button) { background: transparent; }
+:root[data-design="3"] .drw-btn:hover { background: var(--panel2); }
+:root[data-design="3"] .cg-pri { color: #fff; }
+:root[data-design="3"] .bd.go { color: #fff; }
+:root[data-design="3"] :is(.bd.dl, .bd.nw) { color: #fff; }
+
+/* grafik başlığı ve cetvel: gerçek cetvel gibi her 10 birimde bir çentik */
+:root[data-design="3"] .pane .ph select { font-weight: 800; font-stretch: 110%; }
+:root[data-design="3"] .d2-track::before {
+  inset: 3px 0 5px; border-radius: 0; border-bottom: 2px solid var(--tx); opacity: 1;
+  background: repeating-linear-gradient(90deg, var(--mut) 0 1px, transparent 1px 10%) 0 100% / 100% 5px no-repeat,
+    linear-gradient(90deg, var(--d2-os-bg) 0 30%, transparent 30% 70%, var(--d2-ob-bg) 70%);
+}
+:root[data-design="3"] .d2-rail:not([data-zone="neu"]) .d2-st { font-weight: 760; }
+:root[data-design="3"] .d2-track .m-rsi { width: 3px; border-radius: 0; box-shadow: none; }
+:root[data-design="3"] .splitter[data-split="sidebar"]::before { width: 4px; background: none; border: solid var(--dn); border-width: 0 1px; opacity: .55; }
+
+/* kenar çubuğu: defter sayfası */
+:root[data-design="3"] .rail-head { font-weight: 760; font-stretch: 104%; }
+:root[data-design="3"] .addb input { background: transparent; border: 0; border-bottom: 1px solid var(--tx); border-radius: 0; padding: 0 2px; }
+:root[data-design="3"] .radar-bar button { border-radius: 2px; }
+:root[data-design="3"] .radar-bar button.on { background: var(--tx); border-color: var(--tx); color: var(--panel); }
+:root[data-design="3"] .lh { border-bottom: 1px solid var(--tx); }
+:root[data-design="3"] .row:nth-child(even) { background: #f0f5ee; }
+:root[data-design="3"] .row:is(:hover, :focus-within) { background: var(--panel2); }
+:root[data-design="3"] .row.sel { background: var(--accent-fill); }
+:root[data-design="3"] :is(.mtf-th, .mtf-rl, .mtf-c) { border-radius: 0; }
+:root[data-design="3"] .mtf-grid { gap: 1px; }
+:root[data-design="3"] .mtf-c { background: #f0f5ee; }
+:root[data-design="3"] .mtf-c.os { background: var(--d2-os-bg); }
+:root[data-design="3"] .mtf-c.ob { background: var(--d2-ob-bg); }
+:root[data-design="3"] .oz .bar { border-radius: 0; }
+:root[data-design="3"] .oz .ln { padding-bottom: 3px; border-bottom: 1px dotted var(--line); }
+:root[data-design="3"] .oz .bar .l { background: var(--d2-os-bg); color: var(--d2-os-tx); }
+:root[data-design="3"] .oz .bar .s { background: var(--d2-ob-bg); color: var(--d2-ob-tx); }
+:root[data-design="3"] #signal-panel :is(.sp-mode, .sp-more, .sp-close, .sp-detail-trigger) { border-radius: 2px; }
+:root[data-design="3"] #signal-panel :is(.sp-status[data-tone="warn"]) { color: var(--warn); }
+:root[data-design="3"] #signal-panel :is(.sp-status[data-tone="error"]) { color: var(--dn); }
+
+/* kayan yazı: mürekkep şerit (kendi içinde koyu zemin renkleri) */
+:root[data-design="3"] .tape { background: #13221b; border-top-color: #13221b; --tx: #f3f7f1; --mut: #a9bcb0; --line: #3a4d43; --up: #63d3a0; --dn: #ff8f86; --acc: #a9c4f5; color: var(--tx); }
+:root[data-design="3"] .tape-in :is(.up, .dn) { color: var(--up) !important; }
+:root[data-design="3"] .tape-in .dn { color: var(--dn) !important; }
+:root[data-design="3"] .tape-in .sep::before { color: #a9c4f5; }
+
+/* mum bilgisindeki satır içi renkler: koyu zemine göre seçilmiş açık tonların kâğıt üstündeki karşılığı */
+:root[data-design="3"] :is(.info, .card-vals) :is([style*="#facc15"], [style*="#fbbf24"]) { color: #8f6500 !important; }
+:root[data-design="3"] :is(.info, .card-vals) :is([style*="#60a5fa"], [style*="#0ea5e9"], [style*="#38bdf8"]) { color: #0b67a0 !important; }

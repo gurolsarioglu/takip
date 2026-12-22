@@ -145,7 +145,7 @@
       warn: g('--warn', '#f0b90b'),
       acc: g('--acc', '#dda479'),
       cyan: '#38bdf8',
-      white: '#f4f4f6',
+      white: g('--veri-white', '#f4f4f6'),
       pillBg: g('--pill-bg', 'rgba(14, 16, 19, 0.92)'),
     };
   }

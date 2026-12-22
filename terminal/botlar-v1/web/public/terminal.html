@@ -10,6 +10,10 @@
 <link rel="stylesheet" href="/drawing-ui.css">
 <link rel="stylesheet" href="/alarm-ui.css">
 <link rel="stylesheet" href="/position-overlay.css">
+<link rel="stylesheet" href="/tasarim-renk.css">
+<link rel="stylesheet" href="/tasarim2.css">
+<link rel="stylesheet" href="/tasarim3.css">
+<script src="/tasarim-temel.js"></script>
 </head>
 <body>
 <header class="workspace-top">
@@ -19,6 +23,8 @@
   <span class="warn" id="warn" role="status" style="display:none"></span>
   <button class="kbd-btn" id="kbdBtn" type="button" title="Klavye kısayolları (?)">?</button>
   <button class="theme-btn" id="themeBtn" type="button" title="Tema değiştir: Siyah ekran / Koyu">● Siyah</button>
+  <button class="design-btn" id="designBtn" data-design-set="2" data-tip="Tasarım 2: gece görünümü" type="button" aria-pressed="false" aria-label="Tasarım 2"><span class="dw">Tasarım </span>2</button>
+  <button class="design-btn" id="designBtn3" data-design-set="3" data-tip="Tasarım 3: açık renkli gündüz görünümü" type="button" aria-pressed="false" aria-label="Tasarım 3"><span class="dw">Tasarım </span>3</button>
 </header>
 <div class="wrap" id="workspace">
   <main aria-label="Grafik çalışma alanı">
@@ -120,7 +126,7 @@ function refreshCol() {
     line: css('--line') || '#35393b', acc: css('--acc') || '#dda479', warn: css('--warn') || '#edc36d',
     tx: css('--tx') || '#eeebe5', grid: css('--chart-grid') || '#272b2d', cross: css('--chart-cross') || '#888078',
     lab: css('--chart-label') || '#464039', subline: css('--chart-subline') || '#2c3852',
-    pillBg: css('--chart-pill-bg') || 'rgba(18,24,38,.8)',
+    pillBg: css('--chart-pill-bg') || 'rgba(18,24,38,.8)', buy: css('--chart-buy') || '#00e5ff',
   });
 }
 function applyTheme(t, redraw = true) {
@@ -689,9 +695,9 @@ class Chart {
     // TC işaretleri: Buy/Sell etiketi, uyumsuzluk (içi boş üçgen), Mild X (çarpı)
     if (I) for (let i = i0; i < i1; i++) {
       const x = X(i), t = d[i][0];
-      if (T.bs && I.bs[i]) { const up = I.bs[i] > 0, sx = up ? 'Buy' : 'Sell', w = c.measureText(sx).width + 8, y = slot(i, up, 17); c.fillStyle = up ? '#00e5ff' : COL.dn; c.fillRect(Math.round(x - w / 2), Math.round(y - 7), Math.ceil(w), 14); this.text(sx, x, y, up ? '#001018' : '#fff', 'center'); this.hits.push({ x, y, items: [{ dir: up ? 'up' : 'down', name: 'TC Buy/Sell', strategy: sx + ' (Range Filter)', t }] }); }
-      if (T.dv && I.div[i]) { const up = I.div[i] > 0, y = slot(i, up, 11); c.strokeStyle = up ? '#00e5ff' : '#ff5c8a'; c.lineWidth = 1.6; c.beginPath(); if (up) { c.moveTo(x, y - 4); c.lineTo(x - 4.5, y + 4); c.lineTo(x + 4.5, y + 4); } else { c.moveTo(x, y + 4); c.lineTo(x - 4.5, y - 4); c.lineTo(x + 4.5, y - 4); } c.closePath(); c.stroke(); c.lineWidth = 1; this.hits.push({ x, y, items: [{ dir: up ? 'up' : 'down', name: 'TC Uyumsuzluk', strategy: up ? 'dip (▲)' : 'tepe (▼)', t }] }); }
-      if (T.mx && I.mild[i]) { const up = I.mild[i] > 0, y = slot(i, up, 10); c.strokeStyle = up ? '#00e5ff' : COL.dn; c.lineWidth = 1.8; c.beginPath(); c.moveTo(x - 3.5, y - 3.5); c.lineTo(x + 3.5, y + 3.5); c.moveTo(x + 3.5, y - 3.5); c.lineTo(x - 3.5, y + 3.5); c.stroke(); c.lineWidth = 1; this.hits.push({ x, y, items: [{ dir: up ? 'up' : 'down', name: 'TC Mild X', strategy: up ? 'Mild Buy' : 'Mild Sell', t }] }); }
+      if (T.bs && I.bs[i]) { const up = I.bs[i] > 0, sx = up ? 'Buy' : 'Sell', w = c.measureText(sx).width + 8, y = slot(i, up, 17); c.fillStyle = up ? COL.buy : COL.dn; c.fillRect(Math.round(x - w / 2), Math.round(y - 7), Math.ceil(w), 14); this.text(sx, x, y, up ? '#001018' : '#fff', 'center'); this.hits.push({ x, y, items: [{ dir: up ? 'up' : 'down', name: 'TC Buy/Sell', strategy: sx + ' (Range Filter)', t }] }); }
+      if (T.dv && I.div[i]) { const up = I.div[i] > 0, y = slot(i, up, 11); c.strokeStyle = up ? COL.buy : '#ff5c8a'; c.lineWidth = 1.6; c.beginPath(); if (up) { c.moveTo(x, y - 4); c.lineTo(x - 4.5, y + 4); c.lineTo(x + 4.5, y + 4); } else { c.moveTo(x, y + 4); c.lineTo(x - 4.5, y - 4); c.lineTo(x + 4.5, y - 4); } c.closePath(); c.stroke(); c.lineWidth = 1; this.hits.push({ x, y, items: [{ dir: up ? 'up' : 'down', name: 'TC Uyumsuzluk', strategy: up ? 'dip (▲)' : 'tepe (▼)', t }] }); }
+      if (T.mx && I.mild[i]) { const up = I.mild[i] > 0, y = slot(i, up, 10); c.strokeStyle = up ? COL.buy : COL.dn; c.lineWidth = 1.8; c.beginPath(); c.moveTo(x - 3.5, y - 3.5); c.lineTo(x + 3.5, y + 3.5); c.moveTo(x + 3.5, y - 3.5); c.lineTo(x - 3.5, y + 3.5); c.stroke(); c.lineWidth = 1; this.hits.push({ x, y, items: [{ dir: up ? 'up' : 'down', name: 'TC Mild X', strategy: up ? 'Mild Buy' : 'Mild Sell', t }] }); }
     }
     // sinyal işaretleri
     if (K && this.signals.length) {
@@ -1209,7 +1215,7 @@ function renderOz() {
   const bar = (lab, l, tip, a = 'L') => { const ok = isN(l), L = ok ? clamp(l, 0, 100) : 50; return `<div class="br" title="${esc(tip)}"><span>${lab}</span><div class="bar">${ok ? `<i class="l" style="width:${L}%">${a} ${L.toFixed(2)}%</i><i class="s" style="width:${100 - L}%">${(100 - L).toFixed(2)}% S</i>` : '<i style="color:var(--mut)">—</i>'}</div></div>`; };
   let arrow = ''; const R = S.oiRows; if (R && R.length > 2 && c && c.oi != null) { const j = bsT(R, Date.now() - 3600e3); if (j >= 0 && R[j][1]) { const ch = (c.oi / R[j][1] - 1) * 100; arrow = ` <span class="${pcls(ch)}" title="son 1 saatte">${ch >= 0 ? '↗' : '↘'} ${fmtPct(ch, 1)}</span>`; } }
   const ot = o && o.t ? trDate(o.t) : null, obb = ob && ob.bid + ob.ask > 0 ? ob.bid / (ob.bid + ob.ask) * 100 : NaN;
-  el.innerHTML = `<div class="t1"><div><div class="cn">${esc(short(S.sym))}<small>/USDT.P</small><button type="button" class="cc-pop" title="Coin kartını ayrı pencerede aç (ikinci ekrana taşınabilir)" aria-label="${esc(short(S.sym))} coin kartını ayrı pencerede aç">⧉</button></div><div class="bp ${pcls(t && t[1])}">${fmtPx(px)}</div></div>`
+  el.innerHTML = `<div class="t1"><div><div class="cn">${esc(short(S.sym))}<small>/USDT.P</small><button type="button" class="cc-pop" title="Coin kartını ayrı pencerede aç (ikinci ekrana taşınabilir)" aria-label="${esc(short(S.sym))} coin kartını ayrı pencerede aç">⧉</button><button type="button" class="cc-pop cc-isi" title="Tasfiye haritasını ayrı pencerede aç (tahmini)" aria-label="${esc(short(S.sym))} tasfiye haritasını ayrı pencerede aç"><svg width="12" height="11" viewBox="0 0 12 11" aria-hidden="true" style="vertical-align:-1px"><path d="M0 1.5h12M4 4.5h8M0 7.5h6M2 10h10" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button></div><div class="bp ${pcls(t && t[1])}">${fmtPx(px)}</div></div>`
     + `<div class="fr">Funding${S.frIv ? ' (' + S.frIv + 's)' : ''}<b class="${pcls(c && c.funding)}">${c && c.funding != null ? fmtPct(c.funding, 4) : '—'}</b><span id="cd2">${cdText(c && c.nextFunding)}</span></div></div>`
     + (() => { const u = S.uni && S.uni.rows && S.uni.rows[S.sym]; if (S.uni && S.uni.rows && !u) return '<div class="ln" style="color:var(--dn);font-weight:600">⚠ Bu sözleşme artık Binance listesinde yok</div>'; if (!u || !u[1]) return ''; const x = trDate(u[1]); return `<div class="ln" style="color:var(--dn);font-weight:600" title="Binance o an açık pozisyonları otomatik kapatır">⚠ DELİST: ${p2(x.getUTCDate())}.${p2(x.getUTCMonth() + 1)}.${x.getUTCFullYear()} ${p2(x.getUTCHours())}:${p2(x.getUTCMinutes())} (TR)</div>`; })()
     + `<div class="ln"><span>Open interest</span><span><b>$${c ? fmtBig(c.oiUsd) : '—'}</b>${arrow}</span></div>`
@@ -1429,6 +1435,12 @@ function openCardWin() {
   if (!S.sym) return;
   if (POPOUT) { POPOUT.open('kart', { sym: S.sym }); return; }
   window.open(`/kart.html?s=${encodeURIComponent(S.sym)}`, 'botlar-kart', 'popup=yes,width=390,height=480');
+}
+// Tahmini tasfiye haritası (/isi.html): ayrı pencere; Terminal'de coin değişince kendisi de değişir
+function openIsiWin() {
+  if (!S.sym) return;
+  const p = store.get('isiWin', null), ok = p && p.w > 300 && p.h > 200, w = ok ? p.w : 1180, h = ok ? p.h : 760;
+  const pen = window.open(`/isi.html?s=${encodeURIComponent(S.sym)}`, 'botlar-isi', `popup=yes,width=${w},height=${h}` + (ok ? `,left=${p.x},top=${p.y}` : '')); if (pen) pen.focus();
 }
 function openBotWin(botId, label) {
   if (!botId) return;
@@ -1661,7 +1673,8 @@ let openCgModal = () => {};
   window.addEventListener('keydown', e => { if (e.key === 'Escape' && modal?.classList.contains('open')) closeCg(); });
 }
 $('#oz').addEventListener('click', e => {
-  if (e.target.closest('.cc-pop')) openCardWin();
+  if (e.target.closest('.cc-isi')) openIsiWin();
+  else if (e.target.closest('.cc-pop')) openCardWin();
   else if (e.target.closest('.cg-btn, .cg-open')) openCgModal();
 });
 globalThis.TerminalWorkspace?.mount({ root: $('#workspace'), grid: $('#grid'), store });
@@ -1745,5 +1758,7 @@ mountSignals();
   setInterval(loop, 1000); loop();
 })();
 </script>
+<script src="/tasarim2.js"></script>
+<script src="/sekme-fiyat.js"></script>
 </body>
 </html>

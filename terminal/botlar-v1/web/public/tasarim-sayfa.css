@@ -1,0 +1,160 @@
+/* Terminal dışındaki sayfaların Tasarım 2 / 3 hâli. Kurallar <html data-design data-sayfa="…"> varken geçerlidir (tasarim-sayfa.js koyar);
+   klasik görünümde hiçbiri uygulanmaz. Renkler: tasarim-renk.css */
+
+/* ---------- ortak ---------- */
+:root[data-design][data-sayfa] body { background: var(--bg); color: var(--tx); font-family: var(--d2-font); font-stretch: 88%; font-variant-numeric: tabular-nums; }
+:root[data-design][data-sayfa] :is(button, input, select, textarea) { font-family: var(--d2-font); }
+:root[data-design][data-sayfa] * { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+:root[data-design][data-sayfa] :focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+
+/* ---------- Sinyaller (index.html) ---------- */
+:root[data-sayfa="index"] { --d2-hh: 57px; }
+:root[data-sayfa="index"] body { font-size: 13.5px; }
+:root[data-sayfa="index"] header { min-height: var(--d2-hh); padding: 8px 18px; gap: 8px; background: var(--bg); }
+:root[data-sayfa="index"] .logo { font-size: 18px; font-weight: 700; letter-spacing: 0; }
+:root[data-sayfa="index"] .ver { border: 0; padding: 0; }
+:root[data-sayfa="index"] .st { margin-left: 12px; font-size: 12.5px; }
+:root[data-sayfa="index"] .dot.ok { box-shadow: none; }
+:root[data-sayfa="index"] :is(input, button, select) { border-radius: var(--d2-r); border-color: var(--line); background: var(--panel2); }
+:root[data-sayfa="index"] header :is(button, input) { height: 34px; padding: 0 12px; font-size: 13px; }
+:root[data-sayfa="index"] header button { background: transparent; }
+:root[data-sayfa="index"] header button:hover { background: var(--panel2); }
+:root[data-sayfa="index"] :is(button.on, .ktabs button.on, .tf button.on) { background: var(--d2-cobalt); border-color: var(--d2-cobalt); color: var(--d2-on); }
+:root[data-sayfa="index"] .kasa-btn { background: transparent; border-color: var(--line); }
+:root[data-sayfa="index"] .kasa-btn.up { border-color: var(--up); background: var(--d2-up-wash); }
+:root[data-sayfa="index"] .kasa-btn.dn { border-color: var(--dn); background: var(--d2-dn-wash); }
+:root[data-sayfa="index"] .wrap { grid-template-columns: 276px 1fr; min-height: calc(100vh - var(--d2-hh)); }
+:root[data-sayfa="index"] aside { padding: 12px 10px; background: var(--panel); }
+:root[data-sayfa="index"] .bot { padding: 10px; border-radius: var(--d2-r); }
+:root[data-sayfa="index"] .bot .nm { font-size: 14px; font-weight: 640; }
+:root[data-sayfa="index"] .bot .ds { font-size: 11.5px; line-height: 1.35; }
+:root[data-sayfa="index"] .bot.sel { background: var(--accent-fill); border-color: transparent; box-shadow: inset 3px 0 0 var(--d2-cobalt); }
+:root[data-sayfa="index"] .new { background: var(--d2-cobalt); color: var(--d2-on); }
+:root[data-sayfa="index"] main { padding: 14px 18px 24px; }
+:root[data-sayfa="index"] .feed { grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px; align-items: start; }
+:root[data-sayfa="index"] .card { padding: 0 14px 12px; border: 1px solid var(--line); border-radius: calc(var(--d2-r) + 2px); background: var(--panel); overflow: hidden; }
+:root[data-sayfa="index"] .card .top { margin: 0 -14px 10px; padding: 9px 14px; border-bottom: 1px solid var(--line); }
+:root[data-sayfa="index"] .card.up .top { background: var(--d2-up-wash); }
+:root[data-sayfa="index"] .card.down .top { background: var(--d2-dn-wash); }
+:root[data-sayfa="index"] .card.kurulum { background: var(--panel); border-color: var(--warn); }
+:root[data-sayfa="index"] .card.fresh { box-shadow: 0 0 0 1px var(--d2-cobalt); }
+:root[data-sayfa="index"] .sym { font-size: 15px; font-weight: 700; }
+:root[data-sayfa="index"] .badge { border: 0; padding: 0; background: none; font-size: 12px; }
+:root[data-sayfa="index"] pre { font: 13px/1.55 var(--d2-font); color: var(--tx); }
+:root[data-sayfa="index"] pre b { color: var(--tx); }
+:root[data-sayfa="index"] .mini { padding: 4px 9px; border-radius: var(--d2-r); background: transparent; border-color: var(--line); color: var(--mut); }
+:root[data-sayfa="index"] .mini:hover { color: var(--tx); border-color: var(--d2-cobalt); }
+:root[data-sayfa="index"] :is(#kov, #rov, #cov) { top: var(--d2-hh); background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: none; }
+:root[data-sayfa="index"] :is(.km, .cp) { background: var(--panel); border-color: var(--line); border-radius: calc(var(--d2-r) + 4px); box-shadow: var(--d2-shadow); }
+:root[data-sayfa="index"] .cp { border-radius: 0; }
+:root[data-sayfa="index"] :is(.kh, .cph) h2 { font-size: 20px; font-weight: 700; }
+:root[data-sayfa="index"] .kh { gap: 8px; }
+:root[data-sayfa="index"] .kmeta { gap: 13px; }
+:root[data-sayfa="index"] .kh :is(button, select) { padding: 5px 8px; font-size: 12.5px; }
+:root[data-sayfa="index"] .km :is(th, td), :root[data-sayfa="index"] .cl :is(th, td) { padding: 8px 9px; border-bottom-color: var(--line); }
+:root[data-sayfa="index"] :is(.km tbody tr.row:hover td, .cl tr:hover td) { background: var(--panel2); }
+:root[data-sayfa="index"] :is(.km tr.edit td, .km tr.add td) { background: var(--panel2); }
+:root[data-sayfa="index"] .km tr.add input { background: var(--panel); }
+:root[data-sayfa="index"] .kk { gap: 0; border: 1px solid var(--line); border-radius: calc(var(--d2-r) + 2px); overflow: hidden; }
+:root[data-sayfa="index"] .kb { border: 0; border-radius: 0; background: transparent; box-shadow: 0 0 0 .5px var(--line); padding: 12px 13px; }
+:root[data-sayfa="index"] .kb .v { font-size: 21px; }
+:root[data-sayfa="index"] .kbar { background: var(--panel2); }
+:root[data-sayfa="index"] .kbar i { background: var(--up); }
+:root[data-sayfa="index"] :is(.kset, .chart, .bstat span) { background: var(--panel2); border-radius: var(--d2-r); }
+/* coin panelindeki SVG grafiğin sabit renkleri */
+:root[data-sayfa="index"] .chart [stroke="#232c40"] { stroke: var(--line); }
+:root[data-sayfa="index"] .chart [fill="#8a94a8"] { fill: var(--mut); }
+:root[data-sayfa="index"] .chart [stroke="#1fc77e"] { stroke: var(--up); }
+:root[data-sayfa="index"] .chart [fill="#1fc77e"] { fill: var(--up); }
+:root[data-sayfa="index"] .chart [stroke="#f6465d"] { stroke: var(--dn); }
+:root[data-sayfa="index"] .chart [fill="#f6465d"] { fill: var(--dn); }
+:root[data-sayfa="index"] .chart [fill="#f0b90b"] { fill: var(--warn); }
+:root[data-sayfa="index"] .chart [stroke="#3b82f6"] { stroke: var(--d2-cobalt); }
+:root[data-sayfa="index"] .chart [fill="#3b82f6"] { fill: var(--d2-cobalt); }
+@media (max-width: 1000px) { :root[data-sayfa="index"] { --d2-hh: 53px; } }
+@media (max-width: 760px) { :root[data-sayfa="index"] .wrap { grid-template-columns: 1fr; } :root[data-sayfa="index"] .bot.sel { box-shadow: inset 0 -3px 0 var(--d2-cobalt); } }
+
+/* ---------- Veri (veri.html) ---------- */
+:root[data-sayfa="veri"] body { font-size: 12.5px; }
+:root[data-sayfa="veri"] .topbar { padding: 8px 14px; gap: 6px 14px; background: var(--bg); }
+:root[data-sayfa="veri"] .sym-title { font-size: 20px; letter-spacing: 0; }
+:root[data-sayfa="veri"] .px-box { font-size: 20px; }
+:root[data-sayfa="veri"] .chg { font-size: 13px; }
+:root[data-sayfa="veri"] .live-dot { border: 0; background: none; padding: 0; font: 600 11px var(--d2-font); }
+:root[data-sayfa="veri"] .live-dot.on::before { box-shadow: none; }
+:root[data-sayfa="veri"] :is(.btn, .tf-btn, .prof-btn, .search-wrap input) { height: 30px; padding: 0 10px; border-radius: var(--d2-r); font-size: 12.5px; background: transparent; }
+:root[data-sayfa="veri"] .search-wrap input { background: var(--panel2); border-color: transparent; }
+:root[data-sayfa="veri"] .btn.on { color: var(--tx); background: var(--accent-fill); border-color: var(--d2-cobalt); }
+:root[data-sayfa="veri"] .seg { border-color: transparent; border-radius: var(--d2-r); }
+:root[data-sayfa="veri"] .seg button { border: 0; border-radius: var(--d2-r); }
+:root[data-sayfa="veri"] .seg button.on { color: var(--d2-on); background: var(--d2-cobalt); }
+:root[data-sayfa="veri"] .grid { gap: 1px; padding: 0; background: var(--panel); }
+:root[data-sayfa="veri"] .card { border: 0; border-radius: 0; overflow: visible; box-shadow: 0 0 0 1px var(--line); }
+:root[data-sayfa="veri"] .tb-left { gap: 6px 11px; }
+:root[data-sayfa="veri"] .card.flash { box-shadow: inset 0 0 0 2px var(--warn); }
+:root[data-sayfa="veri"] .card-head { flex-basis: 50px; height: 50px; padding: 6px 12px; border-bottom: 0; background: transparent; }
+:root[data-sayfa="veri"] .card-title { font-size: 13px; font-weight: 660; }
+:root[data-sayfa="veri"] .card-vals { font: 12px/16px var(--d2-font); }
+:root[data-sayfa="veri"] .card-acts button { background: transparent; border-color: transparent; border-radius: var(--d2-r); color: var(--mut); }
+:root[data-sayfa="veri"] .card-acts button.on { color: var(--tx); border-color: var(--line); }
+:root[data-sayfa="veri"] .card-msg { background: color-mix(in srgb, var(--panel) 70%, transparent); }
+:root[data-sayfa="veri"] :is(.ddm, .sugg) { box-shadow: var(--d2-shadow); }
+:root[data-sayfa="veri"] .ddm-sec { font-size: 12px; letter-spacing: 0; text-transform: none; color: var(--tx); }
+
+/* ---------- Eğitim (egitim.html) — video zemini her tasarımda siyah kalır ---------- */
+:root[data-sayfa="egitim"] body { font-size: 13px; }
+:root[data-sayfa="egitim"] .msg { color: #f3bd55; }
+:root[data-sayfa="egitim"] .bar { padding: 8px 14px; }
+:root[data-sayfa="egitim"] .ttl { font-size: 16px; }
+:root[data-sayfa="egitim"] .tbtn { height: 30px; padding: 0 11px; border-radius: var(--d2-r); font: 560 12.5px var(--d2-font); background: transparent; color: var(--tx); }
+:root[data-sayfa="egitim"] .tbtn.on { color: var(--tx); border-color: var(--d2-cobalt); }
+:root[data-sayfa="egitim"] .tbtn.done { color: var(--up); border-color: var(--up); background: var(--d2-up-wash); }
+:root[data-sayfa="egitim"] :is(.puf-h, .sec-h, .unote-h) { font-size: 12.5px; font-weight: 660; letter-spacing: 0; text-transform: none; color: var(--tx); }
+:root[data-sayfa="egitim"] .puf { border: 0; border-radius: var(--d2-r); padding: 10px 12px; }
+:root[data-sayfa="egitim"] .puf-t { font-size: 13px; }
+:root[data-sayfa="egitim"] .mom { border-color: transparent; border-radius: var(--d2-r); padding: 8px 10px; }
+:root[data-sayfa="egitim"] .mom.active { border-color: transparent; box-shadow: inset 3px 0 0 var(--d2-cobalt); }
+:root[data-sayfa="egitim"] .mom-ts { font: 660 12.5px var(--d2-font); }
+:root[data-sayfa="egitim"] .mom-ttl { font-size: 13px; }
+:root[data-sayfa="egitim"] .mom-not { font-size: 12.5px; }
+:root[data-sayfa="egitim"] .tag { border: 0; font: 640 11px/17px var(--d2-font); letter-spacing: 0; text-transform: none; }
+:root[data-sayfa="egitim"] .tag.t-giris { background: var(--d2-up-wash); }
+:root[data-sayfa="egitim"] .tag.t-risk { background: var(--d2-dn-wash); }
+:root[data-sayfa="egitim"] :is(.tag.t-cikis, .tag.t-kural) { background: var(--accent-fill); }
+:root[data-sayfa="egitim"] .map-prog { background: var(--d2-cobalt); }
+:root[data-sayfa="egitim"] .unote-ta { font: 13px/1.45 var(--d2-font); border-radius: var(--d2-r); }
+
+/* ---------- coin kartı (kart.html) ---------- */
+:root[data-sayfa="kart"] main { gap: 4px; padding: 14px 16px; }
+:root[data-sayfa="kart"] .cn { font-size: 20px; }
+:root[data-sayfa="kart"] .px { font: 700 24px var(--d2-font); font-stretch: 86%; }
+:root[data-sayfa="kart"] .ccb { padding: 11px 0 12px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; }
+:root[data-sayfa="kart"] .ccl { font-size: 13px; font-weight: 620; letter-spacing: 0; }
+:root[data-sayfa="kart"] .ccr { font: 600 13px var(--d2-font); }
+:root[data-sayfa="kart"] .cct { height: 10px; gap: 2px; border-radius: var(--d2-r); background: none; }
+
+/* ---------- sinyal penceresi (sinyal.html) ---------- */
+:root[data-sayfa="sinyal"] .win-top { padding: 10px 14px; background: var(--bg); border-bottom-color: var(--line); }
+:root[data-sayfa="sinyal"] .win-dot { display: none; }
+:root[data-sayfa="sinyal"] .win-bot { height: 32px; padding: 0 8px; border-color: var(--line); background: transparent; font: 680 16px var(--d2-font); }
+:root[data-sayfa="sinyal"] .win-bot option { background: var(--panel); font-size: 13px; }
+:root[data-sayfa="sinyal"] .win-hint { font-size: 12px; }
+:root[data-sayfa="sinyal"] .win-sym { border: 0; border-radius: var(--d2-r); font: 660 13px var(--d2-font); color: var(--tx); }
+:root[data-sayfa="sinyal"] #signal-panel .sp-panel { font-size: 12.5px; }
+:root[data-sayfa="sinyal"] #signal-panel .sp-body { padding: 0 14px 10px; }
+:root[data-sayfa="sinyal"] #signal-panel :is(.sp-text) { font-size: var(--win-fs, 12px); }
+:root[data-sayfa="sinyal"] #signal-panel .sp-ybadge { font-size: max(11px, calc(var(--win-fs, 12px) - 1px)); }
+:root[data-sayfa="sinyal"] .win-font button:hover { color: var(--tx); }
+
+/* ---------- Tasarım 3 farkları ---------- */
+:root[data-design="3"][data-sayfa="index"] header, :root[data-design="3"][data-sayfa] :is(.topbar, .win-top), :root[data-design="3"][data-sayfa="egitim"] .bar { border-bottom: 4px double var(--tx); }
+:root[data-design="3"][data-sayfa="index"] .logo { font-size: 20px; font-weight: 800; font-stretch: 112%; }
+:root[data-design="3"][data-sayfa="index"] header button.on, :root[data-design="3"][data-sayfa="index"] :is(.ktabs button.on, .tf button.on) { background: transparent; border-color: transparent; color: var(--tx); font-weight: 720; box-shadow: inset 0 -3px 0 var(--tx); }
+:root[data-design="3"][data-sayfa="index"] .bot.sel { box-shadow: inset 3px 0 0 var(--tx); }
+:root[data-design="3"][data-sayfa="index"] aside { border-right: 4px double var(--dn); }
+:root[data-design="3"][data-sayfa="index"] .km tbody tr.row:nth-child(even) td { background: #f0f5ee; }
+:root[data-design="3"][data-sayfa="veri"] .seg { background: transparent; }
+:root[data-design="3"][data-sayfa="veri"] .seg button.on { background: transparent; color: var(--tx); font-weight: 720; box-shadow: inset 0 -3px 0 var(--tx); border-radius: 0; }
+:root[data-design="3"][data-sayfa="veri"] .chip.pass { color: var(--dn); }
+:root[data-design="3"][data-sayfa="kart"] .px { padding-bottom: 2px; border-bottom: 4px double currentColor; }
+:root[data-design="3"][data-sayfa="veri"] .card-vals [style*="#38bdf8"] { color: #0b67a0 !important; }
