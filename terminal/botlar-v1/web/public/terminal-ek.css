@@ -187,3 +187,9 @@
 /* Heikin-Ashi görsel mum rozeti ve Katmanlar menü ayırıcısı */
 .ha-badge { display: inline-block; padding: 0 4px; border-radius: 3px; font: 700 9.5px/14px var(--mono); letter-spacing: .04em; color: var(--acc); background: var(--accent-fill); border: 1px solid rgba(221, 164, 121, .5); vertical-align: 1px; }
 #tcm label.tc-sep { padding-bottom: 6px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+
+/* Üst bilgi (OHLC) ve Tasarım 2/3 uç bölge cetveli gizleme (Göstergeler menüsü) */
+#grid.hide-hdr .pane .ph .info { display: none !important; }
+#grid.hide-hdr .pane .ph .chart-max { margin-left: auto; }
+:root[data-design] #grid.hide-hdr .pane .ph { height: 28px; padding-top: 2px; }
+#grid.hide-rail .d2-rail { display: none !important; }

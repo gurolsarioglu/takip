@@ -874,7 +874,7 @@ class Chart {
 
 // ---------- Uygulama durumu ----------
 const S = { flow: [], flowSince: 0, big: [], liqC: [], gliq: null, oiHist: [], tapeAt: 0, uiS: null, markAt: 0, es: null, liveAt: 0, livePx: null, liveDir: 0, uiT: null, uni: null, uniErr: '', mode: store.get('mode', 'all') === 'mine' ? 'mine' : 'all', radar: null, filt: '', dlOnly: false, shown: [], sym: null, list: [], listErr: '', listOk: false, tick: null, tickErr: '', coin: null, coinErr: '', gen: 0, oiGen: 0,
-  tfs: store.get('tfs', LAYOUTS.kisa.slice()), oiP: store.get('oiP', '5m'), panes: Object.assign({ vol: true, oip: true, cvd: true, me: false, fr: false, oi: false, tp: false }, Object.fromEntries([...INDICATOR_PANELS].map(([id, panel]) => [id, panel.enabled])), store.get('ind', true) === false ? { rsi: false, srsi: false, wt: false } : {}, store.get('panes', {})), son: null, frIv: null, ob: null, tc: Object.assign({ ha: false, mflow: false, bs: true, tp: false, mx: true, dv: true, rib: false, rb: false, sr: true, liq: true, big: true }, store.get('tc', {})), sigOn: store.get('sig', true), sigM1: store.get('m1', false),
+  tfs: store.get('tfs', LAYOUTS.kisa.slice()), oiP: store.get('oiP', '5m'), panes: Object.assign({ vol: true, hdr: true, rail: true, oip: true, cvd: true, me: false, fr: false, oi: false, tp: false }, Object.fromEntries([...INDICATOR_PANELS].map(([id, panel]) => [id, panel.enabled])), store.get('ind', true) === false ? { rsi: false, srsi: false, wt: false } : {}, store.get('panes', {})), son: null, frIv: null, ob: null, tc: Object.assign({ ha: false, mflow: false, bs: true, tp: false, mx: true, dv: true, rib: false, rb: false, sr: true, liq: true, big: true }, store.get('tc', {})), sigOn: store.get('sig', true), sigM1: store.get('m1', false),
   cols: (store.get('cols', null) || ['px', 'chg', 'b5', 'fr']).filter(k => ['px', 'chg', 'vol', 'm5', 'b5', 'v5', 'fr', 'lq'].includes(k)), zt: null, sort: { k: null, dir: 1 }, pauseUntil: 0, bots: {}, sigs: [], stamp: null, max: -1, oiRows: [] };
 if (!Array.isArray(S.tfs) || S.tfs.length !== 4 || !S.tfs.every(t => TFS.includes(t))) S.tfs = LAYOUTS.kisa.slice();
 if (!PERIODS.includes(S.oiP)) S.oiP = '5m';
@@ -1175,20 +1175,27 @@ bindMenu('#colb', '#colm', ['#pnm', '#tcm']);
 $('#colm').addEventListener('click', e => { e.stopPropagation(); if (e.target.closest('[data-cdef]')) { S.cols = ['px', 'chg', 'b5', 'fr']; store.set('cols', S.cols); applyCols(); renderList(); $('#colm').classList.add('open'); } });
 $('#colm').addEventListener('change', e => { const k = e.target.dataset.col; if (!k) return; S.cols = COLS.map(c => c.k).filter(x => x === k ? e.target.checked : S.cols.includes(x)); store.set('cols', S.cols); applyCols(); renderList(); });
 // alt panel menüsü
-const PNDEF = [['vol', 'Hacim', 'mum altı hacim çubukları'], ...[...INDICATOR_PANELS].map(([id, panel]) => [id, esc(panel.label), esc(panel.description)]), ['cvd', 'CVD', 'piyasa alış − satış birikimi'], ['me', 'Market Exposure', 'tüm hesaplar long %'], ['fr', 'Funding Rate', 'ödeme başına %'], ['oi', 'Open Interest', 'USD'], ['tp', 'Trader Positioning', 'büyük hesaplar long %'], ['oip', 'OI ve hacim', 'alttaki büyük OI paneli']];
-function applyOipVisibility() {
-  const oipEl = $('#oip');
-  if (!oipEl) return;
-  const show = S.panes.oip !== false;
-  const wasHidden = oipEl.style.display === 'none';
-  oipEl.style.display = show ? '' : 'none';
-  if (wasHidden !== !show) {
-    for (const p of P) p.ch.requestResize();
-    if (show && OI) OI.requestResize();
+const PNDEF = [['hdr', 'Üst bilgi (OHLC)', 'grafik üstü fiyat ve katman yazıları'], ['rail', 'Uç bölge cetveli', 'Nötr / RSI-SRSI-WT şeridi (Tasarım 2-3)'], ['vol', 'Hacim', 'mum altı hacim çubukları'], ...[...INDICATOR_PANELS].map(([id, panel]) => [id, esc(panel.label), esc(panel.description)]), ['cvd', 'CVD', 'piyasa alış − satış birikimi'], ['me', 'Market Exposure', 'tüm hesaplar long %'], ['fr', 'Funding Rate', 'ödeme başına %'], ['oi', 'Open Interest', 'USD'], ['tp', 'Trader Positioning', 'büyük hesaplar long %'], ['oip', 'OI ve hacim', 'alttaki büyük OI paneli']];
+function applyPaneVisibility() {
+  const g = $('#grid'), oipEl = $('#oip');
+  let resized = false;
+  if (g) {
+    const hideHdr = S.panes.hdr === false, hideRail = S.panes.rail === false;
+    if (g.classList.contains('hide-hdr') !== hideHdr) { g.classList.toggle('hide-hdr', hideHdr); resized = true; }
+    if (g.classList.contains('hide-rail') !== hideRail) { g.classList.toggle('hide-rail', hideRail); resized = true; }
   }
+  if (oipEl) {
+    const showOip = S.panes.oip !== false;
+    if ((oipEl.style.display === 'none') !== !showOip) {
+      oipEl.style.display = showOip ? '' : 'none';
+      resized = true;
+      if (showOip && OI) OI.requestResize();
+    }
+  }
+  if (resized) for (const p of P) p.ch.requestResize();
 }
 function renderPn() { $('#pnm').innerHTML = PNDEF.map(([k, nm, ds]) => `<label><input type="checkbox" data-pn="${k}" ${S.panes[k] ? 'checked' : ''}> ${nm}<small>${ds}</small></label>`).join('') + '<div class="ddf"><button data-pall="1">Hepsi</button><button data-pall="0">Hiçbiri</button></div>'; $('#pnb').classList.toggle('on', PNDEF.some(([k]) => S.panes[k])); }
-function pnChanged() { store.set('panes', S.panes); renderPn(); applyOipVisibility(); for (const p of P) { if (needTurev() && !p.ch.ext && !p.tbusy) p.tnext = 0; p.ch.requestDraw(); } }
+function pnChanged() { store.set('panes', S.panes); renderPn(); applyPaneVisibility(); for (const p of P) { if (needTurev() && !p.ch.ext && !p.tbusy) p.tnext = 0; p.ch.requestDraw(); } }
 bindMenu('#pnb', '#pnm', ['#tcm', '#colm']);
 $('#pnm').addEventListener('click', e => { e.stopPropagation(); const a = e.target.closest('[data-pall]'); if (a) { for (const x of PNDEF) S.panes[x[0]] = a.dataset.pall === '1'; pnChanged(); $(`#pnm [data-pall="${a.dataset.pall}"]`).focus({ preventScroll: true }); } });
 $('#pnm').addEventListener('change', e => { const k = e.target.dataset.pn; if (k) { S.panes[k] = e.target.checked; pnChanged(); const input = [...$('#pnm').querySelectorAll('[data-pn]')].find(el => el.dataset.pn === k); input?.focus({ preventScroll: true }); } });
@@ -1587,7 +1594,7 @@ function renderMtf() {
 
 // ---------- Açılış ----------
 $('#themeBtn')?.addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'black' ? 'dark' : 'black'));
-buildPanes(); buildOi(); applyOipVisibility(); renderLay(); applyCols();
+buildPanes(); buildOi(); applyPaneVisibility(); renderLay(); applyCols();
 {
   const egBox = $('#egitim-box');
   if (egBox) {
