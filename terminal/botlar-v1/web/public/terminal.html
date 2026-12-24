@@ -443,7 +443,8 @@ class Chart {
       }
     }
     const INDON = PL.length > 0, pb = plotH - PH.reduce((a, b) => a + b, 0), PT = []; { let y = pb; for (const h of PH) { PT.push(y); y += h; } }
-    const top1 = 8, bot1 = K ? Math.round(pb * 0.82) - 4 : Math.round(plotH * 0.6), top2 = K ? Math.round(pb * 0.82) + 2 : Math.round(plotH * 0.66), bot2 = pb - 1;
+    const VOLON = !K || !this.panes || this.panes.vol !== false;
+    const top1 = 8, bot1 = K ? (VOLON ? Math.round(pb * 0.82) - 4 : pb - 4) : Math.round(plotH * 0.6), top2 = K ? (VOLON ? Math.round(pb * 0.82) + 2 : pb) : Math.round(plotH * 0.66), bot2 = pb - 1;
     const T0 = this.tc || {};
     const HA = K && T0.ha ? this.indicators.get('ha') : null;
     const MF = K && T0.mflow ? this.indicators.get('mflow') : null;
@@ -489,7 +490,7 @@ class Chart {
     // zaman çizgileri
     const tt = this.timeTicks(i0, i1, barW); for (const i of tt) { const x = Math.round(X(i)) + 0.5; c.moveTo(x, 0); c.lineTo(x, plotH); }
     c.stroke();
-    c.strokeStyle = COL.line; c.beginPath(); c.moveTo(plotW + 0.5, 0); c.lineTo(plotW + 0.5, plotH); c.moveTo(0, plotH + 0.5); c.lineTo(W, plotH + 0.5); c.moveTo(0, Math.round(top2 - 3) + 0.5); c.lineTo(plotW, Math.round(top2 - 3) + 0.5); for (let k = 0; k < PL.length; k++) { c.moveTo(0, PT[k] + 0.5); c.lineTo(W, PT[k] + 0.5); } c.stroke();
+    c.strokeStyle = COL.line; c.beginPath(); c.moveTo(plotW + 0.5, 0); c.lineTo(plotW + 0.5, plotH); c.moveTo(0, plotH + 0.5); c.lineTo(W, plotH + 0.5); if (VOLON) { c.moveTo(0, Math.round(top2 - 3) + 0.5); c.lineTo(plotW, Math.round(top2 - 3) + 0.5); } for (let k = 0; k < PL.length; k++) { c.moveTo(0, PT[k] + 0.5); c.lineTo(W, PT[k] + 0.5); } c.stroke();
     for (const [p, s] of ticks) { const y = Y(p); if (y > 6 && y < bot1 + 2) this.text(s, plotW + 6, y, COL.mut); }
     let lastX = -1e9; for (const i of tt) { const x = X(i), s = this.tickLabel(i), w = c.measureText(s).width; if (x - w / 2 < lastX + 10 || x + w / 2 > plotW - 2 || x - w / 2 < 2) continue; this.text(s, x, plotH + 10, COL.mut, 'center'); lastX = x + w / 2; }
     // hacim
@@ -500,7 +501,7 @@ class Chart {
     const vh = bot2 - top2, bw = Math.max(1, Math.min(barW * 0.72, barW - 1));
     c.save(); c.beginPath(); c.rect(0, 0, plotW, plotH); c.clip();
     const vIdx = K ? 5 : 3, oIdx = K ? 1 : 4, cIdx = K ? 4 : 5;
-    if (vmax > 0) for (const up of [true, false]) {
+    if (VOLON && vmax > 0) for (const up of [true, false]) {
       c.fillStyle = up ? 'rgba(31,199,126,.42)' : 'rgba(246,70,93,.42)'; c.beginPath();
       for (let i = i0; i < i1; i++) { const r = d[i]; if (r[vIdx] == null || (r[cIdx] >= r[oIdx]) !== up) continue; const h = Math.max(1, r[vIdx] / vmax * vh), x = X(i); c.rect(Math.round(x - bw / 2), Math.round(bot2 - h), Math.max(1, Math.round(bw)), Math.round(h)); }
       c.fill();
@@ -837,7 +838,7 @@ class Chart {
       const x = Math.round(X(hov)) + 0.5, y = Math.round(m.y) + 0.5;
       c.strokeStyle = COL.cross; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(x, 0); c.lineTo(x, plotH); c.moveTo(0, y); c.lineTo(plotW, y); c.stroke(); c.setLineDash([]);
       if (m.y >= top1 && m.y <= bot1) { const p = hi - (m.y - top1) / (bot1 - top1) * (hi - lo); this.label(K ? fmtPx(p) : '$' + fmtBig(p), plotW + 1, m.y, COL.lab, '#fff'); }
-      else if (m.y >= top2 && m.y <= bot2 && vmax > 0) this.label('$' + fmtBig((bot2 - m.y) / vh * vmax), plotW + 1, m.y, COL.lab, '#fff');
+      else if (VOLON && m.y >= top2 && m.y <= bot2 && vmax > 0) this.label('$' + fmtBig((bot2 - m.y) / vh * vmax), plotW + 1, m.y, COL.lab, '#fff');
       else { const q = panes.find(q => m.y >= q.a && m.y <= q.b); if (q) { const v = q.hi - (m.y - q.a) / (q.b - q.a) * (q.hi - q.lo); this.label(q.fmt ? q.fmt(v) : v.toFixed(1), plotW + 1, m.y, COL.lab, '#fff'); } }
       this.label(fmtT(d[hov][0], this.iv, true), clamp(x, 50, plotW - 50), plotH + 9, COL.lab, '#fff', 'center');
     } else if (HUB.t != null && HUB.src !== this) {
@@ -873,7 +874,7 @@ class Chart {
 
 // ---------- Uygulama durumu ----------
 const S = { flow: [], flowSince: 0, big: [], liqC: [], gliq: null, oiHist: [], tapeAt: 0, uiS: null, markAt: 0, es: null, liveAt: 0, livePx: null, liveDir: 0, uiT: null, uni: null, uniErr: '', mode: store.get('mode', 'all') === 'mine' ? 'mine' : 'all', radar: null, filt: '', dlOnly: false, shown: [], sym: null, list: [], listErr: '', listOk: false, tick: null, tickErr: '', coin: null, coinErr: '', gen: 0, oiGen: 0,
-  tfs: store.get('tfs', LAYOUTS.kisa.slice()), oiP: store.get('oiP', '5m'), panes: Object.assign({ cvd: true, me: false, fr: false, oi: false, tp: false }, Object.fromEntries([...INDICATOR_PANELS].map(([id, panel]) => [id, panel.enabled])), store.get('ind', true) === false ? { rsi: false, srsi: false, wt: false } : {}, store.get('panes', {})), son: null, frIv: null, ob: null, tc: Object.assign({ ha: false, mflow: false, bs: true, tp: false, mx: true, dv: true, rib: false, rb: false, sr: true, liq: true, big: true }, store.get('tc', {})), sigOn: store.get('sig', true), sigM1: store.get('m1', false),
+  tfs: store.get('tfs', LAYOUTS.kisa.slice()), oiP: store.get('oiP', '5m'), panes: Object.assign({ vol: true, oip: true, cvd: true, me: false, fr: false, oi: false, tp: false }, Object.fromEntries([...INDICATOR_PANELS].map(([id, panel]) => [id, panel.enabled])), store.get('ind', true) === false ? { rsi: false, srsi: false, wt: false } : {}, store.get('panes', {})), son: null, frIv: null, ob: null, tc: Object.assign({ ha: false, mflow: false, bs: true, tp: false, mx: true, dv: true, rib: false, rb: false, sr: true, liq: true, big: true }, store.get('tc', {})), sigOn: store.get('sig', true), sigM1: store.get('m1', false),
   cols: (store.get('cols', null) || ['px', 'chg', 'b5', 'fr']).filter(k => ['px', 'chg', 'vol', 'm5', 'b5', 'v5', 'fr', 'lq'].includes(k)), zt: null, sort: { k: null, dir: 1 }, pauseUntil: 0, bots: {}, sigs: [], stamp: null, max: -1, oiRows: [] };
 if (!Array.isArray(S.tfs) || S.tfs.length !== 4 || !S.tfs.every(t => TFS.includes(t))) S.tfs = LAYOUTS.kisa.slice();
 if (!PERIODS.includes(S.oiP)) S.oiP = '5m';
@@ -1174,9 +1175,20 @@ bindMenu('#colb', '#colm', ['#pnm', '#tcm']);
 $('#colm').addEventListener('click', e => { e.stopPropagation(); if (e.target.closest('[data-cdef]')) { S.cols = ['px', 'chg', 'b5', 'fr']; store.set('cols', S.cols); applyCols(); renderList(); $('#colm').classList.add('open'); } });
 $('#colm').addEventListener('change', e => { const k = e.target.dataset.col; if (!k) return; S.cols = COLS.map(c => c.k).filter(x => x === k ? e.target.checked : S.cols.includes(x)); store.set('cols', S.cols); applyCols(); renderList(); });
 // alt panel menüsü
-const PNDEF = [...[...INDICATOR_PANELS].map(([id, panel]) => [id, esc(panel.label), esc(panel.description)]), ['cvd', 'CVD', 'piyasa alış − satış birikimi'], ['me', 'Market Exposure', 'tüm hesaplar long %'], ['fr', 'Funding Rate', 'ödeme başına %'], ['oi', 'Open Interest', 'USD'], ['tp', 'Trader Positioning', 'büyük hesaplar long %']];
+const PNDEF = [['vol', 'Hacim', 'mum altı hacim çubukları'], ...[...INDICATOR_PANELS].map(([id, panel]) => [id, esc(panel.label), esc(panel.description)]), ['cvd', 'CVD', 'piyasa alış − satış birikimi'], ['me', 'Market Exposure', 'tüm hesaplar long %'], ['fr', 'Funding Rate', 'ödeme başına %'], ['oi', 'Open Interest', 'USD'], ['tp', 'Trader Positioning', 'büyük hesaplar long %'], ['oip', 'OI ve hacim', 'alttaki büyük OI paneli']];
+function applyOipVisibility() {
+  const oipEl = $('#oip');
+  if (!oipEl) return;
+  const show = S.panes.oip !== false;
+  const wasHidden = oipEl.style.display === 'none';
+  oipEl.style.display = show ? '' : 'none';
+  if (wasHidden !== !show) {
+    for (const p of P) p.ch.requestResize();
+    if (show && OI) OI.requestResize();
+  }
+}
 function renderPn() { $('#pnm').innerHTML = PNDEF.map(([k, nm, ds]) => `<label><input type="checkbox" data-pn="${k}" ${S.panes[k] ? 'checked' : ''}> ${nm}<small>${ds}</small></label>`).join('') + '<div class="ddf"><button data-pall="1">Hepsi</button><button data-pall="0">Hiçbiri</button></div>'; $('#pnb').classList.toggle('on', PNDEF.some(([k]) => S.panes[k])); }
-function pnChanged() { store.set('panes', S.panes); renderPn(); for (const p of P) { if (needTurev() && !p.ch.ext && !p.tbusy) p.tnext = 0; p.ch.requestDraw(); } }
+function pnChanged() { store.set('panes', S.panes); renderPn(); applyOipVisibility(); for (const p of P) { if (needTurev() && !p.ch.ext && !p.tbusy) p.tnext = 0; p.ch.requestDraw(); } }
 bindMenu('#pnb', '#pnm', ['#tcm', '#colm']);
 $('#pnm').addEventListener('click', e => { e.stopPropagation(); const a = e.target.closest('[data-pall]'); if (a) { for (const x of PNDEF) S.panes[x[0]] = a.dataset.pall === '1'; pnChanged(); $(`#pnm [data-pall="${a.dataset.pall}"]`).focus({ preventScroll: true }); } });
 $('#pnm').addEventListener('change', e => { const k = e.target.dataset.pn; if (k) { S.panes[k] = e.target.checked; pnChanged(); const input = [...$('#pnm').querySelectorAll('[data-pn]')].find(el => el.dataset.pn === k); input?.focus({ preventScroll: true }); } });
@@ -1575,7 +1587,7 @@ function renderMtf() {
 
 // ---------- Açılış ----------
 $('#themeBtn')?.addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'black' ? 'dark' : 'black'));
-buildPanes(); buildOi(); renderLay(); applyCols();
+buildPanes(); buildOi(); applyOipVisibility(); renderLay(); applyCols();
 {
   const egBox = $('#egitim-box');
   if (egBox) {
