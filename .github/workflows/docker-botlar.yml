@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   unit-tests:
-    name: Birim Testleri (14 Paket)
+    name: Birim Testleri (15 Paket)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -53,7 +53,8 @@ jobs:
             db/test-popout.cjs \
             db/test-egitim.cjs \
             db/test-isi.cjs \
-            db/test-terminal-overlays.cjs; do
+            db/test-terminal-overlays.cjs \
+            db/test-free-workspace.cjs; do
             echo "=== $t ==="
             node "$t"
           done

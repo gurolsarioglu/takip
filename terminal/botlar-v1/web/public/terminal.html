@@ -31,11 +31,13 @@
     <div class="tb" role="group" aria-label="Grafik ayarları">
       <span class="toolbar-label" title="Tekerlek: yakınlaştır · Sürükle: kaydır · Çift tık: sıfırla · Saatler TR">GRAFİKLER</span>
       <button data-lay="scalp" aria-label="Scalp: 1 dakika, 5 dakika, 15 dakika, 1 saat" title="1dk · 5dk · 15dk · 1s">Scalp</button><button data-lay="kisa" aria-label="Kısa: 5 dakika, 15 dakika, 1 saat, 4 saat" title="5dk · 15dk · 1s · 4s">Kısa</button><button data-lay="uzun" aria-label="Uzun: 4 saat, 1 gün, 1 hafta, 1 ay" title="4s · 1g · 1h · 1ay">Uzun</button>
+      <button type="button" id="freeBtn" class="free-btn" aria-pressed="false" title="Serbest çalışma alanı: yan yana 1–6 pencere, her pencerede ayrı coin ve zaman dilimi">Kafana göre</button>
       <div class="dd"><button id="tcb" aria-controls="tcm" aria-expanded="false" title="Fiyat grafiği üzerindeki çizimler: DEMA 9 ve Trader Club klonları (5in1 + S/R)">Katmanlar ▾</button><div class="ddm" id="tcm"></div></div>
       <div class="dd"><button id="pnb" aria-controls="pnm" aria-expanded="false" title="Her grafiğin altındaki bölmeler">Göstergeler<span aria-hidden="true"> ▾</span></button><div class="ddm" id="pnm"></div></div>
       <div class="tape" id="tape" title="Fareyi üstüne getirince durur"><div class="tape-in" id="tapeIn"></div><div class="tape-e" id="tapeE">Kayan yazı: coin seçilince canlı akış verisi toplanıyor…</div></div>
       <label class="toggle" title="Seçili coinin son 48 saatteki bot sinyalleri"><input type="checkbox" id="sigOn"> Sinyal işaretleri</label>
       <label class="toggle" title="M1 ve M1 Premium çok sık sinyal verir; varsayılan olarak gösterilmez"><input type="checkbox" id="sigM1"> M1 dahil</label>
+      <button type="button" id="sideBtn" class="side-btn" aria-pressed="false" title="İzleme listesi ve yan paneli gizle / göster">Yan panel</button>
     </div>
     <div class="grid" id="grid">
       <div class="splitter" data-split="0" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="chart-1" aria-label="Grafik 1 ve 2 genişliği" title="Sürükle veya ok tuşlarını kullan; çift tıkla sıfırla"></div>
@@ -45,6 +47,11 @@
     <div class="oip" id="oip">
       <div class="ph"><b style="color:var(--tx)">OI ve hacim</b><span class="per" id="per"></span><span class="info" id="oiinfo"></span><span class="oist" id="oist"></span></div>
       <div class="cv"><canvas></canvas></div>
+    </div>
+    <div class="free-wrap" id="freeWrap" style="display:none" aria-label="Kafana göre serbest grafik alanı">
+      <div class="free-bar" id="freeBar"></div>
+      <div class="free-empty" id="freeEmpty"></div>
+      <div class="free-grid" id="freeGrid"></div>
     </div>
   </main>
   <div class="splitter" data-split="sidebar" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="terminal-sidebar" aria-label="Kenar çubuğu genişliği" title="Sürükle veya ok tuşlarını kullan; çift tıkla sıfırla"></div>
@@ -75,7 +82,7 @@
   <h3>Klavye Kısayolları <button type="button" id="kbdClose" style="border:0;background:none;color:var(--mut);padding:0 4px">×</button></h3>
   <table>
     <tr><td><kbd>↑</kbd> / <kbd>↓</kbd></td><td>Listede önceki / sonraki coin</td></tr>
-    <tr><td><kbd>1</kbd>–<kbd>4</kbd></td><td>Grafiği büyüt / 4'lü düzene dön</td></tr>
+    <tr><td><kbd>1</kbd>–<kbd>6</kbd></td><td>Grafiği büyüt / normale dön</td></tr>
     <tr><td><kbd>Shift</kbd> + Sürükle</td><td>Geçici % Ölçüm cetveli</td></tr>
     <tr><td><kbd>Alt</kbd> + <kbd>A</kbd></td><td>İmleçteki seviyeye hızlı alarm</td></tr>
     <tr><td><kbd>M</kbd></td><td>Mıknatıs (fitile yapış) aç / kapat</td></tr>
@@ -112,11 +119,12 @@
 <script src="/radar-filter.js"></script>
 <script src="/mtf-matrix.js"></script>
 <script src="/popout-dock.js"></script>
+<script src="/free-workspace.js"></script>
 <script src="/signal-panel.js" id="signal-panel-script"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
-let DRW = null, ALM = null, POS = null, POPOUT = null;
+let DRW = null, ALM = null, POS = null, POPOUT = null, FREE = null;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const COL = {};
@@ -249,13 +257,14 @@ const PANEH = store.get('paneh', {}) || {}, PMIN = 100, PHMIN = 24;
 class Chart {
   constructor(wrap, o) {
     this.wrap = wrap; this.cv = wrap.querySelector('canvas'); this.ctx = this.cv.getContext('2d');
-    this.kind = o.kind; this.iv = o.iv || '5m'; this.infoEl = o.infoEl; this.onView = o.onView || null;
+    this.kind = o.kind; this.iv = o.iv || '5m'; this.infoEl = o.infoEl; this.onView = o.onView || null; this.isFree = !!o.free; this.flowLiq = null; this.flowBig = null;
     this.data = []; this.msg = 'Yükleniyor…'; this.err = ''; this.view = null; this.follow = true; this.signals = []; this.hits = []; this.loadingOld = false;
     this.panes = null; this.paneY = {}; this.ext = null; this.predFr = null; this.tc = {}; this.W = 0; this.H = 0; this.dpr = 1; this.raf = 0; this.mouse = null; this.drag = null; this.g = null; this.aw = 0; this._info = null;
     this.indicators = this.kind === 'candle' ? indicatorRegistry.createSession() : null;
     HUB.charts.push(this);
     this.sizeDirty = false;
-    if (window.ResizeObserver) new ResizeObserver(() => this.requestResize()).observe(wrap);
+    this._ro = null;
+    if (window.ResizeObserver) { this._ro = new ResizeObserver(() => this.requestResize()); this._ro.observe(wrap); }
     const cv = this.cv;
     cv.addEventListener('wheel', e => this.onWheel(e), { passive: false });
     cv.addEventListener('mousedown', e => {
@@ -270,13 +279,13 @@ class Chart {
         }
         tip.hide(this); e.preventDefault(); return;
       }
-      if (this.kind === 'candle' && ALM && ALM.onChartMouseDown(this, e)) { tip.hide(this); e.preventDefault(); return; }
-      if (this.kind === 'candle' && DRW && DRW.onChartMouseDown(this, e)) { tip.hide(this); e.preventDefault(); return; }
+      if (!this.isFree && this.kind === 'candle' && ALM && ALM.onChartMouseDown(this, e)) { tip.hide(this); e.preventDefault(); return; }
+      if (!this.isFree && this.kind === 'candle' && DRW && DRW.onChartMouseDown(this, e)) { tip.hide(this); e.preventDefault(); return; }
       const subP = e.offsetY > this.g.bot1 + 3 && this.g.panes ? this.g.panes.find(q => e.offsetY >= q.pt && e.offsetY <= q.yb) : null;
       const yKey = e.offsetY <= this.g.bot1 + 3 ? 'price' : (subP ? subP.key : null);
       const yLo = subP ? subP.lo : this.g.lo, yHi = subP ? subP.hi : this.g.hi, yPxH = Math.max(1, subP ? (subP.b - subP.a) : (this.g.bot1 - this.g.top1));
       this.drag = { x: e.clientX, y: e.clientY, r: this.view.r, yKey, lo: yLo, hi: yHi, pxH: yPxH, yActive: yKey === 'price' ? !!this.yRange : !!(yKey && this.paneY[yKey]), moved: false }; cv.classList.add('drag'); tip.hide(this); e.preventDefault(); });
-    window.addEventListener('mousemove', e => {
+    this._onWinMove = e => {
       if (this.pdrag) { this.paneDrag(e.clientY); return; }
       if (this.ydrag) {
         const f = Math.exp((e.clientY - this.ydrag.y) * 0.006);
@@ -301,13 +310,15 @@ class Chart {
         else this.paneY[this.drag.yKey] = rng;
       }
       this.clampView(); this.changed();
-    });
-    window.addEventListener('mouseup', () => { if (this.pdrag) { this.pdrag = null; store.set('paneh', PANEH); } if (this.ydrag) this.ydrag = null; if (this.drag) { this.drag = null; cv.classList.remove('drag'); this.requestDraw(); } });
+    };
+    this._onWinUp = () => { if (this.pdrag) { this.pdrag = null; store.set('paneh', PANEH); } if (this.ydrag) this.ydrag = null; if (this.drag) { this.drag = null; cv.classList.remove('drag'); this.requestDraw(); } };
+    window.addEventListener('mousemove', this._onWinMove);
+    window.addEventListener('mouseup', this._onWinUp);
     cv.addEventListener('mousemove', e => this.onMove(e));
     cv.addEventListener('mouseleave', () => { this.mouse = null; if (HUB.src === this) HUB.set(null, null); tip.hide(this); this.requestDraw(); });
     // çift tık: eksende → o bölme otomatik ölçeğe; panel sınırında → yükseklikler varsayılana; alt bölmede → o bölme sıfırlanır; fiyat grafiğinde → tümü sıfırlanır
     cv.addEventListener('dblclick', e => {
-      if (this.kind === 'candle' && DRW && DRW.onChartDblClick(this, e)) return;
+      if (!this.isFree && this.kind === 'candle' && DRW && DRW.onChartDblClick(this, e)) return;
       const z = this.g && this.zone(e.offsetX, e.offsetY);
       if (z && z.t === 'axis') {
         if (z.key && z.key !== 'price') delete this.paneY[z.key];
@@ -319,6 +330,16 @@ class Chart {
       if (subP && this.paneY[subP.key]) { delete this.paneY[subP.key]; this.requestDraw(); return; }
       this.view = null; this.yz = null; this.yRange = null; this.paneY = {}; this.requestDraw();
     });
+  }
+  destroy() {
+    if (this._ro) { this._ro.disconnect(); this._ro = null; }
+    if (this._onWinMove) { window.removeEventListener('mousemove', this._onWinMove); this._onWinMove = null; }
+    if (this._onWinUp) { window.removeEventListener('mouseup', this._onWinUp); this._onWinUp = null; }
+    if (this.raf) { cancelAnimationFrame(this.raf); this.raf = 0; }
+    if (HUB.src === this) HUB.set(null, null);
+    tip.hide(this);
+    const idx = HUB.charts.indexOf(this);
+    if (idx >= 0) HUB.charts.splice(idx, 1);
   }
   // imlecin altındaki etkileşim bölgesi: panel sınırı (fiyat|panel ya da panel|panel) veya fiyat/gösterge ekseni
   zone(x, y) {
@@ -826,12 +847,12 @@ class Chart {
     }
     if (K && globalThis.TerminalFlowOverlay && (T0.liq || T0.big)) {
       globalThis.TerminalFlowOverlay.drawAll(c, d, IVMS[this.iv], this.g, {
-        liq: S.liqC, big: S.big, showLiq: !!T0.liq, showBig: !!T0.big, hits: this.hits,
+        liq: this.isFree ? (this.flowLiq || []) : S.liqC, big: this.isFree ? (this.flowBig || []) : S.big, showLiq: !!T0.liq, showBig: !!T0.big, hits: this.hits,
       });
     }
-    if (K && DRW) DRW.drawChart(this);
-    if (K && ALM) ALM.drawChart(this);
-    if (K && POS) POS.drawChart(this);
+    if (!this.isFree && K && DRW) DRW.drawChart(this);
+    if (!this.isFree && K && ALM) ALM.drawChart(this);
+    if (!this.isFree && K && POS) POS.drawChart(this);
     if (!K && vmax > 0) this.text('$' + fmtBig(vmax), plotW + 4, top2 + 6, COL.mut);
     // artı imleci
     if (hov >= 0) {
@@ -977,7 +998,7 @@ async function loadTurev(p) {
 // Mum dönemi bitince yeni mum yerelde açılır, 1,5 sn sonra REST ile düzeltilir. Canlı akış varken REST yoklaması 15 sn'ye iner.
 const periodEnd = (t, tf) => { if (tf === '1M') { const x = new Date(t); return Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + 1, 1); } return t + IVMS[tf]; };
 function openLive() {
-  if (S.es) { S.es.close(); S.es = null; } if (!S.sym || document.hidden || typeof EventSource === 'undefined') return;
+  if (S.es) { S.es.close(); S.es = null; } if (!S.sym || document.hidden || FREE?.isActive() || typeof EventSource === 'undefined') return;
   const sym = S.sym, es = new EventSource(`/api/t/canli?symbol=${sym}`); S.es = es;
   es.onmessage = e => { if (S.es !== es || S.sym !== sym) return; let k; try { k = JSON.parse(e.data); } catch { return; } if (!k) return; if (k.typ === 'g') { S.gliq = k; return; } if (k.s !== sym) return; if (k.typ === 'm') onMark(k); else if (k.typ === 't') onTicker(k); else if (k.typ === 'l') { S.liqC.push([k.T, k.k, k.usd]); if (S.tc.liq) for (const p of P) p.ch.requestDraw(); } else onTick(k); };
   es.onerror = () => { if (S.es === es) { S.liveAt = 0; uiLive(); } };
@@ -1105,8 +1126,24 @@ function uiLive() {
   }, 200);
 }
 const fastest = () => P.reduce((a, b) => (b.loaded && (!a.loaded || IVMS[b.tf] < IVMS[a.tf]) ? b : a), P[0]);
-function renderLay() { document.querySelectorAll('[data-lay]').forEach(b => { const on = LAYOUTS[b.dataset.lay].join() === S.tfs.join(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
-document.querySelectorAll('[data-lay]').forEach(b => b.onclick = () => { LAYOUTS[b.dataset.lay].forEach((tf, i) => { if (P[i].tf !== tf) setTf(P[i], tf); }); renderLay(); });
+function renderLay() { const freeOn = !!FREE?.isActive(); document.querySelectorAll('[data-lay]').forEach(b => { const on = !freeOn && LAYOUTS[b.dataset.lay].join() === S.tfs.join(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); const fb = $('#freeBtn'); if (fb) { fb.classList.toggle('on', freeOn); fb.setAttribute('aria-pressed', String(freeOn)); } }
+document.querySelectorAll('[data-lay]').forEach(b => b.onclick = () => { if (FREE?.isActive()) FREE.setActive(false); LAYOUTS[b.dataset.lay].forEach((tf, i) => { if (P[i].tf !== tf) setTf(P[i], tf); }); renderLay(); });
+$('#freeBtn')?.addEventListener('click', () => { if (FREE) FREE.setActive(!FREE.isActive()); });
+function applySidebarVis(hidden, save) {
+  const ws = $('#workspace'), btn = $('#sideBtn');
+  const h = !!hidden;
+  if (ws) ws.classList.toggle('hide-sidebar', h);
+  if (btn) {
+    btn.classList.toggle('on', h);
+    btn.setAttribute('aria-pressed', String(h));
+    btn.textContent = h ? 'Yan paneli göster' : 'Yan panel';
+    btn.title = h ? 'İzleme listesi ve yan paneli tekrar göster' : 'İzleme listesi ve yan paneli gizle';
+  }
+  if (save) store.set('sideHidden', h);
+  for (const c of HUB.charts) c.requestResize();
+  FREE?.requestResizeAll();
+}
+$('#sideBtn')?.addEventListener('click', () => applySidebarVis(!$('#workspace')?.classList.contains('hide-sidebar'), true));
 
 // ---------- OI paneli ----------
 let OI = null;
@@ -1152,7 +1189,7 @@ const curSigs = () => {
   const lim = Date.now() - 48 * 3600e3;
   return S.sigs.filter(m => (m.first || m.t) >= lim && (S.sigM1 || (m.bot !== 'm1' && m.bot !== 'm1-premium'))).map(m => ({ t: m.first || m.t, dir: m.dir, bot: m.bot, name: S.bots[m.bot] || m.bot, strategy: m.strategy, n: m.n }));
 };
-function applySigs() { const a = curSigs(); for (const p of P) { p.ch.signals = a; p.ch.requestDraw(); } }
+function applySigs() { const a = curSigs(); for (const p of P) { p.ch.signals = a; p.ch.requestDraw(); } FREE?.syncSignals(); }
 async function loadSigs() { if (!S.sym) return; const g = S.gen; try { const r = await api(`/api/messages?bot=all&sym=${encodeURIComponent(S.sym)}&limit=500`); if (g !== S.gen) return; S.sigs = r.items || []; } catch (e) { } applySigs(); }
 async function loadBots() { try { const b = await api('/api/bots'); for (const x of b) S.bots[x.id] = x.name; applySigs(); } catch (e) { } }
 // TC göstergeleri menüsü
@@ -1165,7 +1202,7 @@ function bindMenu(button, menu, others) {   // others: aynı anda açık kalmama
 }
 const TCDEF = [['ha', 'Heikin-Ashi', 'görsel mum · sinyaller gerçek'], ['mflow', 'Mum İçi Akış', '≥2× ters akış · sarı dolgu'], ['dema', 'DEMA 9', 'kalın sarı çizgi'], ['nw', 'Nadaraya-Watson', 'LuxAlgo (8, 3) bant + ▼▲'], ['mavw', 'MavilimW', 'WMA (3, 5) mavi/kırmızı trend'], ['lrc', 'Lin Reg Channel', '100 mum ±2σ + Pearson R'], ['pmax', 'PMax', 'EMA(10) · ATR(10×3) + BUY/SELL'], ['bs', 'Buy / Sell', 'TC Range Filter'], ['tp', 'TP / SL çizgileri', 'son Buy/Sell: SL %1, TP %1-2-3'], ['mx', 'Mild X', 'WT(9,12,4) ±53'], ['dv', 'Uyumsuzluk ▲▼', 'WT fraktal'], ['rib', 'Ribbon', 'SMA 5 / 8'], ['rb', 'Reversal Bands', '±3-6 adım'], ['sr', 'S/R bölgeleri', 'pivot 10'], ['liq', 'Tasfiyeler 💥', 'likidasyon baloncukları'], ['big', 'Balina İşlemleri 🐋', 'büyük piyasa alım/satım']];
 function renderTc() { $('#tcm').innerHTML = TCDEF.map(([k, nm, ds]) => `<label${k === 'mflow' ? ' class="tc-sep"' : ''}><input type="checkbox" data-tc="${k}" ${S.tc[k] ? 'checked' : ''}> ${nm}<small>${ds}</small></label>`).join('') + '<div class="ddf"><button data-all="1">Hepsi</button><button data-all="0">Hiçbiri</button></div>'; const k = TCDEF.filter(x => S.tc[x[0]]).length; $('#tcb').textContent = `Katmanlar (${k}/${TCDEF.length}) ▾`; $('#tcb').classList.toggle('on', k > 0); }
-function tcChanged() { store.set('tc', S.tc); renderTc(); for (const p of P) p.ch.requestDraw(); }
+function tcChanged() { store.set('tc', S.tc); renderTc(); for (const p of P) p.ch.requestDraw(); FREE?.syncOverlays(); }
 bindMenu('#tcb', '#tcm', ['#pnm', '#colm']);
 $('#tcm').addEventListener('click', e => { e.stopPropagation(); const a = e.target.closest('[data-all]'); if (a) { const on = a.dataset.all === '1'; for (const x of TCDEF) { if (on && x[0] === 'ha') continue; S.tc[x[0]] = on; } tcChanged(); $(`#tcm [data-all="${a.dataset.all}"]`).focus({ preventScroll: true }); } });
 $('#tcm').addEventListener('change', e => { const k = e.target.dataset.tc; if (k) { S.tc[k] = e.target.checked; tcChanged(); $(`#tcm [data-tc="${k}"]`).focus({ preventScroll: true }); } });
@@ -1177,25 +1214,27 @@ $('#colm').addEventListener('change', e => { const k = e.target.dataset.col; if 
 // alt panel menüsü
 const PNDEF = [['hdr', 'Üst bilgi (OHLC)', 'grafik üstü fiyat ve katman yazıları'], ['rail', 'Uç bölge cetveli', 'Nötr / RSI-SRSI-WT şeridi (Tasarım 2-3)'], ['vol', 'Hacim', 'mum altı hacim çubukları'], ...[...INDICATOR_PANELS].map(([id, panel]) => [id, esc(panel.label), esc(panel.description)]), ['cvd', 'CVD', 'piyasa alış − satış birikimi'], ['me', 'Market Exposure', 'tüm hesaplar long %'], ['fr', 'Funding Rate', 'ödeme başına %'], ['oi', 'Open Interest', 'USD'], ['tp', 'Trader Positioning', 'büyük hesaplar long %'], ['oip', 'OI ve hacim', 'alttaki büyük OI paneli']];
 function applyPaneVisibility() {
-  const g = $('#grid'), oipEl = $('#oip');
+  const g = $('#grid'), oipEl = $('#oip'), freeOn = !!FREE?.isActive();
   let resized = false;
   if (g) {
     const hideHdr = S.panes.hdr === false, hideRail = S.panes.rail === false;
     if (g.classList.contains('hide-hdr') !== hideHdr) { g.classList.toggle('hide-hdr', hideHdr); resized = true; }
     if (g.classList.contains('hide-rail') !== hideRail) { g.classList.toggle('hide-rail', hideRail); resized = true; }
+    if ((g.style.display === 'none') !== freeOn) { g.style.display = freeOn ? 'none' : ''; resized = true; }
   }
   if (oipEl) {
-    const showOip = S.panes.oip !== false;
+    const showOip = !freeOn && S.panes.oip !== false;
     if ((oipEl.style.display === 'none') !== !showOip) {
       oipEl.style.display = showOip ? '' : 'none';
       resized = true;
       if (showOip && OI) OI.requestResize();
     }
   }
-  if (resized) for (const p of P) p.ch.requestResize();
+  FREE?.applyHeaderVis();
+  if (resized && !freeOn) for (const p of P) p.ch.requestResize();
 }
 function renderPn() { $('#pnm').innerHTML = PNDEF.map(([k, nm, ds]) => `<label><input type="checkbox" data-pn="${k}" ${S.panes[k] ? 'checked' : ''}> ${nm}<small>${ds}</small></label>`).join('') + '<div class="ddf"><button data-pall="1">Hepsi</button><button data-pall="0">Hiçbiri</button></div>'; $('#pnb').classList.toggle('on', PNDEF.some(([k]) => S.panes[k])); }
-function pnChanged() { store.set('panes', S.panes); renderPn(); applyPaneVisibility(); for (const p of P) { if (needTurev() && !p.ch.ext && !p.tbusy) p.tnext = 0; p.ch.requestDraw(); } }
+function pnChanged() { store.set('panes', S.panes); renderPn(); applyPaneVisibility(); for (const p of P) { if (needTurev() && !p.ch.ext && !p.tbusy) p.tnext = 0; p.ch.requestDraw(); } FREE?.syncPanes(); }
 bindMenu('#pnb', '#pnm', ['#tcm', '#colm']);
 $('#pnm').addEventListener('click', e => { e.stopPropagation(); const a = e.target.closest('[data-pall]'); if (a) { for (const x of PNDEF) S.panes[x[0]] = a.dataset.pall === '1'; pnChanged(); $(`#pnm [data-pall="${a.dataset.pall}"]`).focus({ preventScroll: true }); } });
 $('#pnm').addEventListener('change', e => { const k = e.target.dataset.pn; if (k) { S.panes[k] = e.target.checked; pnChanged(); const input = [...$('#pnm').querySelectorAll('[data-pn]')].find(el => el.dataset.pn === k); input?.focus({ preventScroll: true }); } });
@@ -1382,7 +1421,7 @@ $('#wl').addEventListener('click', e => {
   const st = e.target.closest('[data-star]'); if (st) { e.stopPropagation(); listAct(S.list.includes(st.dataset.star) ? 'sil' : 'ekle', st.dataset.star); return; }
   const x = e.target.closest('[data-x]'); if (x) { e.stopPropagation(); listAct('sil', x.dataset.x); return; }
   const a = e.target.closest('[data-add]'); if (a) { e.stopPropagation(); listAct('ekle', a.dataset.add); return; }
-  const r = e.target.closest('[data-s]'); if (r && r.dataset.s !== S.sym) select(r.dataset.s);
+  const r = e.target.closest('[data-s]'); if (r) { if (FREE?.isActive()) { FREE.assignSymbolToActive(r.dataset.s); return; } if (r.dataset.s !== S.sym) select(r.dataset.s); }
 });
 $('#lh').addEventListener('click', ev => { const e = ev.target.closest('[data-sort]'); if (!e) return;
   const k = e.dataset.sort, first = k === 'sym' ? 1 : -1, all = S.mode === 'all';
@@ -1546,6 +1585,7 @@ function loop() {
   for (const p of P) if (p.loaded && p.ch) p.ch.requestDraw();
   const now = Date.now(), pz = paused();
   for (const t of Object.values(TASKS)) if (now >= t.next && !t.busy && (t.local || !pz)) { t.next = now + t.ms; t.busy = true; Promise.resolve().then(t.fn).catch(() => { }).finally(() => { t.busy = false; }); }
+  if (FREE?.isActive()) { FREE.tick(); return; }
   if (!S.sym) return;
   const derivativePanes = needTurev(), summary = pz || derivativePanes ? null : summaryTurevPane();
   for (const p of P) {
@@ -1555,7 +1595,18 @@ function loop() {
     p.next = now + (now - S.liveAt < 10e3 ? 15000 : 5000); if (p.loaded) chartLive(p); else chartFull(p);
   }
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { for (const t of Object.values(TASKS)) t.next = 0; for (const p of P) p.next = 0; openLive(); loop(); } else if (S.es) { S.es.close(); S.es = null; S.liveAt = 0; } });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    for (const t of Object.values(TASKS)) t.next = 0;
+    for (const p of P) p.next = 0;
+    if (!FREE?.isActive()) openLive();
+    FREE?.onVisibilityChange(false);
+    loop();
+  } else {
+    if (S.es) { S.es.close(); S.es = null; S.liveAt = 0; }
+    FREE?.onVisibilityChange(true);
+  }
+});
 window.addEventListener('resize', () => { for (const c of HUB.charts) c.requestResize(); });
 
 // ---------- Faz 2 #4: 4 Zaman Dilimi (MTF) Gösterge Matrisi ----------
@@ -1594,7 +1645,28 @@ function renderMtf() {
 
 // ---------- Açılış ----------
 $('#themeBtn')?.addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'black' ? 'dark' : 'black'));
-buildPanes(); buildOi(); applyPaneVisibility(); renderLay(); applyCols();
+buildPanes(); buildOi();
+if (globalThis.TerminalFreeWorkspace) {
+  FREE = globalThis.TerminalFreeWorkspace.create({
+    rootEl: $('#freeWrap'), barEl: $('#freeBar'), emptyEl: $('#freeEmpty'), gridEl: $('#freeGrid'),
+    Chart, TFS, TFL, IVMS, store, api, errText, paused, pauseFor,
+    esc, short, fmtPct, pcls, periodEnd, needTurev, isN,
+    getState: () => S,
+    onModeChange: active => {
+      renderLay();
+      applyPaneVisibility();
+      if (active) {
+        if (S.es) { S.es.close(); S.es = null; S.liveAt = 0; }
+      } else {
+        openLive();
+        for (const p of P) p.ch.requestResize();
+        if (OI && S.panes.oip !== false) OI.requestResize();
+      }
+    },
+  });
+}
+applySidebarVis(store.get('sideHidden', false) === true, false);
+applyPaneVisibility(); renderLay(); applyCols();
 {
   const egBox = $('#egitim-box');
   if (egBox) {
@@ -1760,9 +1832,15 @@ if (globalThis.TerminalPositions) {
       }
       return;
     }
-    if (e.key >= '1' && e.key <= '4') {
-      const p = P[Number(e.key) - 1];
-      if (p && p.maxButton) { e.preventDefault(); p.maxButton.click(); }
+    if (e.key >= '1' && e.key <= '6') {
+      if (FREE?.isActive()) {
+        if (FREE.handleKey(e.key)) e.preventDefault();
+        return;
+      }
+      if (e.key <= '4') {
+        const p = P[Number(e.key) - 1];
+        if (p && p.maxButton) { e.preventDefault(); p.maxButton.click(); }
+      }
     }
   });
 }
