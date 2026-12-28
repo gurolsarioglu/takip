@@ -91,15 +91,20 @@
       pollBusy: false,
     };
 
-    const redrawAll = () => { for (const c of getCharts()) c.requestDraw(); };
+    const redrawAll = () => { for (const c of getCharts()) if (c) c.requestDraw(); };
+    const chartSym = ch => (ch && ch.sym) || getSymbol();
+    const livePriceFor = (sym, chart) => {
+      if (chart && chart.isFree && chart.data && chart.data.length) return chart.data[chart.data.length - 1][4];
+      const lp = typeof getLivePrice === 'function' ? getLivePrice(sym) : NaN;
+      if (Number.isFinite(lp) && lp > 0) return lp;
+      const d = chart && chart.data;
+      return d && d.length ? d[d.length - 1][4] : NaN;
+    };
 
     // Mevcut bölme değeri (fiyat veya RSI / SRSI / WT / CVD son değeri)
     function currentValueFor(chart, pane) {
       if (pane === 'price') {
-        const lp = getLivePrice();
-        if (Number.isFinite(lp)) return lp;
-        const d = chart && chart.data;
-        return d && d.length ? d[d.length - 1][4] : NaN;
+        return livePriceFor(chartSym(chart), chart);
       }
       if (!chart || !chart.indicators) return NaN;
       const res = chart.indicators.get(pane);
@@ -243,17 +248,21 @@
     const fTarget = panel.querySelector('[data-ftarget]');
     function syncFormFields() {
       const isCross = fPane.value === 'wt_cross';
+      const curSym = getSymbol();
+      const shortName = curSym ? curSym.replace(/USDT$/, '') + ' · ' : '';
       fIv.style.display = fPane.value === 'price' ? 'none' : '';
       fTarget.style.display = isCross ? 'none' : '';
       fDir.innerHTML = isCross
         ? '<option value="cross_up">▲ Yukarı Kesişim</option><option value="cross_down">▼ Aşağı Kesişim</option>'
         : '<option value="above">≥ Yukarı</option><option value="below">≤ Aşağı</option>';
-      fTarget.placeholder = fPane.value === 'price' ? 'Fiyat (ör. 61500)' : 'Değer (ör. 70)';
+      fTarget.placeholder = fPane.value === 'price' ? `${shortName}Fiyat (ör. 61500)` : `${shortName}Değer (ör. 70)`;
     }
     fPane.addEventListener('change', syncFormFields);
 
-    function currentWtSkipBarT(iv, dir) {
-      const ch = getCharts().find(c => c && c.iv === iv);
+    function currentWtSkipBarT(iv, dir, sym) {
+      const targetSym = sym || getSymbol();
+      const ch = getCharts().find(c => c && chartSym(c) === targetSym && c.iv === iv)
+        || getCharts().find(c => c && c.iv === iv);
       if (!ch || !ch.data || !ch.data.length || !ch.indicators) return 0;
       const res = ch.indicators.get('wt');
       if (!res || !res.marks) return 0;
@@ -265,10 +274,10 @@
     panel.querySelector('[data-aform]').addEventListener('submit', e => {
       e.preventDefault();
       const sym = getSymbol();
-      if (!sym) return;
+      if (!sym) { fTarget.placeholder = 'Önce aktif pencerede coin seçin'; fTarget.focus(); return; }
       if (fPane.value === 'wt_cross') {
         const iv = fIv.value, dir = fDir.value;
-        const skipBarT = currentWtSkipBarT(iv, dir);
+        const skipBarT = currentWtSkipBarT(iv, dir, sym);
         const created = engine.createWtCrossAlarm({ symbol: sym, iv, dir, skipBarT });
         if (created) addOrUpdate(created);
         return;
@@ -357,7 +366,10 @@
 
     function renderPanel() {
       syncChrome();
+      syncFormFields();
       const curSym = getSymbol();
+      const coinBtn = panel.querySelector('[data-afilter="coin"]');
+      if (coinBtn) coinBtn.textContent = curSym ? curSym.replace(/USDT$/, '') : 'Bu coin';
       const list = state.filter === 'coin' && curSym ? state.items.filter(x => x.symbol === curSym) : state.items;
       const trig = list.filter(x => x.status === 'triggered').sort((a, b) => (b.triggeredAt || 0) - (a.triggeredAt || 0));
       const act = list.filter(x => x.status === 'active').sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
@@ -438,7 +450,7 @@
       a.read = false;
       a.triggeredAt = null;
       a.triggerVal = null;
-      if (a.kind === 'wt_cross') a.skipBarT = currentWtSkipBarT(a.iv, a.dir);
+      if (a.kind === 'wt_cross') a.skipBarT = currentWtSkipBarT(a.iv, a.dir, a.symbol);
       if (a.kind === 'line') {
         const lv = engine.lineValueAt(a.points, Date.now());
         if (Number.isFinite(lv)) a.target = lv;
@@ -513,30 +525,31 @@
       finally { state.pollBusy = false; }
     }
 
-    // Açık coinde her canlı fiyat / mum güncellemesinde anlık değerlendir (yatay + trend çizgisi + WT Cross)
+    // Açık tüm grafiklerde her canlı fiyat / mum güncellemesinde anlık değerlendir (yatay + trend çizgisi + WT Cross)
     function checkLive() {
-      const sym = getSymbol();
-      if (!sym || !state.items.length) return;
-      const charts = getCharts();
-      const lp = getLivePrice();
+      if (!state.items.length) return;
+      const charts = getCharts().filter(Boolean);
+      if (!charts.length) return;
       const nowMs = Date.now();
       for (const a of state.items) {
-        if (a.status !== 'active' || a.symbol !== sym) continue;
+        if (a.status !== 'active') continue;
+        const mCharts = charts.filter(c => chartSym(c) === a.symbol);
+        if (!mCharts.length) continue;
         if (a.kind === 'wt_cross') {
-          const ch = charts.find(c => c && c.iv === a.iv);
+          const ch = mCharts.find(c => c.iv === a.iv);
           if (!ch || !ch.data || !ch.data.length || !ch.indicators) continue;
           const hit = engine.checkWtCross(a, ch.data, ch.indicators.get('wt'));
           if (hit) triggerLocal(a, hit.val, { skipBarT: hit.barT });
           continue;
         }
         if (a.pane === 'price') {
-          const px = Number.isFinite(lp) ? lp : (charts[0] && charts[0].data && charts[0].data.length ? charts[0].data[charts[0].data.length - 1][4] : NaN);
+          const px = livePriceFor(a.symbol, mCharts[0]);
           if (engine.checkCondition(a, px, nowMs)) {
             const extra = a.kind === 'line' ? { target: engine.lineValueAt(a.points, nowMs) } : null;
             triggerLocal(a, px, extra);
           }
         } else {
-          const ch = charts.find(c => c && c.iv === a.iv);
+          const ch = mCharts.find(c => c.iv === a.iv);
           if (!ch) continue;
           const v = currentValueFor(ch, a.pane);
           if (engine.checkCondition(a, v, nowMs)) {
@@ -552,17 +565,17 @@
       return !!state.items.find(a => a.status === 'active' && a.kind === 'line' && a.drawingId === drawingId);
     }
 
-    function toggleTrendAlarm(drawing) {
+    function toggleTrendAlarm(drawing, symOverride, chartOverride) {
       if (!drawing || drawing.type !== 'trend' || !Array.isArray(drawing.points) || drawing.points.length !== 2) return;
       const existing = state.items.find(a => a.status === 'active' && a.kind === 'line' && a.drawingId === drawing.id);
       if (existing) {
         deleteAlarm(existing.id);
         return;
       }
-      const sym = getSymbol();
+      const sym = symOverride || chartSym(chartOverride) || getSymbol();
       if (!sym) return;
-      const charts = getCharts();
-      const ch = drawing.pane === 'price' ? charts[0] : (charts.find(c => c && c.iv === drawing.iv) || charts[0]);
+      const charts = getCharts().filter(c => c && chartSym(c) === sym);
+      const ch = chartOverride || (drawing.pane === 'price' ? charts[0] : (charts.find(c => c.iv === drawing.iv) || charts[0]));
       const cur = currentValueFor(ch, drawing.pane || 'price');
       const created = engine.createLineAlarm({
         symbol: sym,
@@ -575,7 +588,7 @@
       if (created) addOrUpdate(created);
     }
 
-    function syncDrawingPoints(drawing) {
+    function syncDrawingPoints(drawing, symOverride, chartOverride) {
       if (!drawing || drawing.type !== 'trend') return;
       const a = state.items.find(x => x.status === 'active' && x.kind === 'line' && x.drawingId === drawing.id);
       if (!a) return;
@@ -583,8 +596,9 @@
       const lv = engine.lineValueAt(a.points, Date.now());
       if (Number.isFinite(lv)) {
         a.target = lv;
-        const charts = getCharts();
-        const ch = a.pane === 'price' ? charts[0] : (charts.find(c => c && c.iv === a.iv) || charts[0]);
+        const sym = symOverride || a.symbol;
+        const charts = getCharts().filter(c => c && chartSym(c) === sym);
+        const ch = chartOverride || (a.pane === 'price' ? charts[0] : (charts.find(c => c.iv === a.iv) || charts[0]));
         const cur = currentValueFor(ch, a.pane);
         if (Number.isFinite(cur)) a.dir = lv >= cur ? 'above' : 'below';
       }
@@ -605,7 +619,7 @@
     // ---------- Grafik Etkileşim Köprüsü ----------
     function onChartMouseDown(chart, e) {
       if (e.button !== 0 || !chart.g || !chart.data.length) return false;
-      const sym = getSymbol();
+      const sym = chartSym(chart);
       if (!sym) return false;
       const x = e.offsetX, y = e.offsetY;
       if (x < 0 || x >= chart.g.plotW || y < 0 || y > chart.g.plotH) return false;
@@ -642,7 +656,7 @@
     }
 
     function onChartMouseMove(chart, e) {
-      if (state.placing && chart.g && chart.data.length) {
+      if (state.placing && chart.g && chart.data.length && chartSym(chart)) {
         const pane = engine.paneAtY(chart.g, e.offsetY);
         if (!pane) { state.preview = null; redrawAll(); return true; }
         const pg = engine.paneGeo(chart.g, pane);
@@ -658,9 +672,9 @@
     }
 
     function cursorFor(chart, x, y) {
-      if (state.placing) return engine.paneAtY(chart.g, y) ? 'crosshair' : '';
+      const sym = chartSym(chart);
+      if (state.placing) return sym && engine.paneAtY(chart.g, y) ? 'crosshair' : '';
       if (state.drag) return 'ns-resize';
-      const sym = getSymbol();
       if (!sym || !chart.g) return '';
       return engine.hitTest(state.items, sym, chart.iv, chart.g, x, y) ? 'ns-resize' : '';
     }
@@ -713,17 +727,17 @@
 
     function drawChart(chart) {
       if (chart.kind !== 'candle') return;
-      const sym = getSymbol();
+      const sym = chartSym(chart);
       if (!sym) return;
       const prev = state.preview && state.preview.chart === chart ? state.preview : null;
       engine.drawAll(chart.ctx, state.items, sym, chart.iv, chart.g, { preview: prev, candles: chart.data });
     }
 
     function quickAlarmAtCursor() {
-      const sym = getSymbol();
-      if (!sym) return false;
-      const ch = getCharts().find(c => c && c.mouse && c.g && c.data && c.data.length);
+      const ch = getCharts().find(c => c && c.mouse && c.g && c.data && c.data.length && chartSym(c));
       if (!ch) return false;
+      const sym = chartSym(ch);
+      if (!sym) return false;
       const pane = engine.paneAtY(ch.g, ch.mouse.y);
       if (!pane) return false;
       const pg = engine.paneGeo(ch.g, pane);

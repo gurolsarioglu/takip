@@ -279,8 +279,8 @@ class Chart {
         }
         tip.hide(this); e.preventDefault(); return;
       }
-      if (!this.isFree && this.kind === 'candle' && ALM && ALM.onChartMouseDown(this, e)) { tip.hide(this); e.preventDefault(); return; }
-      if (!this.isFree && this.kind === 'candle' && DRW && DRW.onChartMouseDown(this, e)) { tip.hide(this); e.preventDefault(); return; }
+      if (this.kind === 'candle' && ALM && ALM.onChartMouseDown(this, e)) { tip.hide(this); e.preventDefault(); return; }
+      if (this.kind === 'candle' && DRW && DRW.onChartMouseDown(this, e)) { tip.hide(this); e.preventDefault(); return; }
       const subP = e.offsetY > this.g.bot1 + 3 && this.g.panes ? this.g.panes.find(q => e.offsetY >= q.pt && e.offsetY <= q.yb) : null;
       const yKey = e.offsetY <= this.g.bot1 + 3 ? 'price' : (subP ? subP.key : null);
       const yLo = subP ? subP.lo : this.g.lo, yHi = subP ? subP.hi : this.g.hi, yPxH = Math.max(1, subP ? (subP.b - subP.a) : (this.g.bot1 - this.g.top1));
@@ -318,7 +318,7 @@ class Chart {
     cv.addEventListener('mouseleave', () => { this.mouse = null; if (HUB.src === this) HUB.set(null, null); tip.hide(this); this.requestDraw(); });
     // çift tık: eksende → o bölme otomatik ölçeğe; panel sınırında → yükseklikler varsayılana; alt bölmede → o bölme sıfırlanır; fiyat grafiğinde → tümü sıfırlanır
     cv.addEventListener('dblclick', e => {
-      if (!this.isFree && this.kind === 'candle' && DRW && DRW.onChartDblClick(this, e)) return;
+      if (this.kind === 'candle' && DRW && DRW.onChartDblClick(this, e)) return;
       const z = this.g && this.zone(e.offsetX, e.offsetY);
       if (z && z.t === 'axis') {
         if (z.key && z.key !== 'price') delete this.paneY[z.key];
@@ -850,9 +850,9 @@ class Chart {
         liq: this.isFree ? (this.flowLiq || []) : S.liqC, big: this.isFree ? (this.flowBig || []) : S.big, showLiq: !!T0.liq, showBig: !!T0.big, hits: this.hits,
       });
     }
-    if (!this.isFree && K && DRW) DRW.drawChart(this);
-    if (!this.isFree && K && ALM) ALM.drawChart(this);
-    if (!this.isFree && K && POS) POS.drawChart(this);
+    if (K && DRW) DRW.drawChart(this);
+    if (K && ALM) ALM.drawChart(this);
+    if (K && POS) POS.drawChart(this);
     if (!K && vmax > 0) this.text('$' + fmtBig(vmax), plotW + 4, top2 + 6, COL.mut);
     // artı imleci
     if (hov >= 0) {
@@ -1421,7 +1421,7 @@ $('#wl').addEventListener('click', e => {
   const st = e.target.closest('[data-star]'); if (st) { e.stopPropagation(); listAct(S.list.includes(st.dataset.star) ? 'sil' : 'ekle', st.dataset.star); return; }
   const x = e.target.closest('[data-x]'); if (x) { e.stopPropagation(); listAct('sil', x.dataset.x); return; }
   const a = e.target.closest('[data-add]'); if (a) { e.stopPropagation(); listAct('ekle', a.dataset.add); return; }
-  const r = e.target.closest('[data-s]'); if (r) { if (FREE?.isActive()) { FREE.assignSymbolToActive(r.dataset.s); return; } if (r.dataset.s !== S.sym) select(r.dataset.s); }
+  const r = e.target.closest('[data-s]'); if (r) { pickSymbol(r.dataset.s); }
 });
 $('#lh').addEventListener('click', ev => { const e = ev.target.closest('[data-sort]'); if (!e) return;
   const k = e.dataset.sort, first = k === 'sym' ? 1 : -1, all = S.mode === 'all';
@@ -1466,15 +1466,15 @@ function suggest() {
 }
 async function addPick(s) {
   if (!s) return; $('#sugg').classList.remove('open'); $('#addq').value = ''; A.items = [];
-  if (S.list.includes(s)) { select(s); return; }
-  if (await listAct('ekle', s)) select(s);
+  if (S.list.includes(s)) { pickSymbol(s); return; }
+  if (await listAct('ekle', s)) pickSymbol(s);
 }
 $('#addq').addEventListener('input', suggest);
 $('#addq').addEventListener('focus', suggest);
 $('#addq').addEventListener('blur', () => setTimeout(() => $('#sugg').classList.remove('open'), 150));
 $('#addq').addEventListener('keydown', e => {
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (!A.items.length) return; e.preventDefault(); A.sel = (A.sel + (e.key === 'ArrowDown' ? 1 : -1) + A.items.length) % A.items.length; document.querySelectorAll('#sugg [data-i]').forEach(d => d.classList.toggle('on', +d.dataset.i === A.sel)); }
-  else if (e.key === 'Enter' && S.mode === 'all') { e.preventDefault(); if (S.shown[0]) select(S.shown[0]); }
+  else if (e.key === 'Enter' && S.mode === 'all') { e.preventDefault(); if (S.shown[0]) pickSymbol(S.shown[0]); }
   else if (e.key === 'Escape' && S.mode === 'all') { $('#addq').value = ''; suggest(); }
   else if (e.key === 'Enter') { e.preventDefault(); const q = cleanSym($('#addq').value); addPick(A.items[A.sel] || (q ? (q.endsWith('USDT') ? q : q + 'USDT') : null)); }
   else if (e.key === 'Escape') { $('#addq').value = ''; $('#sugg').classList.remove('open'); }
@@ -1484,7 +1484,7 @@ $('#sugg').addEventListener('mousedown', e => { const d = e.target.closest('[dat
 // ---------- Adres çubuksuz bağımsız pencereler (Chrome Document PiP + popup yedeği): Coin kartı (/kart.html) + Bot sinyalleri (/sinyal.html) ----------
 const cardBus = (() => { try { return new BroadcastChannel('v1-terminal'); } catch (e) { return null; } })();
 if (cardBus) cardBus.onmessage = e => {
-  if (e.data && e.data.selectSym) select(e.data.selectSym);
+  if (e.data && e.data.selectSym) pickSymbol(e.data.selectSym);
   if (e.data && e.data.egitimUpdated) loadEgitim();
 };
 window.addEventListener('storage', e => { if (e.key === 'v1.t.egitimSync') loadEgitim(); });
@@ -1549,12 +1549,47 @@ async function loadEgitim() {
     listEl.innerHTML = `<p class="egitim-empty">Videolar alınamadı: ${esc(errText(e))}</p>`;
   }
 }
+function getActiveCharts() {
+  return FREE?.isActive() ? FREE.getCharts() : P.map(p => p.ch);
+}
+function getActiveSymbol() {
+  return FREE?.isActive() ? FREE.getActiveSymbol() : S.sym;
+}
+function getLivePriceFor(sym) {
+  const target = cleanSym(sym) || getActiveSymbol();
+  if (!target) return NaN;
+  if (FREE?.isActive()) {
+    const fp = FREE.getLivePrice(target);
+    if (isN(fp) && fp > 0) return fp;
+  }
+  if (target === S.sym && isN(S.livePx) && S.livePx > 0) return S.livePx;
+  if (S.tick && S.tick[target] && isN(S.tick[target][0])) return S.tick[target][0];
+  return NaN;
+}
+function pickSymbol(sym) {
+  sym = cleanSym(sym);
+  if (!sym) return;
+  if (FREE?.isActive()) {
+    FREE.assignSymbolToActive(sym);
+    return;
+  }
+  if (sym !== S.sym) select(sym);
+}
+function focusSymbol(sym) {
+  sym = cleanSym(sym);
+  if (!sym) return;
+  if (FREE?.isActive()) {
+    FREE.focusOrAssignSymbol(sym);
+    return;
+  }
+  select(sym);
+}
 // ---------- Coin seçimi ve yoklama ----------
 let signalPanel = null;
 function mountSignals() {
   const root = $('#signal-panel'), panel = globalThis.TerminalSignalPanel;
   if (root && typeof panel?.mount === 'function') {
-    signalPanel = panel.mount({ root, api, getSymbol: () => S.sym, onSelectSymbol: select, onPopoutBot: (id, label) => openBotWin(id, label) });
+    signalPanel = panel.mount({ root, api, getSymbol: getActiveSymbol, onSelectSymbol: pickSymbol, onPopoutBot: (id, label) => openBotWin(id, label) });
   }
 }
 function select(sym) {
@@ -1566,10 +1601,10 @@ function select(sym) {
   S.son = null; S.frIv = null; S.ob = null; for (const p of P) { p.gen++; p.loaded = false; p.busy = false; p.tbusy = false; p.next = 0; p.tnext = 0; p.ch.ext = null; p.ch.predFr = null; p.ch.err = ''; p.ch.msg = 'Yükleniyor…'; p.ch.signals = []; p.ch.setData([]); }
   OI.err = ''; OI.msg = 'Yükleniyor…'; OI.setData([]); S.oiGen++;
   TASKS.coin.next = TASKS.oi.next = TASKS.sig.next = TASKS.ob.next = TASKS.arz.next = 0; S.arz = null;
-  S.livePx = null; S.liveAt = 0; S.flow = []; S.flowSince = 0; S.big = []; S.liqC = []; S.oiHist = []; S.tapeAt = 0; S.liqFull = false; openLive(); loadAkis();
+  S.livePx = null; S.liveAt = 0; S.flow = []; S.flowSince = 0; S.big = []; S.liqC = []; S.oiHist = []; S.tapeAt = 0; S.liqFull = false; if (!FREE?.isActive()) openLive(); loadAkis();
   renderList(); renderSum(); renderOiStats(); renderOz(); if (typeof renderMtf === 'function') renderMtf(); loop();
-  signalPanel?.setSymbol(sym);
-  DRW?.load(sym);
+  signalPanel?.setSymbol(getActiveSymbol());
+  if (!FREE?.isActive()) DRW?.load(sym);
   ALM?.onSymbolChange();
   POS?.onSymbolChange();
 }
@@ -1658,11 +1693,34 @@ if (globalThis.TerminalFreeWorkspace) {
       applyPaneVisibility();
       if (active) {
         if (S.es) { S.es.close(); S.es = null; S.liveAt = 0; }
+        const syms = FREE ? FREE.getSymbols() : [];
+        const actSym = FREE ? FREE.getActiveSymbol() : '';
+        DRW?.loadSymbols(syms, { force: true });
+        DRW?.setActiveSymbol(actSym);
+        signalPanel?.setSymbol(actSym);
       } else {
         openLive();
         for (const p of P) p.ch.requestResize();
         if (OI && S.panes.oip !== false) OI.requestResize();
+        if (S.sym) DRW?.load(S.sym);
+        signalPanel?.setSymbol(S.sym || '');
       }
+      ALM?.onSymbolChange();
+      POS?.onSymbolChange();
+    },
+    onActiveChange: sym => {
+      DRW?.setActiveSymbol(sym || '');
+      ALM?.onSymbolChange();
+      POS?.onSymbolChange();
+      signalPanel?.setSymbol(sym || '');
+      if (sym) { try { cardBus?.postMessage({ sym }); } catch (e) { } }
+    },
+    onPanesChange: syms => {
+      DRW?.loadSymbols(syms, { force: true });
+    },
+    onLiveTick: () => {
+      ALM?.checkLive();
+      POS?.onLiveTick();
     },
   });
 }
@@ -1773,10 +1831,10 @@ globalThis.TerminalWorkspace?.mount({ root: $('#workspace'), grid: $('#grid'), s
 if (globalThis.TerminalAlarmUI && globalThis.TerminalAlarms) {
   ALM = globalThis.TerminalAlarmUI.create({
     engine: globalThis.TerminalAlarms,
-    getCharts: () => P.map(p => p.ch),
-    getSymbol: () => S.sym,
-    getLivePrice: () => S.livePx,
-    onSelectSymbol: select,
+    getCharts: getActiveCharts,
+    getSymbol: getActiveSymbol,
+    getLivePrice: getLivePriceFor,
+    onSelectSymbol: focusSymbol,
     store,
     api,
   });
@@ -1784,22 +1842,27 @@ if (globalThis.TerminalAlarmUI && globalThis.TerminalAlarms) {
 if (globalThis.TerminalDrawingUI && globalThis.TerminalDrawings) {
   DRW = globalThis.TerminalDrawingUI.create({
     engine: globalThis.TerminalDrawings,
-    getCharts: () => P.map(p => p.ch),
+    getCharts: getActiveCharts,
+    getSymbol: getActiveSymbol,
     getIvMs: ch => IVMS[ch.iv] || 300e3,
     store,
     api,
-    onTrendAlarm: it => ALM?.toggleTrendAlarm(it),
+    onTrendAlarm: (it, sym, ch) => ALM?.toggleTrendAlarm(it, sym, ch),
     hasTrendAlarm: id => !!ALM?.hasTrendAlarm(id),
-    onDrawingChange: it => ALM?.syncDrawingPoints(it),
+    onDrawingChange: (it, sym, ch) => ALM?.syncDrawingPoints(it, sym, ch),
     onDrawingDelete: id => ALM?.deleteByDrawing(id),
   });
+  if (FREE?.isActive()) {
+    DRW.loadSymbols(FREE.getSymbols());
+    DRW.setActiveSymbol(FREE.getActiveSymbol());
+  }
 }
 if (globalThis.TerminalPositions) {
   POS = globalThis.TerminalPositions.create({
-    getCharts: () => P.map(p => p.ch),
-    getSymbol: () => S.sym,
-    getLivePrice: () => S.livePx,
-    onSelectSymbol: select,
+    getCharts: getActiveCharts,
+    getSymbol: getActiveSymbol,
+    getLivePrice: getLivePriceFor,
+    onSelectSymbol: focusSymbol,
     store,
     api,
   });
@@ -1824,11 +1887,12 @@ if (globalThis.TerminalPositions) {
       const rows = [...document.querySelectorAll('#wl .row[data-s]')];
       if (!rows.length) return;
       e.preventDefault();
-      const idx = rows.findIndex(r => r.dataset.s === S.sym);
+      const curSym = getActiveSymbol();
+      const idx = rows.findIndex(r => r.dataset.s === curSym);
       const next = e.key === 'ArrowDown' ? (idx < 0 ? 0 : (idx + 1) % rows.length) : (idx <= 0 ? rows.length - 1 : idx - 1);
       const target = rows[next];
       if (target && target.dataset.s) {
-        select(target.dataset.s);
+        pickSymbol(target.dataset.s);
         target.scrollIntoView({ block: 'nearest' });
       }
       return;

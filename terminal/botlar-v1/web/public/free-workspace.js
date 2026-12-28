@@ -94,7 +94,8 @@
     const {
       rootEl, barEl, emptyEl, gridEl,
       Chart, TFS, TFL, IVMS, store, api, errText, paused, pauseFor,
-      esc, short, fmtPct, pcls, periodEnd, needTurev, isN, getState, onModeChange,
+      esc, short, fmtPct, pcls, periodEnd, needTurev, isN, getState,
+      onModeChange, onActiveChange, onPanesChange, onLiveTick,
     } = deps;
 
     let active = store.get('freeMode', false) === true;
@@ -103,8 +104,71 @@
     let activeIdx = 0;
     let maxIdx = -1;
     let openDropPane = null;
+    let lastNotifiedKey = '';
+    let lastPanesSig = '';
+    let lastTickNotify = 0;
     const sseMap = new Map(); // sym -> { es, liveAt, liq, big }
     const sigMap = new Map(); // sym -> { items, next, busy }
+
+    function getSymbols() {
+      const seen = new Set();
+      const out = [];
+      for (const p of panes) {
+        if (p.sym && !seen.has(p.sym)) { seen.add(p.sym); out.push(p.sym); }
+      }
+      return out;
+    }
+
+    function getActivePane() {
+      return panes[activeIdx] || null;
+    }
+
+    function getActiveSymbol() {
+      const ap = getActivePane();
+      return ap && ap.sym ? ap.sym : '';
+    }
+
+    function getLivePrice(sym) {
+      const target = cleanSym(sym) || getActiveSymbol();
+      if (!target) return NaN;
+      const ap = getActivePane();
+      if (ap && ap.sym === target && ap.ch && ap.ch.data && ap.ch.data.length) {
+        return ap.ch.data[ap.ch.data.length - 1][4];
+      }
+      for (const p of panes) {
+        if (p.sym === target && p.ch && p.ch.data && p.ch.data.length) {
+          return p.ch.data[p.ch.data.length - 1][4];
+        }
+      }
+      return NaN;
+    }
+
+    function notifyActive(force) {
+      if (!active) return;
+      const ap = getActivePane();
+      const sym = ap && ap.sym ? ap.sym : '';
+      const key = `${activeIdx}|${sym}|${ap ? ap.tf : ''}`;
+      if (!force && key === lastNotifiedKey) return;
+      lastNotifiedKey = key;
+      if (typeof onActiveChange === 'function') onActiveChange(sym, ap);
+    }
+
+    function notifyPanes(force) {
+      if (!active) return;
+      const syms = getSymbols();
+      const sig = syms.join(',');
+      if (!force && sig === lastPanesSig) return;
+      lastPanesSig = sig;
+      if (typeof onPanesChange === 'function') onPanesChange(syms, panes.slice());
+    }
+
+    function emitLiveTick() {
+      if (!active || typeof onLiveTick !== 'function') return;
+      const now = Date.now();
+      if (now - lastTickNotify < 250) return;
+      lastTickNotify = now;
+      onLiveTick();
+    }
 
     function saveSpecs() {
       specs = panes.map(p => ({ sym: p.sym, tf: p.tf }));
@@ -235,6 +299,7 @@
             if (isN(last[6])) last[6] += k.qb || 0;
             p.ch.touchLast();
           }
+          emitLiveTick();
           if (!was) {
             for (const p of panes) if (p.sym === sym) p.next = Math.max(p.next, tn + 15e3);
             updateLiveDots();
@@ -261,6 +326,7 @@
         p.ch.setData(rows);
         p.loaded = rows.length > 0;
         p.oldDone = p.ch.oldDone = rows.length < 500;
+        if (p.loaded) emitLiveTick();
       } catch (e) {
         if (pg !== p.gen || p.destroyed) return;
         p.ch.err = errText(e);
@@ -363,10 +429,11 @@
     }
 
     function setActivePane(idx) {
-      if (!panes.length) { activeIdx = 0; renderBar(); return; }
+      if (!panes.length) { activeIdx = 0; renderBar(); notifyActive(); return; }
       activeIdx = Math.max(0, Math.min(panes.length - 1, idx));
       for (const p of panes) p.el.classList.toggle('fp-active', p.i === activeIdx);
       renderBar();
+      notifyActive();
     }
 
     function applyGridLayout() {
@@ -421,7 +488,7 @@
         p.ch.flowLiq = [];
         p.ch.flowBig = [];
         p.ch.signals = [];
-        p.ch.msg = 'Coin seçin (yukarıdan ara veya yan listeden tıkla)';
+        p.ch.msg = 'Coin seçin (yukarıdan ara, izleme listesi veya bot sinyallerinden tıkla)';
       }
       p.ch.setData([]);
     }
@@ -435,12 +502,15 @@
       }
       closeDrop(p);
       p.sym = sym;
+      if (p.ch) p.ch.sym = sym;
       p.symInput.value = sym ? short(sym) : '';
       p.symInput.title = sym || 'Coin seçmek için tıkla veya yaz';
       saveSpecs();
       resetPaneData(p);
       reconcileSse();
       renderBar();
+      notifyPanes(true);
+      notifyActive(true);
       if (sym && active) {
         paneFull(p);
         if (getState().sigOn) loadSigsFor(sym);
@@ -510,13 +580,15 @@
         infoEl: el.querySelector('.info'),
         onView: ch => { if (ch.g && ch.view.r - ch.view.w < 40) paneOld(p); },
       });
+      p.ch.sym = p.sym;
       p.ch.panes = S.panes;
       p.ch.tc = S.tc;
       p.ch.flowLiq = [];
       p.ch.flowBig = [];
-      p.ch.msg = p.sym ? 'Yükleniyor…' : 'Coin seçin (yukarıdan ara veya yan listeden tıkla)';
+      p.ch.msg = p.sym ? 'Yükleniyor…' : 'Coin seçin (yukarıdan ara, izleme listesi veya bot sinyallerinden tıkla)';
 
-      el.addEventListener('mousedown', () => setActivePane(p.i));
+      // Capture aşamasında yakala: çizim/alarm tıklamalarından ÖNCE bu pencere aktif olsun
+      el.addEventListener('mousedown', () => setActivePane(p.i), true);
       el.querySelector('.ph').addEventListener('dblclick', e => {
         if (!e.target.closest('button, select, input, .fp-sym')) toggleMax(p.i);
       });
@@ -589,6 +661,8 @@
       if (activeIdx >= panes.length) activeIdx = Math.max(0, panes.length - 1);
       applyGridLayout();
       reconcileSse();
+      notifyPanes(true);
+      notifyActive(true);
     }
 
     function setCount(n) {
@@ -628,6 +702,8 @@
       saveSpecs();
       applyGridLayout();
       reconcileSse();
+      notifyPanes(true);
+      notifyActive(true);
     }
 
     function clearAll() {
@@ -638,6 +714,8 @@
       store.set('freePanes', []);
       closeAllSse();
       applyGridLayout();
+      notifyPanes(true);
+      notifyActive(true);
     }
 
     function assignSymbolToActive(sym) {
@@ -651,13 +729,24 @@
       setPaneSym(target, sym);
     }
 
+    function focusOrAssignSymbol(sym) {
+      sym = cleanSym(sym);
+      if (!sym) return;
+      const existingIdx = panes.findIndex(p => p.sym === sym);
+      if (existingIdx >= 0) {
+        setActivePane(existingIdx);
+        return;
+      }
+      assignSymbolToActive(sym);
+    }
+
     function renderBar() {
       if (!barEl) return;
       const cnt = panes.length;
       const ap = panes[activeIdx];
       const hint = !cnt
-        ? 'Boş alan — yan yana pencere sayısını seç veya + Ekle'
-        : `Aktif: #${activeIdx + 1} (${ap && ap.sym ? short(ap.sym) : 'coin seçilmedi'} · ${ap ? TFL[ap.tf] : ''}) · Yan listeden tıkla veya kutudan ara`;
+        ? 'Boş alan — yan yana pencere sayısını seç veya + Pencere'
+        : `Aktif: #${activeIdx + 1} (${ap && ap.sym ? short(ap.sym) : 'coin seçilmedi'} · ${ap ? TFL[ap.tf] : ''}) · Bot sinyalleri veya izleme listesinden tıkla`;
       const pills = [1, 2, 3, 4, 5, 6].map(n =>
         `<button type="button" class="fp-cnt${cnt === n ? ' on' : ''}" data-fcnt="${n}" aria-pressed="${cnt === n}" title="Yan yana ${n} pencere">${n}</button>`
       ).join('');
@@ -741,9 +830,13 @@
         }
         syncSignals();
         requestResizeAll();
+        notifyPanes(true);
+        notifyActive(true);
       } else {
         closeAllSse();
         closeDrop();
+        lastNotifiedKey = '';
+        lastPanesSig = '';
       }
       if (changed || (opts && opts.forceNotify)) {
         if (typeof onModeChange === 'function') onModeChange(active);
@@ -820,11 +913,13 @@
     return {
       isActive: () => active,
       setActive,
+      setActivePane,
       setCount,
       addPane,
       removePane,
       clearAll,
       assignSymbolToActive,
+      focusOrAssignSymbol,
       tick,
       syncOverlays,
       syncPanes,
@@ -833,6 +928,13 @@
       onVisibilityChange,
       requestResizeAll,
       handleKey,
+      getActiveIndex: () => activeIdx,
+      getActivePane,
+      getActiveSymbol,
+      getActiveChart: () => (panes[activeIdx] && panes[activeIdx].ch) || null,
+      getCharts: () => panes.map(p => p.ch),
+      getSymbols,
+      getLivePrice,
       getPanes: () => panes.slice(),
     };
   }

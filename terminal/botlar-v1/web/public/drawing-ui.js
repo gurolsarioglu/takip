@@ -27,27 +27,35 @@
 
   function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
 
-  function create({ engine, getCharts, getIvMs, store, api, onTrendAlarm, hasTrendAlarm, onDrawingChange, onDrawingDelete }) {
+  function create({ engine, getCharts, getSymbol, getIvMs, store, api, onTrendAlarm, hasTrendAlarm, onDrawingChange, onDrawingDelete }) {
     const state = {
       symbol: null,
-      items: [],
-      tool: null,          // null | 'measure' | 'arrow' | 'trend' | 'text' | 'long' | 'short'
+      itemsBySym: new Map(), // symbol -> DrawingItem[]
+      loadGens: new Map(),   // symbol -> request generation
+      tool: null,          // null | 'measure' | 'arrow' | 'trend' | 'fib' | 'text' | 'long' | 'short'
       draft: null,
+      draftSym: null,
       draftChart: null,
       quickRuler: false,   // Shift+Sürükle geçici % cetvel (kaydedilmez)
       magnet: store.get('drw.magnet', false) === true,
       snap: null,          // { chart, x, y }
       capital: 0,          // /api/kasa aktif sermaye (Long/Short $ hesabı için)
       selectedId: null,
+      selectedSym: null,
       selectedChart: null,
       hidden: false,
-      editDrag: null,      // { chart, id, part, index, startX, startY, origPts, moved }
+      editDrag: null,      // { chart, sym, id, part, index, startX, startY, origPts, origScreen, moved }
       propPinned: null,    // { x, y } kullanıcı çubuğu sürüklediyse
-      loadGen: 0,
     };
 
-    const redrawAll = () => { for (const c of getCharts()) c.requestDraw(); };
-    const getSelected = () => state.selectedId ? state.items.find(x => x.id === state.selectedId) || null : null;
+    const redrawAll = () => { for (const c of getCharts()) if (c) c.requestDraw(); };
+    const activeSym = () => (typeof getSymbol === 'function' ? getSymbol() : null) || state.symbol || null;
+    const chartSym = ch => (ch && ch.sym) || activeSym();
+    const listFor = sym => (sym && state.itemsBySym.get(sym)) || [];
+    const setListFor = (sym, arr) => { if (sym) state.itemsBySym.set(sym, arr); };
+    const getSelected = () => (state.selectedId && state.selectedSym)
+      ? listFor(state.selectedSym).find(x => x.id === state.selectedId) || null
+      : null;
 
     // Aktif Kasa sermayesini sessizce yükle (Long/Short $ kâr-zarar hesabı için)
     api('/api/kasa').then(k => { if (k && k.sum && Number.isFinite(k.sum.current)) state.capital = k.sum.current; }).catch(() => { });
@@ -74,70 +82,114 @@
     }
 
     // ---------- API (PostgreSQL) ----------
-    async function load(symbol) {
-      state.symbol = symbol;
-      state.items = [];
-      state.draft = null;
-      state.draftChart = null;
-      state.selectedId = null;
-      state.selectedChart = null;
-      state.editDrag = null;
-      hideProp();
-      redrawAll();
+    async function loadSymbol(symbol, opts = {}) {
       if (!symbol) return;
-      const gen = ++state.loadGen;
+      if (!opts.force && state.itemsBySym.has(symbol)) { redrawAll(); return; }
+      const gen = (state.loadGens.get(symbol) || 0) + 1;
+      state.loadGens.set(symbol, gen);
       try {
         const res = await api('/api/t/cizim?symbol=' + encodeURIComponent(symbol));
-        if (gen !== state.loadGen || state.symbol !== symbol) return;
-        state.items = Array.isArray(res && res.items) ? res.items.map(engine.normalizeItem).filter(Boolean) : [];
+        if (state.loadGens.get(symbol) !== gen) return;
+        const items = Array.isArray(res && res.items) ? res.items.map(engine.normalizeItem).filter(Boolean) : [];
+        state.itemsBySym.set(symbol, items);
         redrawAll();
       } catch (e) {
-        if (gen === state.loadGen) toast('Çizimler yüklenemedi: ' + (e.message || e));
+        if (state.loadGens.get(symbol) === gen) toast('Çizimler yüklenemedi: ' + (e.message || e));
       }
     }
 
-    async function persistItem(item) {
-      if (!state.symbol || !item) return;
+    async function load(symbol) {
+      state.symbol = symbol || null;
+      state.draft = null;
+      state.draftSym = null;
+      state.draftChart = null;
+      state.selectedId = null;
+      state.selectedSym = null;
+      state.selectedChart = null;
+      state.editDrag = null;
+      hideProp();
+      if (symbol) state.itemsBySym.set(symbol, []);
+      redrawAll();
+      if (!symbol) return;
+      await loadSymbol(symbol, { force: true });
+    }
+
+    function setActiveSymbol(symbol) {
+      state.symbol = symbol || null;
+      if (state.selectedSym && state.selectedSym !== state.symbol) {
+        const stillShown = getCharts().some(c => chartSym(c) === state.selectedSym);
+        if (!stillShown) {
+          state.selectedId = null;
+          state.selectedSym = null;
+          state.selectedChart = null;
+          hideProp();
+        }
+      }
+      if (state.symbol && !state.itemsBySym.has(state.symbol)) {
+        loadSymbol(state.symbol);
+      } else {
+        redrawAll();
+      }
+    }
+
+    function loadSymbols(symbols, opts = {}) {
+      if (!Array.isArray(symbols)) return;
+      const seen = new Set();
+      for (const s of symbols) {
+        if (!s || seen.has(s)) continue;
+        seen.add(s);
+        loadSymbol(s, opts);
+      }
+    }
+
+    async function persistItem(item, sym) {
+      const targetSym = sym || activeSym();
+      if (!targetSym || !item) return;
       try {
         await api('/api/t/cizim', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ symbol: state.symbol, item }),
+          body: JSON.stringify({ symbol: targetSym, item }),
         });
       } catch (e) {
         toast('Çizim kaydedilemedi: ' + (e.message || e));
       }
     }
 
-    async function deleteItem(id) {
-      const it = state.items.find(x => x.id === id);
+    async function deleteItem(id, sym) {
+      const targetSym = sym || state.selectedSym || activeSym();
+      if (!targetSym) return;
+      const list = listFor(targetSym);
+      const it = list.find(x => x.id === id);
       if (!it) return;
       if (it.locked) { toast('Bu çizim kilitli — önce kilidi açın'); return; }
-      state.items = state.items.filter(x => x.id !== id);
-      if (state.selectedId === id) { state.selectedId = null; state.selectedChart = null; hideProp(); }
+      setListFor(targetSym, list.filter(x => x.id !== id));
+      if (state.selectedId === id) { state.selectedId = null; state.selectedSym = null; state.selectedChart = null; hideProp(); }
       if (typeof onDrawingDelete === 'function') onDrawingDelete(id);
       redrawAll();
-      if (!state.symbol) return;
       try {
-        await api(`/api/t/cizim?symbol=${encodeURIComponent(state.symbol)}&id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+        await api(`/api/t/cizim?symbol=${encodeURIComponent(targetSym)}&id=${encodeURIComponent(id)}`, { method: 'DELETE' });
       } catch (e) {
         toast('Çizim silinemedi: ' + (e.message || e));
       }
     }
 
     async function clearUnlocked() {
-      if (!state.items.length) return;
-      const unlocked = state.items.filter(x => !x.locked);
+      const targetSym = activeSym();
+      if (!targetSym) { toast('Önce bir pencerede coin seçin'); return; }
+      const list = listFor(targetSym);
+      if (!list.length) return;
+      const unlocked = list.filter(x => !x.locked);
       if (!unlocked.length) { toast('Kilitli olmayan çizim yok'); return; }
-      state.items = state.items.filter(x => x.locked);
+      const kept = list.filter(x => x.locked);
+      setListFor(targetSym, kept);
       if (typeof onDrawingDelete === 'function') for (const u of unlocked) onDrawingDelete(u.id);
-      if (state.selectedId && !state.items.some(x => x.id === state.selectedId)) {
-        state.selectedId = null; state.selectedChart = null; hideProp();
+      if (state.selectedId && state.selectedSym === targetSym && !kept.some(x => x.id === state.selectedId)) {
+        state.selectedId = null; state.selectedSym = null; state.selectedChart = null; hideProp();
       }
       redrawAll();
-      if (!state.symbol) return;
       try {
-        await api(`/api/t/cizim?symbol=${encodeURIComponent(state.symbol)}&all=1`, { method: 'DELETE' });
+        await api(`/api/t/cizim?symbol=${encodeURIComponent(targetSym)}&all=1`, { method: 'DELETE' });
       } catch (e) {
         toast('Temizlenemedi: ' + (e.message || e));
       }
@@ -200,10 +252,12 @@
     function setTool(tool) {
       state.tool = state.tool === tool ? null : tool;
       state.draft = null;
+      state.draftSym = null;
       state.draftChart = null;
       if (state.tool) {
         if (state.hidden) state.hidden = false;
         state.selectedId = null;
+        state.selectedSym = null;
         state.selectedChart = null;
         hideProp();
       }
@@ -248,7 +302,7 @@
       if (e.target.closest('[data-magnet]')) { toggleMagnet(); return; }
       if (e.target.closest('[data-hide]')) {
         state.hidden = !state.hidden;
-        if (state.hidden) { state.selectedId = null; hideProp(); }
+        if (state.hidden) { state.selectedId = null; state.selectedSym = null; hideProp(); }
         syncDockUI(); redrawAll(); return;
       }
       if (e.target.closest('[data-clear]')) { clearUnlocked(); return; }
@@ -415,7 +469,7 @@
       Object.assign(it, patch);
       syncPropUI();
       redrawAll();
-      persistItem(it);
+      persistItem(it, state.selectedSym);
     }
 
     prop.addEventListener('click', e => {
@@ -423,9 +477,9 @@
       if (!btn) return;
       const p = btn.dataset.p, it = getSelected();
       if (!it) return;
-      if (p === 'alarm') { closePop(); if (typeof onTrendAlarm === 'function') onTrendAlarm(it); syncPropUI(); return; }
+      if (p === 'alarm') { closePop(); if (typeof onTrendAlarm === 'function') onTrendAlarm(it, state.selectedSym, state.selectedChart); syncPropUI(); return; }
       if (p === 'lock') { closePop(); updateSelected({ locked: !it.locked }); return; }
-      if (p === 'delete') { closePop(); deleteItem(it.id); return; }
+      if (p === 'delete') { closePop(); deleteItem(it.id, state.selectedSym); return; }
       openPop(p, btn);
     });
 
@@ -476,6 +530,8 @@
     // ---------- 3) Grafik Etkileşim Köprüsü (fiyat + RSI / SRSI / WT / tüm alt göstergeler) ----------
     function onChartMouseDown(chart, e) {
       if (e.button !== 0 || !chart.g || !chart.data.length) return false;
+      const sym = chartSym(chart);
+      if (!sym) return false;
       const x = e.offsetX, y = e.offsetY;
       if (x < 0 || x >= chart.g.plotW || y < 0 || y > chart.g.plotH) return false;
       closePop();
@@ -489,6 +545,7 @@
         const pt = resolvePoint(chart, pg, x, y);
         if (!pt) return false;
         state.draft = engine.createItem('measure', pt, { ...pt }, { pane, iv: pane !== 'price' ? chart.iv : null });
+        state.draftSym = sym;
         state.draftChart = chart;
         state.quickRuler = true;
         redrawAll();
@@ -498,36 +555,48 @@
       // A) Aktif çizim aracı varsa: yeni çizim başlat veya bitir (fiyat veya alt gösterge bölmesi)
       if (state.tool) {
         if (state.draft) {
-          // İkinci tık: çizimin başladığı bölme koordinatına sabitle
-          const targetChart = state.draftChart || chart;
-          const pg = engine.paneGeo(targetChart.g, state.draft.pane);
-          if (!pg) return false;
-          const cy = clamp(y, pg.clipTop, pg.clipBot);
-          const pt = resolvePoint(targetChart, pg, clamp(x, 0, pg.plotW), cy);
-          if (!pt) return false;
-          if (state.draft.type === 'long' || state.draft.type === 'short') {
-            const eP = state.draft.points[0].p;
-            state.draft.points[1] = pt;
-            state.draft.points[2] = { t: pt.t, p: eP - (pt.p - eP) * 0.5 };
+          // Başka pencereye tıklandıysa eski taslağı sıfırlayıp yeni pencerede başlat
+          if (state.draftChart && state.draftChart !== chart) {
+            state.draft = null;
+            state.draftSym = null;
+            state.draftChart = null;
           } else {
-            state.draft.points[1] = pt;
+            // İkinci tık: çizimin başladığı bölme koordinatına sabitle
+            const targetChart = state.draftChart || chart;
+            const targetSym = state.draftSym || sym;
+            const pg = engine.paneGeo(targetChart.g, state.draft.pane);
+            if (!pg) return false;
+            const cy = clamp(y, pg.clipTop, pg.clipBot);
+            const pt = resolvePoint(targetChart, pg, clamp(x, 0, pg.plotW), cy);
+            if (!pt) return false;
+            if (state.draft.type === 'long' || state.draft.type === 'short') {
+              const eP = state.draft.points[0].p;
+              state.draft.points[1] = pt;
+              state.draft.points[2] = { t: pt.t, p: eP - (pt.p - eP) * 0.5 };
+            } else {
+              state.draft.points[1] = pt;
+            }
+            const done = engine.normalizeItem(state.draft);
+            state.draft = null;
+            state.draftSym = null;
+            state.draftChart = null;
+            state.tool = null;
+            state.snap = null;
+            if (done) {
+              const cur = listFor(targetSym).slice();
+              cur.push(done);
+              setListFor(targetSym, cur);
+              state.selectedId = done.id;
+              state.selectedSym = targetSym;
+              state.selectedChart = targetChart;
+              state.propPinned = null;
+              persistItem(done, targetSym);
+            }
+            syncDockUI();
+            syncPropUI();
+            redrawAll();
+            return true;
           }
-          const done = engine.normalizeItem(state.draft);
-          state.draft = null;
-          state.draftChart = null;
-          state.tool = null;
-          state.snap = null;
-          if (done) {
-            state.items.push(done);
-            state.selectedId = done.id;
-            state.selectedChart = targetChart;
-            state.propPinned = null;
-            persistItem(done);
-          }
-          syncDockUI();
-          syncPropUI();
-          redrawAll();
-          return true;
         }
         const pane = engine.paneAtY(chart.g, y);
         if (!pane) return false;
@@ -542,20 +611,24 @@
         const meta = { pane, iv: pane !== 'price' ? chart.iv : null, spanMs: getIvMs(chart) * 10 };
         if (state.tool === 'text') {
           const created = engine.createItem('text', pt, null, { ...meta, text: 'Not' });
-          state.items.push(created);
+          const cur = listFor(sym).slice();
+          cur.push(created);
+          setListFor(sym, cur);
           state.tool = null;
           state.snap = null;
           state.selectedId = created.id;
+          state.selectedSym = sym;
           state.selectedChart = chart;
           state.propPinned = null;
           syncDockUI();
           syncPropUI();
           redrawAll();
-          persistItem(created);
+          persistItem(created, sym);
           openPop('text', prop.querySelector('[data-p="text"]'));
           return true;
         }
         state.draft = engine.createItem(state.tool, pt, (state.tool === 'long' || state.tool === 'short') ? null : { ...pt }, meta);
+        state.draftSym = sym;
         state.draftChart = chart;
         redrawAll();
         return true;
@@ -563,9 +636,11 @@
 
       // B) Araç kapalıyken mevcut çizime tıklandı mı? (fiyat veya alt göstergeler)
       if (state.hidden) return false;
-      const hit = engine.hitTest(state.items, chart.data, getIvMs(chart), chart.g, x, y, state.selectedId, chart.iv);
+      const items = listFor(sym);
+      const hit = engine.hitTest(items, chart.data, getIvMs(chart), chart.g, x, y, state.selectedSym === sym ? state.selectedId : null, chart.iv);
       if (hit) {
         state.selectedId = hit.item.id;
+        state.selectedSym = sym;
         state.selectedChart = chart;
         state.propPinned = null;
         syncPropUI();
@@ -573,6 +648,7 @@
         if (!hit.item.locked) {
           state.editDrag = {
             chart,
+            sym,
             id: hit.item.id,
             part: hit.part,
             index: hit.index,
@@ -589,6 +665,7 @@
       // Boş alana tıklandı: seçimi kaldır, normal grafik sürüklemeye izin ver
       if (state.selectedId) {
         state.selectedId = null;
+        state.selectedSym = null;
         state.selectedChart = null;
         hideProp();
         redrawAll();
@@ -626,9 +703,12 @@
 
     function onChartDblClick(chart, e) {
       if (state.tool || state.hidden || !chart.g || !chart.data.length) return false;
-      const hit = engine.hitTest(state.items, chart.data, getIvMs(chart), chart.g, e.offsetX, e.offsetY, state.selectedId, chart.iv);
+      const sym = chartSym(chart);
+      if (!sym) return false;
+      const hit = engine.hitTest(listFor(sym), chart.data, getIvMs(chart), chart.g, e.offsetX, e.offsetY, state.selectedSym === sym ? state.selectedId : null, chart.iv);
       if (!hit) return false;
       state.selectedId = hit.item.id;
+      state.selectedSym = sym;
       state.selectedChart = chart;
       state.propPinned = null;
       syncPropUI();
@@ -637,10 +717,12 @@
     }
 
     function cursorFor(chart, x, y) {
-      if (state.tool) return engine.paneAtY(chart.g, y) ? 'crosshair' : '';
+      if (state.tool) return chartSym(chart) && engine.paneAtY(chart.g, y) ? 'crosshair' : '';
       if (state.editDrag) return 'grabbing';
       if (state.hidden || !chart.g) return '';
-      const hit = engine.hitTest(state.items, chart.data, getIvMs(chart), chart.g, x, y, state.selectedId, chart.iv);
+      const sym = chartSym(chart);
+      if (!sym) return '';
+      const hit = engine.hitTest(listFor(sym), chart.data, getIvMs(chart), chart.g, x, y, state.selectedSym === sym ? state.selectedId : null, chart.iv);
       if (!hit) return '';
       if (hit.item.locked) return 'pointer';
       return hit.part === 'body' ? 'move' : 'grab';
@@ -649,7 +731,7 @@
     window.addEventListener('mousemove', e => {
       const D = state.editDrag;
       if (!D) return;
-      const it = state.items.find(x => x.id === D.id);
+      const it = listFor(D.sym).find(x => x.id === D.id);
       const ch = D.chart;
       if (!it || !ch.g || !ch.data.length) return;
       const pg = engine.paneGeo(ch.g, it.pane);
@@ -679,6 +761,7 @@
       if (state.quickRuler) {
         state.quickRuler = false;
         state.draft = null;
+        state.draftSym = null;
         state.draftChart = null;
         state.snap = null;
         redrawAll();
@@ -689,10 +772,10 @@
       state.editDrag = null;
       state.snap = null;
       if (D.moved) {
-        const it = state.items.find(x => x.id === D.id);
+        const it = listFor(D.sym).find(x => x.id === D.id);
         if (it) {
-          persistItem(it);
-          if (typeof onDrawingChange === 'function') onDrawingChange(it);
+          persistItem(it, D.sym);
+          if (typeof onDrawingChange === 'function') onDrawingChange(it, D.sym, D.chart);
         }
       }
       positionProp();
@@ -708,12 +791,12 @@
       }
       if (e.key === 'Escape') {
         if (popKind) { closePop(); return; }
-        if (state.draft) { state.draft = null; state.draftChart = null; redrawAll(); return; }
+        if (state.draft) { state.draft = null; state.draftSym = null; state.draftChart = null; redrawAll(); return; }
         if (state.tool) { state.tool = null; syncDockUI(); redrawAll(); return; }
-        if (state.selectedId) { state.selectedId = null; state.selectedChart = null; hideProp(); redrawAll(); }
+        if (state.selectedId) { state.selectedId = null; state.selectedSym = null; state.selectedChart = null; hideProp(); redrawAll(); }
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && state.selectedId) {
         e.preventDefault();
-        deleteItem(state.selectedId);
+        deleteItem(state.selectedId, state.selectedSym);
       }
     });
 
@@ -725,8 +808,14 @@
 
     function drawChart(chart) {
       if (chart.kind !== 'candle') return;
-      engine.drawAll(chart.ctx, state.items, state.draft, chart.data, getIvMs(chart), chart.g, {
-        selectedId: state.selectedId,
+      const sym = chartSym(chart);
+      if (!sym) return;
+      const items = listFor(sym);
+      const draft = state.draft && state.draftSym === sym && (state.draftChart === chart || (!chart.isFree || state.draft.pane === 'price'))
+        ? state.draft
+        : null;
+      engine.drawAll(chart.ctx, items, draft, chart.data, getIvMs(chart), chart.g, {
+        selectedId: state.selectedSym === sym ? state.selectedId : null,
         hidden: state.hidden,
         chartIv: chart.iv,
         capital: state.capital,
@@ -738,7 +827,19 @@
     }
 
     syncDockUI();
-    return { load, drawChart, onChartMouseDown, onChartMouseMove, onChartDblClick, cursorFor, toggleMagnet, isBusy: () => !!(state.tool || state.editDrag || state.quickRuler) };
+    return {
+      load,
+      loadSymbol,
+      loadSymbols,
+      setActiveSymbol,
+      drawChart,
+      onChartMouseDown,
+      onChartMouseMove,
+      onChartDblClick,
+      cursorFor,
+      toggleMagnet,
+      isBusy: () => !!(state.tool || state.editDrag || state.quickRuler),
+    };
   }
 
   globalThis.TerminalDrawingUI = { create };

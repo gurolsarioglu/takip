@@ -47,14 +47,15 @@
       busy: false,
     };
 
-    const redrawAll = () => { for (const c of getCharts()) c.requestDraw(); };
+    const redrawAll = () => { for (const c of getCharts()) if (c) c.requestDraw(); };
+    const chartSym = ch => (ch && ch.sym) || getSymbol();
     const priceFor = pos => {
-      if (pos.symbol === getSymbol()) {
-        const lp = getLivePrice();
+      if (typeof getLivePrice === 'function' && (getLivePrice.length >= 1 || pos.symbol === getSymbol())) {
+        const lp = getLivePrice(pos.symbol);
         if (Number.isFinite(lp) && lp > 0) return lp;
-        const ch = getCharts()[0];
-        if (ch && ch.data && ch.data.length) return ch.data[ch.data.length - 1][4];
       }
+      const ch = getCharts().find(c => c && chartSym(c) === pos.symbol && c.data && c.data.length);
+      if (ch) return ch.data[ch.data.length - 1][4];
       return Number.isFinite(pos.livePx) && pos.livePx > 0 ? pos.livePx : NaN;
     };
 
@@ -72,7 +73,7 @@
     const panel = document.createElement('div');
     panel.className = 'pos-panel';
     panel.innerHTML = `
-      <div class="pos-head">Canlı Pozisyon Takibi <span>(kişisel kayıt · emir vermez)</span></div>
+      <div class="pos-head" data-phead>Canlı Pozisyon Takibi <span>(kişisel kayıt · emir vermez)</span></div>
       <form class="pos-form" data-pform>
         <select data-pside>
           <option value="long">LONG</option>
@@ -149,9 +150,21 @@
     });
 
     const fEntry = panel.querySelector('[data-pentry]');
+    const headEl = panel.querySelector('[data-phead]');
+    function syncHeader() {
+      if (!headEl) return;
+      const sym = getSymbol();
+      headEl.innerHTML = sym
+        ? `Canlı Pozisyon · <b>${esc(sym)}</b> <span>(kişisel kayıt · emir vermez)</span>`
+        : 'Canlı Pozisyon Takibi <span>(aktif pencerede coin seçin)</span>';
+    }
     function prefillEntry() {
-      const lp = getLivePrice();
-      const ch = getCharts()[0];
+      syncHeader();
+      const sym = getSymbol();
+      if (!sym) { fEntry.value = ''; fEntry.placeholder = 'Önce coin seçin'; return; }
+      fEntry.placeholder = 'Giriş fiyatı';
+      const lp = typeof getLivePrice === 'function' ? getLivePrice(sym) : NaN;
+      const ch = getCharts().find(c => c && chartSym(c) === sym && c.data && c.data.length) || getCharts()[0];
       const px = Number.isFinite(lp) && lp > 0 ? lp : (ch && ch.data && ch.data.length ? ch.data[ch.data.length - 1][4] : NaN);
       if (Number.isFinite(px) && px > 0) fEntry.value = fmtPx(px);
     }
@@ -159,7 +172,7 @@
     panel.querySelector('[data-pform]').addEventListener('submit', async e => {
       e.preventDefault();
       const sym = getSymbol();
-      if (!sym) return;
+      if (!sym) { fEntry.placeholder = 'Önce aktif pencerede coin seçin'; fEntry.focus(); return; }
       const entry = Number(String(fEntry.value || '').replace(',', '.'));
       const margin = Number(String(panel.querySelector('[data-pmargin]').value || '').replace(',', '.'));
       const leverage = Number(panel.querySelector('[data-plev]').value) || 10;
@@ -253,9 +266,10 @@
 
     function renderPanel() {
       syncDock();
+      syncHeader();
       const body = panel.querySelector('[data-pbody]');
       if (!state.items.length) {
-        body.innerHTML = '<div class="pos-empty">Açık takip edilen pozisyon yok. Yukarıdan girişinizi ekleyince 4 grafikte canlı PnL çizgisi görünür.</div>';
+        body.innerHTML = '<div class="pos-empty">Açık takip edilen pozisyon yok. Yukarıdan girişinizi ekleyince grafiklerde canlı PnL çizgisi görünür.</div>';
         positionPanel();
         return;
       }
@@ -299,7 +313,7 @@
     // Grafik üzerinde canlı pozisyon giriş çizgisi + anlık PnL rozeti
     function drawChart(chart) {
       if (chart.kind !== 'candle' || !chart.g) return;
-      const sym = getSymbol();
+      const sym = chartSym(chart);
       if (!sym) return;
       const list = state.items.filter(p => p.symbol === sym);
       if (!list.length) return;
