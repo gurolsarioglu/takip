@@ -1494,9 +1494,10 @@ function openCardWin() {
   if (POPOUT) { POPOUT.open('kart', { sym: S.sym }); return; }
   window.open(`/kart.html?s=${encodeURIComponent(S.sym)}`, 'botlar-kart', 'popup=yes,width=390,height=480');
 }
-// Tahmini tasfiye haritası (/isi.html): ayrı pencere; Terminal'de coin değişince kendisi de değişir
+// Tahmini tasfiye haritası (/isi.html): adres çubuksuz pencere (Document PiP + popup yedeği); Terminal'de coin değişince kendisi de değişir
 function openIsiWin() {
   if (!S.sym) return;
+  if (POPOUT) { POPOUT.open('isi', { sym: S.sym }); return; }
   const p = store.get('isiWin', null), ok = p && p.w > 300 && p.h > 200, w = ok ? p.w : 1180, h = ok ? p.h : 760;
   const pen = window.open(`/isi.html?s=${encodeURIComponent(S.sym)}`, 'botlar-isi', `popup=yes,width=${w},height=${h}` + (ok ? `,left=${p.x},top=${p.y}` : '')); if (pen) pen.focus();
 }

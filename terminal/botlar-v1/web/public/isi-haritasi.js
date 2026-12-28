@@ -53,15 +53,108 @@
     }
     return { seviye: sv, S, alinan, eslesen, esik };
   }
-  // görünen pencereyi hücrelere böl: n sütun (mum) × satir (fiyat)
+  // görünen pencereyi hücrelere böl: n sütun (mum) × satir (fiyat); g = toplam, gU = short (yon>0), gD = long (yon<0)
   function izgara(m, { i0, n, lo, hi, satir }) {
-    const g = new Float32Array(n * satir), adimP = (hi - lo) / satir; let max = 0;
+    const g = new Float32Array(n * satir), gU = new Float32Array(n * satir), gD = new Float32Array(n * satir), adimP = (hi - lo) / satir; let max = 0;
     for (const v of m.seviye) {
       const r = Math.floor((v.p - lo) / adimP); if (r < 0 || r >= satir) continue;
       const a = Math.max(0, v.bas - i0), b = Math.min(n - 1, (v.son == null ? i0 + n - 1 : v.son - 1) - i0);
-      for (let c = a; c <= b; c++) { const k = r * n + c; g[k] += v.u * m.S[c + i0]; if (g[k] > max) max = g[k]; }
+      const hedef = v.yon > 0 ? gU : gD;
+      for (let c = a; c <= b; c++) { const k = r * n + c, u = v.u * m.S[c + i0]; g[k] += u; hedef[k] += u; if (g[k] > max) max = g[k]; }
     }
-    return { g, max, n, satir, lo, hi, adimP };
+    return { g, gU, gD, max, n, satir, lo, hi, adimP, i0 };
+  }
+  // imleç altındaki hücre + ±pencere fiyat satırı × ±sutunYari zaman sütunu + süpürülen toplam + kaldıraç dağılımı
+  function hucreDetay(m, G, bars, { i, r, pencere = 3, sutunYari = 2, esik = 0 } = {}) {
+    if (!m || !G || !bars || !bars.length) return null;
+    const n = G.n, satir = G.satir, ci = Math.max(0, Math.min(n - 1, i)), cr = Math.max(0, Math.min(satir - 1, r));
+    const i0 = G.i0 != null ? G.i0 : 0, b = bars[ci], px = bars[n - 1][4], kapanis = b[4];
+    const p = G.lo + (cr + 0.5) * G.adimP, esikUsd = esik > 0 && G.max > 0 ? esik * G.max : 0;
+    const gorunur = idx => { const val = G.g[idx]; return val > 0 && val >= esikUsd ? val : 0; };
+    const uVal = idx => (gorunur(idx) > 0 && G.gU ? G.gU[idx] : 0);
+    const dVal = idx => (gorunur(idx) > 0 && G.gD ? G.gD[idx] : 0);
+
+    const kMerkez = cr * n + ci;
+    const merkez = { toplam: gorunur(kMerkez), ust: uVal(kMerkez), alt: dVal(kMerkez) };
+
+    const rMin = Math.max(0, cr - pencere), rMax = Math.min(satir - 1, cr + pencere);
+    let komsuU = 0, komsuD = 0;
+    for (let row = rMin; row <= rMax; row++) {
+      const k = row * n + ci;
+      komsuU += uVal(k);
+      komsuD += dVal(k);
+    }
+    const komsu = { ust: komsuU, alt: komsuD, toplam: komsuU + komsuD };
+    const dolu = komsu.toplam > 0;
+
+    // kapanıştan imleçteki fiyat satırına kadar yol boyunca süpürülecek toplam (üstte short, altta long)
+    const rKap = Math.max(0, Math.min(satir - 1, Math.floor((kapanis - G.lo) / G.adimP)));
+    const supYon = p >= kapanis ? 1 : -1;
+    let supTop = 0, supKademe = 0;
+    if (supYon > 0) {
+      for (let row = rKap; row <= cr; row++) {
+        const val = uVal(row * n + ci);
+        if (val > 0) { supTop += val; supKademe++; }
+      }
+    } else {
+      for (let row = cr; row <= rKap; row++) {
+        const val = dVal(row * n + ci);
+        if (val > 0) { supTop += val; supKademe++; }
+      }
+    }
+
+    // mini ısı matrisi: üstten alta (r+pencere → r-pencere) × soldan sağa (i-sutunYari → i+sutunYari)
+    const sutunlar = [];
+    for (let dc = -sutunYari; dc <= sutunYari; dc++) {
+      const col = ci + dc;
+      sutunlar.push(col >= 0 && col < n ? col : null);
+    }
+    const satirlar = [];
+    for (let row = cr + pencere; row >= cr - pencere; row--) {
+      if (row < 0 || row >= satir) continue;
+      const rp = G.lo + (row + 0.5) * G.adimP;
+      const hucreler = sutunlar.map(col => {
+        if (col == null) return { col: null, deger: 0, oran: 0, aktif: false };
+        const val = gorunur(row * n + col);
+        return { col, deger: val, oran: G.max > 0 ? val / G.max : 0, aktif: val > 0 };
+      });
+      satirlar.push({ r: row, p: rp, merkezMi: row === cr, yon: rp >= kapanis ? 1 : -1, hucreler });
+    }
+
+    // kaldıraç dağılımı: önce tam merkez satırı, boşsa ±pencere komşuları
+    const globalI = i0 + ci, sMul = m.S && globalI < m.S.length ? m.S[globalI] : 1;
+    const toplaKaldirac = (loR, hiR) => {
+      const mp = new Map(); let top = 0;
+      for (const v of m.seviye) {
+        if (v.bas > globalI || (v.son != null && v.son <= globalI)) continue;
+        const vr = Math.floor((v.p - G.lo) / G.adimP);
+        if (vr < loR || vr > hiR) continue;
+        if (gorunur(vr * n + ci) <= 0) continue;
+        const u = v.u * sMul;
+        mp.set(v.x, (mp.get(v.x) || 0) + u);
+        top += u;
+      }
+      if (!top) return [];
+      return [...mp.entries()].map(([x, usd]) => ({ x, usd, pay: usd / top })).sort((a, b) => b.usd - a.usd);
+    };
+    let kaldirac = merkez.toplam > 0 ? toplaKaldirac(cr, cr) : [];
+    let kaldiracKapsam = 'hucre';
+    if (!kaldirac.length && dolu) {
+      kaldirac = toplaKaldirac(rMin, rMax);
+      kaldiracKapsam = 'komsu';
+    }
+
+    return {
+      dolu, i: ci, r: cr, p, adimP: G.adimP, bar: b,
+      mumDegisim: b[1] ? (b[4] / b[1] - 1) : 0,
+      sonaUzakAdim: (n - 1) - ci,
+      uzakGuncel: px ? (p / px - 1) : 0,
+      uzakKapanis: kapanis ? (p / kapanis - 1) : 0,
+      merkez, komsu,
+      supurulen: { yon: supYon, toplam: supTop, kademe: supKademe },
+      matris: { sutunlar, satirlar },
+      kaldirac, kaldiracKapsam,
+    };
   }
   // şu an duran seviyeleri birbirine yakın olanları birleştirerek kümele → { yukari: [...], asagi: [...] } (tutara göre büyükten küçüğe)
   function kumeler(m, fiyat, yakin = 0.0025) {
@@ -91,6 +184,6 @@
     }
     out.genel = tum ? asagi / tum : null; return out;
   }
-  const api = { AGIRLIK, buyukMu, varsayilan, topla, hesapla, izgara, kumeler, sonrasi };
+  const api = { AGIRLIK, buyukMu, varsayilan, topla, hesapla, izgara, hucreDetay, kumeler, sonrasi };
   root.IsiHaritasi = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(globalThis);

@@ -29,7 +29,31 @@ a.cg { margin-left: auto; color: var(--acc); text-underline-offset: 3px; white-s
 .up { color: var(--up); } .dn { color: var(--dn); }
 #kutu { position: relative; flex: 1 1 auto; min-height: 220px; background: #440154; overflow: hidden; }
 #kutu canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } #ust { cursor: crosshair; }
-#ipucu { position: absolute; z-index: 2; display: none; pointer-events: none; padding: 6px 9px; border-radius: 4px; background: rgba(12, 6, 22, .93); color: #f4f0fa; font-size: 12px; line-height: 1.5; white-space: nowrap; }
+#ipucu { position: absolute; z-index: 3; display: none; pointer-events: none; padding: 6px 9px; border-radius: 5px; background: rgba(13, 15, 22, .95); border: 1px solid rgba(255, 255, 255, .13); box-shadow: 0 10px 28px rgba(0, 0, 0, .58); color: #f1f4fa; font-size: 12px; line-height: 1.45; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#ipucu.cg-card { width: 356px; max-width: calc(100% - 16px); padding: 10px 11px 9px; border-radius: 8px; white-space: normal; }
+.cg-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12.5px; font-weight: 700; }
+.cg-top .cg-cl { font-weight: 600; font-size: 12px; }
+.cg-sub { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 2px; font-size: 10.5px; color: #96a0b4; }
+.cg-mat { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) auto; gap: 2px; margin-top: 8px; align-items: center; }
+.cg-th { text-align: center; font-size: 10px; color: #8c96aa; padding-bottom: 2px; }
+.cg-th.cur { color: #ffffff; font-weight: 700; }
+.cg-cell { height: 20px; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 650; background: rgba(255, 255, 255, .04); color: #677185; overflow: hidden; }
+.cg-cell.cur { outline: 1.5px solid #ffffff; outline-offset: -1.5px; position: relative; z-index: 1; }
+.cg-pr { padding: 1px 6px; font-size: 11px; font-weight: 600; text-align: right; border-radius: 3px; }
+.cg-pr.lo { color: #3fd896; }
+.cg-pr.sh { color: #ff6b78; }
+.cg-pr.cur { background: #f3f5f9; color: #111622; font-weight: 750; }
+.cg-sum { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, .09); font-size: 11.5px; color: #9aa4b8; }
+.cg-sum b { font-weight: 700; }
+.cg-kv { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, .09); font-size: 11.5px; }
+.cg-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.cg-row .k { color: #a7b1c4; }
+.cg-row .k.lo { color: #3fd896; }
+.cg-row .k.sh { color: #ff6b78; }
+.cg-row .v { font-weight: 700; color: #f5f7fc; text-align: right; }
+.cg-lev { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+.cg-chip { display: inline-flex; align-items: center; gap: 3px; padding: 1px 5px; border-radius: 3px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .12); font-size: 10.5px; font-weight: 600; color: #e8edf7; }
+.cg-chip i { font-style: normal; color: #9aa4b8; font-weight: 500; }
 #durum { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px; color: #f4f0fa; font-size: 15px; text-align: center; pointer-events: none; }
 footer { border-bottom: 0; border-top: 1px solid var(--line); color: var(--mut); font-size: 12px; } footer .sk { display: inline-flex; align-items: center; gap: 6px; } #skala { width: 90px; height: 8px; }
 :focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
@@ -62,8 +86,14 @@ const short = s => s.replace(/(USDT|USDC)$/, '');
 const store = { get(k, d) { try { const v = localStorage.getItem('v1.t.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('v1.t.' + k, JSON.stringify(v)); } catch (e) { } } };
 { const syncTheme = () => { if (store.get('theme', 'black') === 'dark') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = 'black'; }; syncTheme(); window.addEventListener('storage', e => { if (e.key === 'v1.t.theme') syncTheme(); }); }
 const fmtPx = v => { if (!isN(v)) return '—'; const a = Math.abs(v), d = a >= 1000 ? 1 : a >= 100 ? 2 : a >= 1 ? 3 : a >= 0.1 ? 4 : a >= 0.01 ? 5 : a >= 0.001 ? 6 : 8; return v.toFixed(d); };
+const fmtAdim = v => { if (!isN(v) || v <= 0) return '—'; const a = Math.abs(v); if (a >= 1) return v.toFixed(2); const d = Math.min(8, Math.max(4, Math.ceil(-Math.log10(a)) + 2)); return v.toFixed(d); };
 const fmtUsd = v => v >= 1e9 ? (v / 1e9).toFixed(2) + ' milyar $' : v >= 1e6 ? (v / 1e6).toFixed(1) + ' milyon $' : v >= 1e3 ? Math.round(v / 1e3) + ' bin $' : Math.round(v) + ' $';
+const fmtHuc = v => v >= 1e9 ? (v / 1e9).toFixed(1) + 'B' : v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? (v >= 1e4 ? Math.round(v / 1e3) : (v / 1e3).toFixed(1).replace(/\.0$/, '')) + 'K' : String(Math.round(v));
 const fmtPct = v => (v > 0 ? '+' : v < 0 ? '−' : '') + '%' + Math.abs(v * 100).toFixed(1);
+const fmtPct2 = v => (v > 0 ? '+' : v < 0 ? '−' : '') + '%' + Math.abs(v * 100).toFixed(2);
+const fmtOnce = (adimSayi, adimMs) => { if (!adimSayi) return 'En güncel mum'; const dk = Math.round(adimSayi * adimMs / DK); if (dk < 60) return `Son mumdan ${dk} dk önce`; const sa = Math.floor(dk / 60), kdk = dk % 60; if (sa < 24) return `Son mumdan ${sa} sa${kdk ? ' ' + kdk + ' dk' : ''} önce`; const gn = Math.floor(sa / 24), ksa = sa % 24; return `Son mumdan ${gn} g${ksa ? ' ' + ksa + ' sa' : ''} önce`; };
+const virRenk = oran => { const s = LUT[Math.min(255, Math.round(60 + 195 * Math.pow(Math.max(0, Math.min(1, oran)), 0.7)))]; const lum = 0.299 * s[0] + 0.587 * s[1] + 0.114 * s[2]; return { bg: `rgb(${s[0]},${s[1]},${s[2]})`, fg: lum > 148 ? '#111622' : '#f4f7fc' }; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const p2 = n => String(n).padStart(2, '0'), tr = t => new Date(t + 3 * 3600e3), saat = t => { const d = tr(t); return p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes()); }, gun = t => { const d = tr(t); return p2(d.getUTCDate()) + '.' + p2(d.getUTCMonth() + 1); };
 const DK = 60e3;
 // oi: 500 kayıt. Görünen süreden önceki kayıtlar da hesaba girer; pencere açılmadan önce oluşmuş bantlar da görünür.
@@ -98,7 +128,7 @@ function loop() {
   }
   if (!D.m) yaz();
 }
-function sifirla() { gen++; D.k = D.oi = D.m = D.bars = D.G = null; D.err = ''; D.zoom = 1; D.bekle = Date.now(); for (const t of IS) { t.next = 0; t.err = ''; } ipucu(null); yaz(); ciz(); loop(); }
+function sifirla() { gen++; D.k = D.oi = D.m = D.bars = D.G = null; D.err = ''; D.zoom = 1; D.bekle = Date.now(); lastTipKey = ''; for (const t of IS) { t.next = 0; t.err = ''; } ipucuGizle(); yaz(); ciz(); loop(); }
 function setSym(s) { s = clean(s); if (!s || s === sym) return; sym = s; sifirla(); }
 function hesap() {
   if (!D.k || !D.oi) return; const c = SURE[A.sure];
@@ -151,16 +181,112 @@ function ciz() {
   g.forEach((b, i) => { const d = b[0] + 3 * 3600e3; if (d % (her * 3600e3) === 0 && (i + 0.5) * cw > 22 && (i + 0.5) * cw < W - 22) x.fillText(her >= 24 || d % 864e5 === 0 ? gun(b[0]) : saat(b[0]), (i + 0.5) * cw, Y + ALT / 2); });
   const yp = yOf(px); x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 1; x.setLineDash([4, 4]); x.beginPath(); x.moveTo(0, Math.round(yp) + 0.5); x.lineTo(W, Math.round(yp) + 0.5); x.stroke(); x.setLineDash([]);
   x.fillStyle = v('--tx'); x.fillRect(W, yp - 9, SAG, 18); x.fillStyle = v('--bg'); x.textAlign = 'left'; x.fillText(fmtPx(px), W + 7, yp);
-  D.G = { ...G, i0, W, Y, cw, px, g: G.g, bars: g }; ustCiz();
+  D.G = { ...G, i0, W, Y, cw, px, adimMs: c.adim, g: G.g, gU: G.gU, gD: G.gD, bars: g }; lastTipKey = ''; ustCiz();
+}
+let lastTipKey = '';
+function ipucuGizle() { lastTipKey = ''; const e = $('#ipucu'); e.style.display = 'none'; e.classList.remove('cg-card'); }
+function ipucuKonum(f) {
+  const e = $('#ipucu'), W = kutu.clientWidth, Hh = kutu.clientHeight, pad = 16;
+  const ew = e.offsetWidth, eh = e.offsetHeight;
+  let x = f.x + pad;
+  if (x + ew > W - 6) x = f.x - ew - pad;
+  let y = f.y + 14;
+  if (y + eh > Hh - 6) y = f.y - eh - 14;
+  e.style.left = Math.max(6, Math.min(W - ew - 6, x)) + 'px';
+  e.style.top = Math.max(6, Math.min(Hh - eh - 6, y)) + 'px';
+}
+function ipucuZenginHtml(d, G) {
+  const b = d.bar, degCls = d.mumDegisim >= 0 ? 'up' : 'dn';
+  const hdr = `<div class="cg-top"><span>${gun(b[0])} ${saat(b[0])}</span><span class="cg-cl">Kapanış ${fmtPx(b[4])} <span class="${degCls}">${fmtPct2(d.mumDegisim)}</span></span></div>`
+    + `<div class="cg-sub"><span>${fmtOnce(d.sonaUzakAdim, G.adimMs)} · ${c5(G.adimMs)}/sütun</span><span>Adım ${fmtAdim(d.adimP)}</span></div>`;
+
+  let mat = '<div class="cg-mat">';
+  for (const col of d.matris.sutunlar) {
+    mat += `<div class="cg-th${col === d.i ? ' cur' : ''}">${col != null ? saat(G.bars[col][0]) : ''}</div>`;
+  }
+  mat += '<div class="cg-th"></div>';
+  for (const row of d.matris.satirlar) {
+    for (const h of row.hucreler) {
+      const cur = row.merkezMi && h.col === d.i;
+      if (h.aktif) {
+        const rc = virRenk(h.oran);
+        mat += `<div class="cg-cell${cur ? ' cur' : ''}" style="background:${rc.bg};color:${rc.fg}">${fmtHuc(h.deger)}</div>`;
+      } else {
+        mat += `<div class="cg-cell${cur ? ' cur' : ''}">${h.col == null ? '' : '–'}</div>`;
+      }
+    }
+    const pCls = row.merkezMi ? 'cur' : (row.yon > 0 ? 'sh' : 'lo');
+    mat += `<div class="cg-pr ${pCls}">${fmtPx(row.p)}</div>`;
+  }
+  mat += '</div>';
+
+  const kSh = d.komsu.ust > 0 ? `<b class="dn">$${fmtHuc(d.komsu.ust)}</b>` : '—';
+  const kLo = d.komsu.alt > 0 ? `<b class="up">$${fmtHuc(d.komsu.alt)}</b>` : '—';
+  const sum = `<div class="cg-sum"><span>±3 satır: Short · Long</span><span>${kSh} · ${kLo}</span></div>`;
+
+  const mTop = d.merkez.toplam > 0 ? '$' + fmtHuc(d.merkez.toplam) : '—';
+  const mLo = d.merkez.alt > 0 ? '$' + fmtHuc(d.merkez.alt) : '—';
+  const mSh = d.merkez.ust > 0 ? '$' + fmtHuc(d.merkez.ust) : '—';
+  const supTxt = d.supurulen.toplam > 0 ? `${d.supurulen.yon > 0 ? '↑ ' : '↓ '}$${fmtHuc(d.supurulen.toplam)}` : '—';
+  const levLbl = d.kaldiracKapsam === 'komsu' ? 'Kaldıraç (±3 satır)' : 'Kaldıraç dağılımı';
+  const levHtml = d.kaldirac.length
+    ? `<div class="cg-lev">${d.kaldirac.map(k => `<span class="cg-chip">${k.x}x <i>%${Math.round(k.pay * 100)} · $${fmtHuc(k.usd)}</i></span>`).join('')}</div>`
+    : '—';
+
+  const kv = `<div class="cg-kv">`
+    + `<div class="cg-row"><span class="k">Tasfiye tutarı (tahmini)</span><span class="v">${mTop}</span></div>`
+    + `<div class="cg-row"><span class="k lo">Long tasfiyesi</span><span class="v">${mLo}</span></div>`
+    + `<div class="cg-row"><span class="k sh">Short tasfiyesi</span><span class="v">${mSh}</span></div>`
+    + `<div class="cg-row"><span class="k">Şimdiki fiyattan</span><span class="v ${d.uzakGuncel >= 0 ? 'up' : 'dn'}">${fmtPct2(d.uzakGuncel)}</span></div>`
+    + `<div class="cg-row"><span class="k">Kapanıştan buraya süpürülecek</span><span class="v">${supTxt}</span></div>`
+    + `<div class="cg-row"><span class="k">${levLbl}</span><span class="v">${levHtml}</span></div>`
+    + `</div>`;
+  return hdr + mat + sum + kv;
 }
 function ustCiz() {
-  const [x, w, h] = boy($('#ust')); x.clearRect(0, 0, w, h); const G = D.G, f = D.fare; if (!G || !f || f.x >= G.W || f.y >= G.Y) return ipucu(null);
-  const i = Math.min(G.n - 1, Math.floor(f.x / G.cw)), p = G.lo + (G.Y - f.y) / G.Y * (G.hi - G.lo), r = Math.min(G.satir - 1, Math.floor((p - G.lo) / G.adimP)), b = G.bars[i];
-  x.strokeStyle = 'rgba(255,255,255,.45)'; x.lineWidth = 1; x.beginPath(); x.moveTo(0, Math.round(f.y) + 0.5); x.lineTo(G.W, Math.round(f.y) + 0.5); x.moveTo(Math.round((i + 0.5) * G.cw) + 0.5, 0); x.lineTo(Math.round((i + 0.5) * G.cw) + 0.5, G.Y); x.stroke();
-  let u = 0; for (let k = Math.max(0, r - 1); k <= Math.min(G.satir - 1, r + 1); k++) u += G.g[k * G.n + i];
-  ipucu(f, `${gun(b[0])} ${saat(b[0])} · fiyat ${fmtPx(b[4])}`, `${fmtPx(p)} · şimdiki fiyata ${fmtPct(p / G.px - 1)}`, u > 0 ? `${p > b[4] ? 'Short' : 'Long'} tasfiyesi ~${fmtUsd(u)} (tahmini)` : 'Burada tahmini bant yok');
+  const [x, w, h] = boy($('#ust')); x.clearRect(0, 0, w, h); const G = D.G, f = D.fare; if (!G || !f || f.x >= G.W || f.y >= G.Y) return ipucuGizle();
+  const i = Math.max(0, Math.min(G.n - 1, Math.floor(f.x / G.cw)));
+  const p = G.lo + (G.Y - f.y) / G.Y * (G.hi - G.lo);
+  const r = Math.max(0, Math.min(G.satir - 1, Math.floor((p - G.lo) / G.adimP)));
+  const b = G.bars[i], xCol = Math.round((i + 0.5) * G.cw) + 0.5, yRow = Math.round(f.y) + 0.5;
+  // artı imleci
+  x.strokeStyle = 'rgba(255,255,255,.48)'; x.lineWidth = 1; x.setLineDash([3, 3]);
+  x.beginPath(); x.moveTo(0, yRow); x.lineTo(G.W, yRow); x.moveTo(xCol, 0); x.lineTo(xCol, G.Y); x.stroke();
+  x.setLineDash([]);
+  // sağ fiyat ekseni etiketi + alt zaman ekseni etiketi
+  x.font = FONT(); x.textBaseline = 'middle';
+  const py = Math.max(9, Math.min(G.Y - 9, f.y));
+  x.fillStyle = '#181d29'; x.fillRect(G.W, py - 9, SAG, 18);
+  x.strokeStyle = 'rgba(255,255,255,.35)'; x.strokeRect(G.W + 0.5, py - 8.5, SAG - 1, 17);
+  x.fillStyle = '#f4f7fc'; x.textAlign = 'left'; x.fillText(fmtPx(p), G.W + 6, py);
+  const tTxt = `${gun(b[0])} ${saat(b[0])}`, tw = Math.ceil(x.measureText(tTxt).width) + 12;
+  const tx = Math.max(tw / 2 + 2, Math.min(G.W - tw / 2 - 2, xCol));
+  x.fillStyle = '#181d29'; x.fillRect(Math.round(tx - tw / 2), G.Y + 2, tw, ALT - 4);
+  x.strokeStyle = 'rgba(255,255,255,.35)'; x.strokeRect(Math.round(tx - tw / 2) + 0.5, G.Y + 2.5, tw - 1, ALT - 5);
+  x.fillStyle = '#f4f7fc'; x.textAlign = 'center'; x.fillText(tTxt, tx, G.Y + ALT / 2);
+
+  // akıllı hibrit ipucu: bant/çizgi üzerinde veya ±3 satır komşuluğunda tam CoinGlass kartı, boş mor alanda sade 2 satır
+  const tipKey = `${i}:${r}:${A.esik}:${G.max}`;
+  const e = $('#ipucu');
+  if (tipKey !== lastTipKey) {
+    lastTipKey = tipKey;
+    const d = H.hucreDetay(D.m, G, G.bars, { i, r, pencere: 3, sutunYari: 2, esik: A.esik / 100 });
+    if (d && d.dolu) {
+      e.classList.add('cg-card');
+      e.innerHTML = ipucuZenginHtml(d, G);
+      e.dataset.mode = 'rich';
+    } else {
+      e.classList.remove('cg-card');
+      e.dataset.mode = 'plain';
+    }
+    e.style.display = 'block';
+  }
+  if (e.dataset.mode === 'plain') {
+    const deg = b[1] ? (b[4] / b[1] - 1) : 0;
+    e.innerHTML = `${esc(gun(b[0]))} ${esc(saat(b[0]))} · Kapanış <b>${esc(fmtPx(b[4]))}</b> <span class="${deg >= 0 ? 'up' : 'dn'}">${esc(fmtPct2(deg))}</span><br>${esc(fmtPx(p))} · şimdiki fiyata ${esc(fmtPct(p / G.px - 1))} · Burada tahmini bant yok`;
+  }
+  ipucuKonum(f);
 }
-function ipucu(f, ...s) { const e = $('#ipucu'); if (!f) { e.style.display = 'none'; return; } e.textContent = ''; s.forEach((t, i) => { if (i) e.append(document.createElement('br')); e.append(t); }); e.style.display = 'block'; const W = kutu.clientWidth, Hh = kutu.clientHeight; e.style.left = Math.max(4, f.x + 16 + e.offsetWidth > W ? f.x - e.offsetWidth - 12 : f.x + 16) + 'px'; e.style.top = Math.max(4, f.y + 14 + e.offsetHeight > Hh ? f.y - e.offsetHeight - 10 : f.y + 14) + 'px'; }
 $('#ust').addEventListener('pointermove', e => { const r = kutu.getBoundingClientRect(); D.fare = { x: e.clientX - r.left, y: e.clientY - r.top }; ustCiz(); });
 $('#ust').addEventListener('pointerleave', () => { D.fare = null; ustCiz(); });
 $('#ust').addEventListener('wheel', e => { e.preventDefault(); D.zoom = Math.min(12, Math.max(0.4, D.zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); ciz(); }, { passive: false });

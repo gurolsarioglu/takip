@@ -31,4 +31,43 @@ t('15 dk mumlar 30 dk’ya doğru toplanır; yarım ilk mum atılır', () => {
   assert.deepEqual(x, [[S, 1, 5, 0.5, 2.5, 3]]);
 });
 t('coin türüne göre varsayılan kaldıraç', () => { assert.deepEqual(H.varsayilan('SKYAIUSDT'), [10, 15, 20]); assert.deepEqual(H.varsayilan('BTCUSDC'), [10, 25, 50, 100]); });
+t('ızgara gU (short) ve gD (long) ayrı tutar; g = gU + gD', () => {
+  const b = duz(5), m = H.hesapla({ bars: b, oi: oi([1000, 1000, 1100, 1100, 1100, 1100]), adim: A, kaldirac: [20] });
+  const G = H.izgara(m, { i0: 0, n: 5, lo: 90, hi: 110, satir: 20 });
+  const rShort = 15, rLong = 5; // p=105 → row 15, p=95 → row 5
+  assert.ok(Math.abs(G.gU[rShort * 5 + 2] - 10000) < 1e-4);
+  assert.equal(G.gD[rShort * 5 + 2], 0);
+  assert.ok(Math.abs(G.gD[rLong * 5 + 2] - 10000) < 1e-4);
+  assert.equal(G.gU[rLong * 5 + 2], 0);
+  for (let k = 0; k < G.g.length; k++) assert.ok(Math.abs(G.g[k] - (G.gU[k] + G.gD[k])) < 1e-3);
+});
+t('hucreDetay: bant üzerinde dolu=true, ±3 matris, süpürülen toplam ve kaldıraç payları doğru', () => {
+  const b = duz(6), m = H.hesapla({ bars: b, oi: oi([1000, 1000, 1200, 1200, 1200, 1200, 1200]), adim: A, kaldirac: [10, 20] });
+  const G = H.izgara(m, { i0: 0, n: 6, lo: 85, hi: 115, satir: 30 }); // adimP = 1, p=95 -> row 10 (20x), p=90 -> row 5 (10x)
+  const d = H.hucreDetay(m, G, b, { i: 3, r: 5, pencere: 3, sutunYari: 2, esik: 0 });
+  assert.equal(d.dolu, true);
+  assert.equal(d.matris.sutunlar.length, 5);
+  assert.equal(d.matris.satirlar.length, 7);
+  assert.ok(d.merkez.alt > 0 && d.merkez.ust === 0);
+  // 100'den 90'a inerken hem 95'teki (20x) hem 90'daki (10x) long tasfiyeleri süpürülür = toplam 20000
+  assert.equal(d.supurulen.yon, -1);
+  assert.ok(Math.abs(d.supurulen.toplam - 20000) < 1);
+  assert.equal(d.kaldiracKapsam, 'hucre');
+  assert.equal(d.kaldirac.length, 1);
+  assert.equal(d.kaldirac[0].x, 10);
+  assert.ok(Math.abs(d.kaldirac[0].pay - 1) < 1e-6);
+});
+t('hucreDetay: boş alanda dolu=false, komşu satırda dolu=true ve kaldıraç komşudan gelir', () => {
+  const b = duz(6), m = H.hesapla({ bars: b, oi: oi([1000, 1000, 1200, 1200, 1200, 1200, 1200]), adim: A, kaldirac: [20] });
+  const G = H.izgara(m, { i0: 0, n: 6, lo: 80, hi: 120, satir: 40 }); // p=95 -> row 15, p=105 -> row 25
+  const bos = H.hucreDetay(m, G, b, { i: 3, r: 2, pencere: 3, sutunYari: 2, esik: 0 });
+  assert.equal(bos.dolu, false);
+  assert.equal(bos.kaldirac.length, 0);
+  const komsu = H.hucreDetay(m, G, b, { i: 3, r: 17, pencere: 3, sutunYari: 2, esik: 0 }); // row 15 is within ±3 of 17
+  assert.equal(komsu.dolu, true);
+  assert.equal(komsu.merkez.toplam, 0);
+  assert.ok(komsu.komsu.alt > 0);
+  assert.equal(komsu.kaldiracKapsam, 'komsu');
+  assert.equal(komsu.kaldirac[0].x, 20);
+});
 console.log(`HEPSİ TAMAM (${n})`);

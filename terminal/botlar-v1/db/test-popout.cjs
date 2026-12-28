@@ -25,12 +25,19 @@ test('buildPanelSpec: sinyal ve kart için mutlak aynı-köken URL üretir (abou
   assert.equal(v.key, 'veri');
   assert.equal(v.kind, 'veri');
   assert.equal(v.url, 'http://localhost:3200/veri.html?s=POWERUSDT');
+
+  const is = D.buildPanelSpec('isi', { sym: 'homeusdt' }, 'http://localhost:3200');
+  assert.equal(is.key, 'isi');
+  assert.equal(is.kind, 'isi');
+  assert.equal(is.title, 'Tasfiye haritası');
+  assert.equal(is.url, 'http://localhost:3200/isi.html?s=HOMEUSDT');
 });
 
 test('buildPanelSpec: geçersiz veya boş bot/sembol → null döner', () => {
   assert.equal(D.buildPanelSpec('sinyal', { bot: '' }), null);
   assert.equal(D.buildPanelSpec('kart', { sym: 'A' }), null);
   assert.equal(D.buildPanelSpec('veri', { sym: '!' }), null);
+  assert.equal(D.buildPanelSpec('isi', { sym: 'X' }), null);
   assert.equal(D.buildPanelSpec('bilinmeyen', { bot: 'm1' }), null);
 });
 

@@ -47,6 +47,18 @@
         h: 760,
       };
     }
+    if (kind === 'isi') {
+      if (cleanSym.length < 2) return null;
+      return {
+        key: 'isi',
+        kind: 'isi',
+        title: 'Tasfiye haritası',
+        url: `${base}/isi.html?s=${encodeURIComponent(cleanSym)}`,
+        fallbackName: 'botlar-isi',
+        w: 1180,
+        h: 760,
+      };
+    }
     if (kind === 'egitim') {
       const cleanFile = String(file || '').trim();
       if (!cleanFile || cleanFile.includes('/') || cleanFile.includes('\\') || cleanFile.includes('\0') || cleanFile === '.' || cleanFile === '..') return null;
@@ -115,6 +127,7 @@
         .pip-host[data-count="1"] { overflow: hidden; }
         .pip-col { position: relative; flex: 1 1 360px; min-width: 260px; height: 100%; display: flex; flex-direction: column; border-right: 1px solid #242830; }
         .pip-col[data-kind="veri"] { flex: 2 1 560px; min-width: 260px; }
+        .pip-col[data-kind="isi"] { flex: 2 1 620px; min-width: 340px; }
         .pip-col[data-kind="egitim"] { flex: 2 1 560px; min-width: 300px; }
         .pip-host[data-count="1"] .pip-col { flex: 1 1 100%; min-width: 0; }
         .pip-col:last-child { border-right: 0; }
@@ -138,8 +151,9 @@
         const w = win.innerWidth, h = win.innerHeight;
         if (w >= 260 && h >= 240) {
           const onlyVeri = panels.size === 1 && panels.has('veri');
+          const onlyIsi = panels.size === 1 && panels.has('isi');
           const onlyEgitim = panels.size === 1 && panels.has('egitim');
-          store.set(onlyVeri ? 'pipVeriSize' : onlyEgitim ? 'pipEgitimSize' : 'pipSize', { w, h });
+          store.set(onlyVeri ? 'pipVeriSize' : onlyIsi ? 'pipIsiSize' : onlyEgitim ? 'pipEgitimSize' : 'pipSize', { w, h });
         }
       };
       win.addEventListener('resize', saveSize);
@@ -196,9 +210,9 @@
       // İkinci veya üçüncü panel eklendiyse pencereyi yan yana sığacak şekilde genişletmeyi dene
       if (panels.size > 1) {
         try {
-          const hasVeri = panels.has('veri');
-          const targetW = clamp(hasVeri ? 740 + (panels.size - 1) * 380 : panels.size * 390, 420, 1720);
-          if (pipWin.outerWidth < targetW) pipWin.resizeTo(targetW, Math.max(pipWin.outerHeight, hasVeri ? 700 : pipWin.outerHeight));
+          const hasWide = panels.has('veri') || panels.has('isi');
+          const targetW = clamp(hasWide ? 740 + (panels.size - 1) * 380 : panels.size * 390, 420, 1720);
+          if (pipWin.outerWidth < targetW) pipWin.resizeTo(targetW, Math.max(pipWin.outerHeight, hasWide ? 700 : pipWin.outerHeight));
         } catch { }
       }
       try { pipWin.focus(); } catch { }
@@ -226,9 +240,9 @@
         return pipWin;
       }
 
-      const sizeKey = spec.kind === 'veri' ? 'pipVeriSize' : spec.kind === 'egitim' ? 'pipEgitimSize' : 'pipSize';
+      const sizeKey = spec.kind === 'veri' ? 'pipVeriSize' : spec.kind === 'isi' ? 'pipIsiSize' : spec.kind === 'egitim' ? 'pipEgitimSize' : 'pipSize';
       const saved = store && typeof store.get === 'function' ? store.get(sizeKey, null) : null;
-      const maxW = spec.kind === 'veri' || spec.kind === 'egitim' ? 1920 : 1440;
+      const maxW = spec.kind === 'veri' || spec.kind === 'isi' || spec.kind === 'egitim' ? 1920 : 1440;
       const width = saved && Number.isFinite(saved.w) ? clamp(Math.round(saved.w), 280, maxW) : spec.w;
       const height = saved && Number.isFinite(saved.h) ? clamp(Math.round(saved.h), 260, 1200) : spec.h;
 
