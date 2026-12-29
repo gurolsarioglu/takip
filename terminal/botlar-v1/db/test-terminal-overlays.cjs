@@ -3,7 +3,7 @@
 // Çalıştır: node db/test-terminal-overlays.cjs
 const assert = require('node:assert/strict');
 const { nwRepaint } = require('../lib/ind.cjs');
-const { registry } = require('../web/public/terminal-indicators.js');
+const { registry, computeTillsonT3, normalizeT3Style, T3_DEFAULTS } = require('../web/public/terminal-indicators.js');
 
 let pass = 0, fail = 0;
 function test(name, fn) {
@@ -286,6 +286,60 @@ test('mflow: sıfır/eksik hacimli mumlarda çökmeden NaN ve 0 döner', () => {
   const mf = s.get('mflow');
   assert.ok(Number.isNaN(mf.buyPct[0]) && mf.div[0] === 0);
   assert.ok(Number.isNaN(mf.buyPct[1]) && mf.div[1] === 0);
+});
+
+test('t3: Tillson T3 (Kıvanç 8 / 0.7, hlcc4) ısınma, eğim yönü ve dönüş işaretlerini doğru üretir', () => {
+  const rows = [];
+  for (let i = 0; i < 160; i++) {
+    // 0..89 yükseliş, 90..159 düşüş
+    const c = i < 90 ? 100 + i * 0.8 : 172 - (i - 89) * 1.1;
+    rows.push([1700000000000 + i * 3600e3, c - 0.3, c + 0.6, c - 0.6, c, 1000, 500]);
+  }
+  const s = registry.createSession();
+  s.setCandles(rows, '1h');
+  const t3 = s.get('t3');
+  assert.ok(t3 && t3.t3 && t3.dir && t3.marks);
+  assert.equal(t3.t3.length, rows.length);
+  // 6 kademeli EMA(8): ısınma 6*(8-1) = 42 → 41. bar NaN, 42. bar ilk dolu değer
+  assert.ok(Number.isNaN(t3.t3[41]), '41. bar ısınma NaN');
+  assert.ok(Number.isFinite(t3.t3[42]), '42. bar ilk dolu T3');
+  assert.equal(t3.dir[80], 1, 'yükselişte yeşil (+1)');
+  assert.equal(t3.dir[155], -1, 'düşüşte kırmızı (-1)');
+  let flipsDown = 0;
+  for (let i = 85; i < 130; i++) if (t3.marks[i] === -1) flipsDown++;
+  assert.equal(flipsDown, 1, 'tepe dönüşünde tam 1 kırmızı işaret (-1)');
+});
+
+test('t3: sabit hlcc4 fiyatta tam aynı değer ve yatay yön (0) döner', () => {
+  // H=60, L=40, C=50 → hlcc4 = (60+40+100)/4 = 50
+  const rows = Array.from({ length: 80 }, (_, i) => [1700000000000 + i * 3600e3, 50, 60, 40, 50, 100, 50]);
+  const r = computeTillsonT3(rows, { length: 8, vFactor: 0.7, fibo: true });
+  assert.ok(Math.abs(r.t3[79] - 50) < 1e-10, `T3=50 olmalı, gelen ${r.t3[79]}`);
+  assert.equal(r.dir[79], 0, 'yatayda dir=0');
+  assert.ok(r.fibo && Math.abs(r.fibo[79] - 50) < 1e-10, 'Fibo çizgisi de sabit fiyatta 50');
+  assert.equal(r.fiboDir[79], 0);
+});
+
+test('t3: Fibo çizgisi (5 / 0.618) ana T3 (8 / 0.7) çizgisinden daha hızlı tepki verir ve ayar sınırları korunur', () => {
+  const rows = Array.from({ length: 100 }, (_, i) => {
+    const c = i < 70 ? 100 : 100 + (i - 69) * 2;
+    return [1700000000000 + i * 3600e3, c, c + 0.5, c - 0.5, c, 1000, 500];
+  });
+  const r = computeTillsonT3(rows, { length: 8, vFactor: 0.7, fibo: true });
+  assert.ok(r.fibo[76] > r.t3[76], 'hızlı Fibo (5/0.618) yükseliş başında ana T3 üstünde olmalı');
+  const st = normalizeT3Style({ length: 999, vFactor: 0.01, width: 10, colorUp: 'bad', colorDn: '#112233', fibo: true, marks: true });
+  assert.equal(st.length, 50);
+  assert.equal(st.vFactor, 0.1);
+  assert.equal(st.width, 4);
+  assert.equal(st.colorUp, T3_DEFAULTS.colorUp);
+  assert.equal(st.colorDn, '#112233');
+  assert.equal(st.fibo, true);
+  assert.equal(st.marks, true);
+});
+
+test('t3: 2 mumdan az veride çökmeden NaN döner', () => {
+  const r = computeTillsonT3([[1000, 10, 11, 9, 10, 100, 50]], T3_DEFAULTS);
+  assert.ok(r && r.t3.length === 1 && Number.isNaN(r.t3[0]));
 });
 
 console.log(`\n${pass} geçti, ${fail} kaldı`);

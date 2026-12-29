@@ -138,6 +138,34 @@
     <button type="button" id="pivReset">Sıfırla</button>
   </div>
 </div>
+<div class="piv-modal" id="t3Modal" role="dialog" aria-label="Tillson T3 ayarları">
+  <h3>Tillson T3 (Kıvanç) <button type="button" id="t3Close" style="border:0;background:none;color:var(--mut);padding:0 4px">×</button></h3>
+  <div class="t3-num-grid">
+    <label class="piv-c"><span>Uzunluk</span><input type="number" id="t3Len" min="2" max="50" step="1"></label>
+    <label class="piv-c"><span>Hacim F.</span><input type="number" id="t3Vf" min="0.1" max="1.5" step="0.05"></label>
+  </div>
+  <div class="piv-grid">
+    <label class="piv-c"><span>Yükseliş (T3 ↑)</span><input type="color" id="t3ColUp"></label>
+    <label class="piv-c"><span>Düşüş (T3 ↓)</span><input type="color" id="t3ColDn"></label>
+  </div>
+  <div class="piv-row">
+    <span class="piv-lbl">Kalınlık</span>
+    <div class="piv-btns" id="t3Widths">
+      <button type="button" data-t3w="1.5">1.5</button>
+      <button type="button" data-t3w="2">2px</button>
+      <button type="button" data-t3w="2.5">2.5</button>
+      <button type="button" data-t3w="3">3px</button>
+      <button type="button" data-t3w="3.5">3.5</button>
+    </div>
+  </div>
+  <label class="piv-chk"><input type="checkbox" id="t3Fibo"> T3 Fibo çizgisi (5 / 0.618)</label>
+  <label class="piv-chk"><input type="checkbox" id="t3Marks"> Yön değişimi işareti (▲ / ▼)</label>
+  <div class="piv-pre">
+    <button type="button" data-t3pre="kivanc">Kıvanç (8/0.7)</button>
+    <button type="button" data-t3pre="fast">Hızlı (5/0.618)</button>
+    <button type="button" id="t3Reset">Sıfırla</button>
+  </div>
+</div>
 <script src="/indicator-engine.js"></script>
 <script src="/terminal-indicators.js"></script>
 <script src="/workspace.js"></script>
@@ -512,6 +540,7 @@ class Chart {
     const MF = K && T0.mflow ? this.indicators.get('mflow') : null;
     const NW = K && T0.nw ? this.indicators.get('nw') : null;
     const MV = K && T0.mavw ? this.indicators.get('mavw') : null;
+    const T3 = K && T0.t3 ? getT3Data(this) : null;
     const LRC = K && T0.lrc ? this.indicators.get('lrc') : null;
     const PM = K && T0.pmax ? this.indicators.get('pmax') : null;
     let lo = Infinity, hi = -Infinity, vmax = 0;
@@ -522,6 +551,7 @@ class Chart {
         if (HA) { if (HA.low[i] < lo) lo = HA.low[i]; if (HA.high[i] > hi) hi = HA.high[i]; }
         if (NW) { if (isN(NW.lower[i]) && NW.lower[i] < lo) lo = NW.lower[i]; if (isN(NW.upper[i]) && NW.upper[i] > hi) hi = NW.upper[i]; }
         if (MV && isN(MV.mavw[i])) { if (MV.mavw[i] < lo) lo = MV.mavw[i]; if (MV.mavw[i] > hi) hi = MV.mavw[i]; }
+        if (T3) { if (isN(T3.t3[i])) { if (T3.t3[i] < lo) lo = T3.t3[i]; if (T3.t3[i] > hi) hi = T3.t3[i]; } if (T3.fibo && isN(T3.fibo[i])) { if (T3.fibo[i] < lo) lo = T3.fibo[i]; if (T3.fibo[i] > hi) hi = T3.fibo[i]; } }
         if (PM) { if (isN(PM.pmax[i])) { if (PM.pmax[i] < lo) lo = PM.pmax[i]; if (PM.pmax[i] > hi) hi = PM.pmax[i]; } if (isN(PM.mavg[i])) { if (PM.mavg[i] < lo) lo = PM.mavg[i]; if (PM.mavg[i] > hi) hi = PM.mavg[i]; } }
       }
       else { if (r[2] != null) { if (r[2] < lo) lo = r[2]; if (r[2] > hi) hi = r[2]; } if (r[3] > vmax) vmax = r[3]; }
@@ -707,6 +737,29 @@ class Chart {
       }
       c.lineWidth = 1; c.restore();
     }
+    // Tillson T3 (Kıvanç Özbilgiç — hlcc4, 6×EMA, dinamik yön rengi + opsiyonel Fibo 5/0.618)
+    if (T3) {
+      c.save(); c.beginPath(); c.rect(0, 0, plotW, bot1 + 3); c.clip();
+      c.lineJoin = 'round'; c.lineCap = 'round';
+      if (T3.fibo) {
+        c.lineWidth = Math.max(1.2, T3CFG.width - 0.8); c.setLineDash([4, 3]);
+        for (let i = Math.max(1, j0); i < j1; i++) {
+          const v0 = T3.fibo[i - 1], v1 = T3.fibo[i];
+          if (!isN(v0) || !isN(v1)) continue;
+          c.strokeStyle = T3.fiboDir[i] > 0 ? '#38bdf8' : T3.fiboDir[i] < 0 ? '#f97316' : '#facc15';
+          c.beginPath(); c.moveTo(X(i - 1), Y(v0)); c.lineTo(X(i), Y(v1)); c.stroke();
+        }
+        c.setLineDash([]);
+      }
+      c.lineWidth = T3CFG.width;
+      for (let i = Math.max(1, j0); i < j1; i++) {
+        const v0 = T3.t3[i - 1], v1 = T3.t3[i];
+        if (!isN(v0) || !isN(v1)) continue;
+        c.strokeStyle = T3.dir[i] > 0 ? T3CFG.colorUp : T3.dir[i] < 0 ? T3CFG.colorDn : '#facc15';
+        c.beginPath(); c.moveTo(X(i - 1), Y(v0)); c.lineTo(X(i), Y(v1)); c.stroke();
+      }
+      c.lineWidth = 1; c.restore();
+    }
     // PMax (EMA 10 / ATR 10 × 3): MAvg mavi (#0ea5e9) + PMax kırmızı (#f23645)
     if (PM) {
       c.save(); c.beginPath(); c.rect(0, 0, plotW, bot1 + 3); c.clip();
@@ -751,6 +804,17 @@ class Chart {
       else { c.moveTo(x, y + 4); c.lineTo(x - 4.5, y - 4); c.lineTo(x + 4.5, y - 4); }
       c.closePath(); c.fill();
       this.hits.push({ x, y, items: [{ dir: up ? 'up' : 'down', name: 'Nadaraya-Watson', strategy: up ? 'Alt bant taşması (▲)' : 'Üst bant taşması (▼)', t }] });
+    }
+    // Tillson T3 yön değişimi işaretleri (opsiyonel: ayar penceresinden açılır)
+    if (T3 && T3CFG.marks) for (let i = i0; i < i1; i++) {
+      const m = T3.marks[i]; if (!m) continue;
+      const x = X(i), t = d[i][0], up = m > 0, y = slot(i, up, 11);
+      c.fillStyle = up ? T3CFG.colorUp : T3CFG.colorDn;
+      c.beginPath();
+      if (up) { c.moveTo(x, y - 4); c.lineTo(x - 4.5, y + 4); c.lineTo(x + 4.5, y + 4); }
+      else { c.moveTo(x, y + 4); c.lineTo(x - 4.5, y - 4); c.lineTo(x + 4.5, y - 4); }
+      c.closePath(); c.fill();
+      this.hits.push({ x, y, items: [{ dir: up ? 'up' : 'down', name: `Tillson T3 (${T3.length}/${T3.vFactor})`, strategy: up ? 'Yükseliş dönüşü (▲)' : 'Düşüş dönüşü (▼)', t }] });
     }
     // PMax BUY / SELL kesişim etiketleri
     if (PM) for (let i = i0; i < i1; i++) {
@@ -918,7 +982,7 @@ class Chart {
     if (L < -2 && this.oldDone && K) this.text('daha eski veri yok', Math.max(4, X(0) - barW / 2 - 4), (top1 + bot1) / 2, COL.mut, 'right');
     // başlık okuması
     const r = d[hov >= 0 ? hov : n - 1];
-    if (K) { const ch = r[1] ? (r[4] / r[1] - 1) * 100 : null; const bi = hov >= 0 ? hov : n - 1; this.info(`${HA ? '<span class="ha-badge" title="Görsel Heikin-Ashi mumları · Göstergeler ve bot sinyalleri gerçek mumdan hesaplanır">HA</span> ' : ''}<span>${fmtT(r[0], this.iv, true)}</span> A <b>${fmtPx(r[1])}</b> Y <b>${fmtPx(r[2])}</b> D <b>${fmtPx(r[3])}</b> K <b>${fmtPx(r[4])}</b> <span class="${pcls(ch)}">${fmtPct(ch)}</span> H <b>$${fmtBig(r[5])}</b>${(() => { let extra = ''; if (MF && isN(MF.buyPct[bi])) { const bp = MF.buyPct[bi], dl = MF.delta[bi], vr = MF.volRatio[bi], dv = MF.div[bi]; const fc = dl >= 0 ? 'var(--up)' : 'var(--dn)'; const sgn = dl >= 0 ? '+' : '−'; extra += ` <span style="color:${fc}">Alış %${bp.toFixed(0)} Δ${sgn}$${fmtBig(Math.abs(dl))}${isN(vr) && vr >= 2 ? ' ' + vr.toFixed(1) + '×' : ''}</span>`; if (dv === 2) extra += ' <span style="color:#fbbf24;font-weight:700">⚡Gizli Alım</span>'; else if (dv === -2) extra += ' <span style="color:#fbbf24;font-weight:700">⚡Gizli Satış</span>'; } const dm = this.tc && this.tc.dema ? this.indicators.get('dema') : null, v = dm && dm.dema[bi]; if (isN(v)) extra += ` <span style="color:#facc15">DEMA ${fmtPx(v)}</span>`; const nw = this.tc && this.tc.nw ? this.indicators.get('nw') : null; if (nw && isN(nw.upper[bi]) && isN(nw.lower[bi])) extra += ` <span style="color:#089981">NW ${fmtPx(nw.upper[bi])}</span><span style="color:var(--mut)">/</span><span style="color:#f23645">${fmtPx(nw.lower[bi])}</span>`; const mv = this.tc && this.tc.mavw ? this.indicators.get('mavw') : null; if (mv && isN(mv.mavw[bi])) { const mc = mv.dir[bi] > 0 ? '#2196f3' : mv.dir[bi] < 0 ? '#f23645' : '#ffeb3b'; extra += ` <span style="color:${mc}">MAVW ${fmtPx(mv.mavw[bi])}</span>`; } const lrc = this.tc && this.tc.lrc ? this.indicators.get('lrc') : null; if (lrc && lrc.valid) extra += ` <span style="color:#60a5fa">LRC R:${lrc.pearsonR.toFixed(2)}</span>`; const pm = this.tc && this.tc.pmax ? this.indicators.get('pmax') : null; if (pm && isN(pm.pmax[bi])) { const pc = pm.dir[bi] > 0 ? '#089981' : '#f23645'; extra += ` <span style="color:${pc}">PMax ${fmtPx(pm.pmax[bi])}</span>`; if (isN(pm.mavg[bi])) extra += `<span style="color:var(--mut)">/</span><span style="color:#0ea5e9">${fmtPx(pm.mavg[bi])}</span>`; } return extra; })()}`); }
+    if (K) { const ch = r[1] ? (r[4] / r[1] - 1) * 100 : null; const bi = hov >= 0 ? hov : n - 1; this.info(`${HA ? '<span class="ha-badge" title="Görsel Heikin-Ashi mumları · Göstergeler ve bot sinyalleri gerçek mumdan hesaplanır">HA</span> ' : ''}<span>${fmtT(r[0], this.iv, true)}</span> A <b>${fmtPx(r[1])}</b> Y <b>${fmtPx(r[2])}</b> D <b>${fmtPx(r[3])}</b> K <b>${fmtPx(r[4])}</b> <span class="${pcls(ch)}">${fmtPct(ch)}</span> H <b>$${fmtBig(r[5])}</b>${(() => { let extra = ''; if (MF && isN(MF.buyPct[bi])) { const bp = MF.buyPct[bi], dl = MF.delta[bi], vr = MF.volRatio[bi], dv = MF.div[bi]; const fc = dl >= 0 ? 'var(--up)' : 'var(--dn)'; const sgn = dl >= 0 ? '+' : '−'; extra += ` <span style="color:${fc}">Alış %${bp.toFixed(0)} Δ${sgn}$${fmtBig(Math.abs(dl))}${isN(vr) && vr >= 2 ? ' ' + vr.toFixed(1) + '×' : ''}</span>`; if (dv === 2) extra += ' <span style="color:#fbbf24;font-weight:700">⚡Gizli Alım</span>'; else if (dv === -2) extra += ' <span style="color:#fbbf24;font-weight:700">⚡Gizli Satış</span>'; } const dm = this.tc && this.tc.dema ? this.indicators.get('dema') : null, v = dm && dm.dema[bi]; if (isN(v)) extra += ` <span style="color:#facc15">DEMA ${fmtPx(v)}</span>`; const nw = this.tc && this.tc.nw ? this.indicators.get('nw') : null; if (nw && isN(nw.upper[bi]) && isN(nw.lower[bi])) extra += ` <span style="color:#089981">NW ${fmtPx(nw.upper[bi])}</span><span style="color:var(--mut)">/</span><span style="color:#f23645">${fmtPx(nw.lower[bi])}</span>`; const mv = this.tc && this.tc.mavw ? this.indicators.get('mavw') : null; if (mv && isN(mv.mavw[bi])) { const mc = mv.dir[bi] > 0 ? '#2196f3' : mv.dir[bi] < 0 ? '#f23645' : '#ffeb3b'; extra += ` <span style="color:${mc}">MAVW ${fmtPx(mv.mavw[bi])}</span>`; } if (T3 && isN(T3.t3[bi])) { const tc3 = T3.dir[bi] > 0 ? T3CFG.colorUp : T3.dir[bi] < 0 ? T3CFG.colorDn : '#facc15'; extra += ` <span style="color:${tc3}">T3 ${fmtPx(T3.t3[bi])}</span>`; if (T3.fibo && isN(T3.fibo[bi])) { const fc3 = T3.fiboDir[bi] > 0 ? '#38bdf8' : T3.fiboDir[bi] < 0 ? '#f97316' : '#facc15'; extra += `<span style="color:var(--mut)">/</span><span style="color:${fc3}">${fmtPx(T3.fibo[bi])}</span>`; } } const lrc = this.tc && this.tc.lrc ? this.indicators.get('lrc') : null; if (lrc && lrc.valid) extra += ` <span style="color:#60a5fa">LRC R:${lrc.pearsonR.toFixed(2)}</span>`; const pm = this.tc && this.tc.pmax ? this.indicators.get('pmax') : null; if (pm && isN(pm.pmax[bi])) { const pc = pm.dir[bi] > 0 ? '#089981' : '#f23645'; extra += ` <span style="color:${pc}">PMax ${fmtPx(pm.pmax[bi])}</span>`; if (isN(pm.mavg[bi])) extra += `<span style="color:var(--mut)">/</span><span style="color:#0ea5e9">${fmtPx(pm.mavg[bi])}</span>`; } return extra; })()}`); }
     else this.info(`<span>${fmtT(r[0], this.iv, true)}</span> OI <b>$${fmtBig(r[2])}</b> · <b>${fmtBig(r[1])}</b> adet · hacim <b>$${fmtBig(r[3])}</b>`);
   }
   timeTicks(i0, i1, barW) {
@@ -942,7 +1006,7 @@ class Chart {
 
 // ---------- Uygulama durumu ----------
 const S = { flow: [], flowSince: 0, big: [], liqC: [], gliq: null, oiHist: [], tapeAt: 0, uiS: null, markAt: 0, es: null, liveAt: 0, livePx: null, liveDir: 0, uiT: null, uni: null, uniErr: '', mode: store.get('mode', 'all') === 'mine' ? 'mine' : 'all', radar: null, filt: '', dlOnly: false, shown: [], sym: null, list: [], listErr: '', listOk: false, tick: null, tickErr: '', coin: null, coinErr: '', gen: 0, oiGen: 0,
-  tfs: store.get('tfs', LAYOUTS.kisa.slice()), oiP: store.get('oiP', '5m'), panes: Object.assign({ vol: true, hdr: true, rail: true, oip: true, cvd: true, me: false, fr: false, oi: false, tp: false }, Object.fromEntries([...INDICATOR_PANELS].map(([id, panel]) => [id, panel.enabled])), store.get('ind', true) === false ? { rsi: false, srsi: false, wt: false } : {}, store.get('panes', {})), son: null, frIv: null, ob: null, tc: Object.assign({ ha: false, mflow: false, bs: true, tp: false, mx: true, dv: true, rib: false, rb: false, sr: true, piv: false, liq: true, big: true }, store.get('tc', {})), sigOn: store.get('sig', true), sigM1: store.get('m1', false),
+  tfs: store.get('tfs', LAYOUTS.kisa.slice()), oiP: store.get('oiP', '5m'), panes: Object.assign({ vol: true, hdr: true, rail: true, oip: true, cvd: true, me: false, fr: false, oi: false, tp: false }, Object.fromEntries([...INDICATOR_PANELS].map(([id, panel]) => [id, panel.enabled])), store.get('ind', true) === false ? { rsi: false, srsi: false, wt: false } : {}, store.get('panes', {})), son: null, frIv: null, ob: null, tc: Object.assign({ ha: false, mflow: false, t3: false, bs: true, tp: false, mx: true, dv: true, rib: false, rb: false, sr: true, piv: false, liq: true, big: true }, store.get('tc', {})), sigOn: store.get('sig', true), sigM1: store.get('m1', false),
   cols: (store.get('cols', null) || ['px', 'chg', 'b5', 'fr']).filter(k => ['px', 'chg', 'vol', 'm5', 'b5', 'v5', 'fr', 'lq'].includes(k)), zt: null, sort: { k: null, dir: 1 }, pauseUntil: 0, bots: {}, sigs: [], stamp: null, max: -1, oiRows: [] };
 if (!Array.isArray(S.tfs) || S.tfs.length !== 4 || !S.tfs.every(t => TFS.includes(t))) S.tfs = LAYOUTS.kisa.slice();
 if (!PERIODS.includes(S.oiP)) S.oiP = '5m';
@@ -1247,11 +1311,27 @@ function bindMenu(button, menu, others) {   // others: aynı anda açık kalmama
   document.addEventListener('click', () => show(false));
   b.parentElement.addEventListener('keydown', e => { if (e.key === 'Escape' && m.classList.contains('open')) { show(false); b.focus(); } });
 }
-const TCDEF = [['ha', 'Heikin-Ashi', 'görsel mum · sinyaller gerçek'], ['mflow', 'Mum İçi Akış', '≥2× ters akış · sarı dolgu'], ['dema', 'DEMA 9', 'kalın sarı çizgi'], ['nw', 'Nadaraya-Watson', 'LuxAlgo (8, 3) bant + ▼▲'], ['mavw', 'MavilimW', 'WMA (3, 5) mavi/kırmızı trend'], ['lrc', 'Lin Reg Channel', '100 mum ±2σ + Pearson R'], ['pmax', 'PMax', 'EMA(10) · ATR(10×3) + BUY/SELL'], ['bs', 'Buy / Sell', 'TC Range Filter'], ['tp', 'TP / SL çizgileri', 'son Buy/Sell: SL %1, TP %1-2-3'], ['mx', 'Mild X', 'WT(9,12,4) ±53'], ['dv', 'Uyumsuzluk ▲▼', 'WT fraktal'], ['rib', 'Ribbon', 'SMA 5 / 8'], ['rb', 'Reversal Bands', '±3-6 adım'], ['sr', 'S/R bölgeleri', 'pivot 10'], ['piv', 'Pivots (Traditional)', 'Auto · P, R1–R5, S1–S5'], ['liq', 'Tasfiyeler 💥', 'likidasyon baloncukları'], ['big', 'Balina İşlemleri 🐋', 'büyük piyasa alım/satım']];
+let T3CFG = globalThis.TerminalIndicators?.normalizeT3Style ? globalThis.TerminalIndicators.normalizeT3Style(store.get('t3Style', null)) : { length: 8, vFactor: 0.7, width: 2.5, colorUp: '#22c55e', colorDn: '#f23645', fibo: false, marks: false };
+function getT3Data(ch) {
+  const TI = globalThis.TerminalIndicators;
+  if (!TI || typeof TI.computeTillsonT3 !== 'function' || !ch || !ch.data || !ch.data.length) return null;
+  const d = ch.data, last = d[d.length - 1];
+  const key = `${d.length}|${d[0][0]}|${last[0]}|${last[2]}|${last[3]}|${last[4]}|${T3CFG.length}|${T3CFG.vFactor}|${T3CFG.fibo ? 1 : 0}`;
+  if (ch._t3Key === key && ch._t3Val) return ch._t3Val;
+  ch._t3Key = key;
+  ch._t3Val = TI.computeTillsonT3(d, T3CFG);
+  return ch._t3Val;
+}
+const TCDEF = [['ha', 'Heikin-Ashi', 'görsel mum · sinyaller gerçek'], ['mflow', 'Mum İçi Akış', '≥2× ters akış · sarı dolgu'], ['dema', 'DEMA 9', 'kalın sarı çizgi'], ['nw', 'Nadaraya-Watson', 'LuxAlgo (8, 3) bant + ▼▲'], ['mavw', 'MavilimW', 'WMA (3, 5) mavi/kırmızı trend'], ['t3', 'Tillson T3', '6×EMA (8 · 0.7) yeşil/kırmızı'], ['lrc', 'Lin Reg Channel', '100 mum ±2σ + Pearson R'], ['pmax', 'PMax', 'EMA(10) · ATR(10×3) + BUY/SELL'], ['bs', 'Buy / Sell', 'TC Range Filter'], ['tp', 'TP / SL çizgileri', 'son Buy/Sell: SL %1, TP %1-2-3'], ['mx', 'Mild X', 'WT(9,12,4) ±53'], ['dv', 'Uyumsuzluk ▲▼', 'WT fraktal'], ['rib', 'Ribbon', 'SMA 5 / 8'], ['rb', 'Reversal Bands', '±3-6 adım'], ['sr', 'S/R bölgeleri', 'pivot 10'], ['piv', 'Pivots (Traditional)', 'Auto · P, R1–R5, S1–S5'], ['liq', 'Tasfiyeler 💥', 'likidasyon baloncukları'], ['big', 'Balina İşlemleri 🐋', 'büyük piyasa alım/satım']];
 function renderTc() {
   $('#tcm').innerHTML = TCDEF.map(([k, nm, ds]) => {
-    const cfg = k === 'piv' ? '<button type="button" class="tc-cfg" data-piv-cfg="1" title="Pivot renk, kalınlık ve zaman dilimi ayarları" aria-label="Pivot ayarları">⚙</button>' : '';
-    return `<label${k === 'mflow' ? ' class="tc-sep"' : ''}><input type="checkbox" data-tc="${k}" ${S.tc[k] ? 'checked' : ''}> ${nm}${cfg}<small>${ds}</small></label>`;
+    const cfg = k === 'piv'
+      ? '<button type="button" class="tc-cfg" data-piv-cfg="1" title="Pivot renk, kalınlık ve zaman dilimi ayarları" aria-label="Pivot ayarları">⚙</button>'
+      : k === 't3'
+      ? '<button type="button" class="tc-cfg" data-t3-cfg="1" title="Tillson T3 uzunluk, hacim faktörü, renk ve Fibo ayarları" aria-label="Tillson T3 ayarları">⚙</button>'
+      : '';
+    const sub = k === 't3' ? `6×EMA (${T3CFG.length} · ${T3CFG.vFactor})${T3CFG.fibo ? ' + Fibo' : ''}` : ds;
+    return `<label${k === 'mflow' ? ' class="tc-sep"' : ''}><input type="checkbox" data-tc="${k}" ${S.tc[k] ? 'checked' : ''}> ${nm}${cfg}<small>${sub}</small></label>`;
   }).join('') + '<div class="ddf"><button data-all="1">Hepsi</button><button data-all="0">Hiçbiri</button></div>';
   const k = TCDEF.filter(x => S.tc[x[0]]).length; $('#tcb').textContent = `Katmanlar (${k}/${TCDEF.length}) ▾`; $('#tcb').classList.toggle('on', k > 0);
 }
@@ -1260,6 +1340,7 @@ bindMenu('#tcb', '#tcm', ['#pnm', '#colm']);
 $('#tcm').addEventListener('click', e => {
   e.stopPropagation();
   if (e.target.closest('[data-piv-cfg]')) { e.preventDefault(); $('#tcm').classList.remove('open'); $('#tcb').setAttribute('aria-expanded', 'false'); openPivModal(); return; }
+  if (e.target.closest('[data-t3-cfg]')) { e.preventDefault(); $('#tcm').classList.remove('open'); $('#tcb').setAttribute('aria-expanded', 'false'); openT3Modal(); return; }
   const a = e.target.closest('[data-all]');
   if (a) { const on = a.dataset.all === '1'; for (const x of TCDEF) { if (on && x[0] === 'ha') continue; S.tc[x[0]] = on; } tcChanged(); $(`#tcm [data-all="${a.dataset.all}"]`).focus({ preventScroll: true }); }
 });
@@ -1790,6 +1871,63 @@ let openPivModal = () => {};
   });
   window.addEventListener('keydown', e => { if (e.key === 'Escape' && modal?.classList.contains('open')) closePiv(); });
   document.addEventListener('mousedown', e => { if (modal?.classList.contains('open') && !e.target.closest('#pivModal, [data-piv-cfg]')) closePiv(); });
+}
+let openT3Modal = () => {};
+{
+  const modal = $('#t3Modal'), lenInp = $('#t3Len'), vfInp = $('#t3Vf'), colUp = $('#t3ColUp'), colDn = $('#t3ColDn'), fiboChk = $('#t3Fibo'), marksChk = $('#t3Marks');
+  const syncT3Ui = () => {
+    if (lenInp) lenInp.value = String(T3CFG.length);
+    if (vfInp) vfInp.value = String(T3CFG.vFactor);
+    if (colUp) colUp.value = T3CFG.colorUp;
+    if (colDn) colDn.value = T3CFG.colorDn;
+    if (fiboChk) fiboChk.checked = !!T3CFG.fibo;
+    if (marksChk) marksChk.checked = !!T3CFG.marks;
+    document.querySelectorAll('#t3Widths [data-t3w]').forEach(b => b.classList.toggle('on', Number(b.dataset.t3w) === T3CFG.width));
+  };
+  const applyT3 = (patch, autoEnable) => {
+    const TI = globalThis.TerminalIndicators;
+    T3CFG = TI?.normalizeT3Style ? TI.normalizeT3Style(Object.assign({}, T3CFG, patch || {})) : Object.assign({}, T3CFG, patch || {});
+    store.set('t3Style', T3CFG);
+    if (autoEnable && !S.tc.t3) { S.tc.t3 = true; store.set('tc', S.tc); }
+    renderTc();
+    syncT3Ui();
+    for (const p of P) p.ch.requestDraw();
+    FREE?.syncOverlays();
+  };
+  const closeT3 = () => modal?.classList.remove('open');
+  openT3Modal = () => {
+    syncT3Ui();
+    if (modal) {
+      const r = $('#tcb')?.getBoundingClientRect();
+      if (r) {
+        modal.style.left = Math.max(8, Math.min(innerWidth - 306, Math.round(r.left))) + 'px';
+        modal.style.top = Math.max(48, Math.min(innerHeight - 330, Math.round(r.bottom + 6))) + 'px';
+      }
+      modal.classList.add('open');
+    }
+  };
+  $('#t3Close')?.addEventListener('click', closeT3);
+  lenInp?.addEventListener('change', () => applyT3({ length: Number(lenInp.value) }, true));
+  vfInp?.addEventListener('change', () => applyT3({ vFactor: Number(vfInp.value) }, true));
+  colUp?.addEventListener('input', () => applyT3({ colorUp: colUp.value }, true));
+  colDn?.addEventListener('input', () => applyT3({ colorDn: colDn.value }, true));
+  fiboChk?.addEventListener('change', () => applyT3({ fibo: fiboChk.checked }, true));
+  marksChk?.addEventListener('change', () => applyT3({ marks: marksChk.checked }, true));
+  $('#t3Widths')?.addEventListener('click', e => { const b = e.target.closest('[data-t3w]'); if (!b) return; applyT3({ width: Number(b.dataset.t3w) }, true); });
+  modal?.addEventListener('click', e => {
+    const pre = e.target.closest('[data-t3pre]');
+    if (pre) {
+      if (pre.dataset.t3pre === 'kivanc') applyT3({ length: 8, vFactor: 0.7 }, true);
+      else if (pre.dataset.t3pre === 'fast') applyT3({ length: 5, vFactor: 0.618 }, true);
+      return;
+    }
+    if (e.target.closest('#t3Reset')) {
+      const def = globalThis.TerminalIndicators?.T3_DEFAULTS || { length: 8, vFactor: 0.7, width: 2.5, colorUp: '#22c55e', colorDn: '#f23645', fibo: false, marks: false };
+      applyT3(def, false);
+    }
+  });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape' && modal?.classList.contains('open')) closeT3(); });
+  document.addEventListener('mousedown', e => { if (modal?.classList.contains('open') && !e.target.closest('#t3Modal, [data-t3-cfg]')) closeT3(); });
 }
 if (globalThis.TerminalFreeWorkspace) {
   FREE = globalThis.TerminalFreeWorkspace.create({

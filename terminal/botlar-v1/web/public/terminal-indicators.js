@@ -288,6 +288,89 @@
       return { buyPct, delta, volRatio, div };
     }
   });
+  // Tillson T3 (Kıvanç Özbilgiç — TradingView: kaynak hlcc4 = (Y+D+2K)/4, 6 kademeli EMA, varsayılan 8 / 0.7 + opsiyonel Fibo 5 / 0.618)
+  const T3_DEFAULTS = {
+    length: 8,
+    vFactor: 0.7,
+    width: 2.5,
+    colorUp: '#22c55e',
+    colorDn: '#f23645',
+    fibo: false,
+    marks: false,
+  };
+  const T3_HEX = /^#[0-9a-fA-F]{6}$/;
+  function normalizeT3Style(raw) {
+    const o = raw && typeof raw === 'object' ? raw : {};
+    const lenRaw = Math.round(Number(o.length));
+    const length = isN(lenRaw) ? Math.min(50, Math.max(2, lenRaw)) : T3_DEFAULTS.length;
+    const vfRaw = Number(o.vFactor);
+    const vFactor = isN(vfRaw) ? Math.min(1.5, Math.max(0.1, Math.round(vfRaw * 1000) / 1000)) : T3_DEFAULTS.vFactor;
+    const wRaw = Number(o.width);
+    const width = isN(wRaw) ? Math.min(4, Math.max(1, Math.round(wRaw * 2) / 2)) : T3_DEFAULTS.width;
+    const hex = (v, fb) => (typeof v === 'string' && T3_HEX.test(v.trim()) ? v.trim().toLowerCase() : fb);
+    return {
+      length,
+      vFactor,
+      width,
+      colorUp: hex(o.colorUp, T3_DEFAULTS.colorUp),
+      colorDn: hex(o.colorDn, T3_DEFAULTS.colorDn),
+      fibo: typeof o.fibo === 'boolean' ? o.fibo : T3_DEFAULTS.fibo,
+      marks: typeof o.marks === 'boolean' ? o.marks : T3_DEFAULTS.marks,
+    };
+  }
+  function calcT3Line(src, len, a) {
+    const n = src.length;
+    const out = new Float64Array(n).fill(NaN);
+    const dir = new Int8Array(n);
+    const marks = new Int8Array(n);
+    if (n < 2) return { values: out, dir, marks };
+    const e1 = TA.emaS(src, len), e2 = TA.emaS(e1, len), e3 = TA.emaS(e2, len);
+    const e4 = TA.emaS(e3, len), e5 = TA.emaS(e4, len), e6 = TA.emaS(e5, len);
+    const a2 = a * a, a3 = a2 * a;
+    const c1 = -a3;
+    const c2 = 3 * a2 + 3 * a3;
+    const c3 = -6 * a2 - 3 * a - 3 * a3;
+    const c4 = 1 + 3 * a + a3 + 3 * a2;
+    let lastDir = 0;
+    for (let i = 0; i < n; i++) {
+      if (!isN(e6[i]) || !isN(e5[i]) || !isN(e4[i]) || !isN(e3[i])) continue;
+      out[i] = c1 * e6[i] + c2 * e5[i] + c3 * e4[i] + c4 * e3[i];
+      if (i > 0 && isN(out[i - 1])) {
+        const diff = out[i] - out[i - 1];
+        const d = Math.abs(diff) <= 1e-12 ? 0 : (diff > 0 ? 1 : -1);
+        dir[i] = d;
+        if (d !== 0) {
+          if (lastDir !== 0 && d !== lastDir) marks[i] = d;
+          lastDir = d;
+        }
+      }
+    }
+    return { values: out, dir, marks };
+  }
+  function computeTillsonT3(rows, opts) {
+    const st = normalizeT3Style(opts);
+    const n = Array.isArray(rows) ? rows.length : 0;
+    const src = new Array(n);
+    for (let i = 0; i < n; i++) {
+      const r = rows[i];
+      src[i] = (r[2] + r[3] + 2 * r[4]) / 4;
+    }
+    const main = calcT3Line(src, st.length, st.vFactor);
+    const fib = st.fibo ? calcT3Line(src, 5, 0.618) : null;
+    return {
+      t3: main.values,
+      dir: main.dir,
+      marks: main.marks,
+      fibo: fib ? fib.values : null,
+      fiboDir: fib ? fib.dir : null,
+      length: st.length,
+      vFactor: st.vFactor,
+    };
+  }
+  registry.register({
+    id: 't3',
+    calculate(rows) { return computeTillsonT3(rows, T3_DEFAULTS); }
+  });
   // CVD (V1.14.0): mum başına Δ = 2·piyasa alışı − hacim (satır[6] = takerBuyQuoteVolume), CVD = yüklü ilk mumdan birikim.
   // Panel çizimi terminal.html'de (çubuk + çizgi); burada yalnız hesap.
   registry.register({
@@ -299,6 +382,7 @@
     }
   });
 
-  if (typeof module === 'object' && module.exports) module.exports = { registry };
-  else globalThis.TerminalIndicators = { registry };
+  const exported = { registry, T3_DEFAULTS, normalizeT3Style, computeTillsonT3 };
+  if (typeof module === 'object' && module.exports) module.exports = exported;
+  else globalThis.TerminalIndicators = exported;
 })();
