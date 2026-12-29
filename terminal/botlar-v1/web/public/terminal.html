@@ -107,6 +107,37 @@
     <div class="cg-msg" id="cgMsg" role="status"></div>
   </form>
 </div>
+<div class="piv-modal" id="pivModal" role="dialog" aria-label="Pivots Traditional Auto ayarları">
+  <h3>Pivots (Traditional Auto) <button type="button" id="pivClose" style="border:0;background:none;color:var(--mut);padding:0 4px">×</button></h3>
+  <div class="piv-grid">
+    <label class="piv-c"><span>P (Pivot)</span><input type="color" id="pivColP"></label>
+    <label class="piv-c"><span>R1–R5 (Direnç)</span><input type="color" id="pivColR"></label>
+    <label class="piv-c"><span>S1–S5 (Destek)</span><input type="color" id="pivColS"></label>
+  </div>
+  <div class="piv-row">
+    <span class="piv-lbl">Kalınlık</span>
+    <div class="piv-btns" id="pivWidths">
+      <button type="button" data-pw="1">1px</button>
+      <button type="button" data-pw="1.5">1.5</button>
+      <button type="button" data-pw="2">2px</button>
+      <button type="button" data-pw="2.5">2.5</button>
+      <button type="button" data-pw="3">3px</button>
+    </div>
+  </div>
+  <div class="piv-row">
+    <span class="piv-lbl">Çizgi</span>
+    <div class="piv-btns" id="pivDash">
+      <button type="button" data-pd="0">Düz</button>
+      <button type="button" data-pd="1">Kesikli</button>
+    </div>
+  </div>
+  <label class="piv-chk"><input type="checkbox" id="pivHideLow"> 1dk ve 5dk grafiklerde gizle</label>
+  <div class="piv-pre">
+    <button type="button" data-ppre="default">3 Renk</button>
+    <button type="button" data-ppre="tvAmber">TV Tek Renk</button>
+    <button type="button" id="pivReset">Sıfırla</button>
+  </div>
+</div>
 <script src="/indicator-engine.js"></script>
 <script src="/terminal-indicators.js"></script>
 <script src="/workspace.js"></script>
@@ -116,6 +147,7 @@
 <script src="/alarm-ui.js"></script>
 <script src="/position-overlay.js"></script>
 <script src="/flow-overlay.js"></script>
+<script src="/pivots-overlay.js"></script>
 <script src="/radar-filter.js"></script>
 <script src="/mtf-matrix.js"></script>
 <script src="/popout-dock.js"></script>
@@ -124,7 +156,7 @@
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
-let DRW = null, ALM = null, POS = null, POPOUT = null, FREE = null;
+let DRW = null, ALM = null, POS = null, POPOUT = null, FREE = null, PIV = null;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const COL = {};
@@ -432,7 +464,16 @@ class Chart {
       const idx = clamp(Math.floor(g.L + this.mouse.x / g.barW), 0, this.data.length - 1); HUB.set(this, this.data[idx][0]);
       const h = this.mouse.y <= g.bot1 + 3 ? this.hits.find(o => Math.abs(o.x - this.mouse.x) <= 7 && Math.abs(o.y - this.mouse.y) <= 8) : null;
       if (h) tip.show(this, h.items.slice(0, 10).map(m => `<div>${m.dir === 'up' ? '<span class="up">▲</span>' : m.dir === 'down' ? '<span class="dn">▼</span>' : '<span style="color:var(--warn)">●</span>'} <b>${esc(m.name)}</b>${m.strategy ? ' · ' + esc(m.strategy) : ''}${m.n > 1 ? ' ×' + m.n : ''} <span class="m">${fmtT(m.t, '5m', true)}</span></div>`).join('') + (h.items.length > 10 ? `<div class="m">+${h.items.length - 10} sinyal daha</div>` : ''), e.clientX, e.clientY);
-      else tip.hide(this);
+      else if (this.kind === 'candle' && this.mouse.y <= g.bot1 + 3 && globalThis.TerminalPivots) {
+        const pv = globalThis.TerminalPivots.hitTest(this, this.mouse.x, this.mouse.y);
+        if (pv) {
+          const curClose = this.data[this.data.length - 1][4];
+          const pct = curClose ? (pv.price / curClose - 1) * 100 : null;
+          const sd = trDate(pv.sourceT);
+          const srcStr = `${p2(sd.getUTCDate())}.${p2(sd.getUTCMonth() + 1)}.${sd.getUTCFullYear()}`;
+          tip.show(this, `<div><b>Pivot ${esc(pv.key)} (${esc(pv.anchor)})</b> · <b>${fmtPx(pv.price)}</b>${isN(pct) ? ` <span class="${pcls(pct)}">${fmtPct(pct, 2)}</span>` : ''}</div><div class="m">${pv.isCurrent ? 'Aktif dönem' : 'Geçmiş dönem'} · kaynak ${srcStr}</div>`, e.clientX, e.clientY);
+        } else tip.hide(this);
+      } else tip.hide(this);
     } else { if (HUB.src === this) HUB.set(null, null); tip.hide(this); }
     this.requestDraw();
   }
@@ -587,6 +628,12 @@ class Chart {
         for (const [lab, pc, col] of [['Giriş', 0, COL.mut], ['SL', -1, COL.dn], ['TP1', 1, '#2e9e5b'], ['TP2', 2, '#2e9e5b'], ['TP3', 3, '#2e9e5b']]) { const pr = e * (1 + dir * pc / 100), y = Math.round(Y(pr)) + 0.5; if (y < -10 || y > bot1 + 10 || x0 > plotW) continue; c.strokeStyle = col; c.beginPath(); c.moveTo(x0, y); c.lineTo(plotW, y); c.stroke(); this.text(lab + ' ' + fmtPx(pr), plotW - 4, y - 7, col, 'right'); }
       }
       c.restore();
+    }
+    this._pivLines = [];
+    if (K && T0.piv && PIV && globalThis.TerminalPivots) {
+      const pivSym = this.isFree ? this.sym : S.sym;
+      const segs = pivSym ? PIV.getSegments(pivSym, this.iv) : null;
+      if (segs && segs.length) globalThis.TerminalPivots.drawChart(this, segs, { style: PIV.getStyle(), fmtPx, pillBg: COL.pillBg });
     }
     const yManual = !!(this.yz || this.yRange);
     c.save(); c.beginPath(); c.rect(0, 0, plotW, yManual ? bot1 + 3 : plotH); c.clip();
@@ -895,7 +942,7 @@ class Chart {
 
 // ---------- Uygulama durumu ----------
 const S = { flow: [], flowSince: 0, big: [], liqC: [], gliq: null, oiHist: [], tapeAt: 0, uiS: null, markAt: 0, es: null, liveAt: 0, livePx: null, liveDir: 0, uiT: null, uni: null, uniErr: '', mode: store.get('mode', 'all') === 'mine' ? 'mine' : 'all', radar: null, filt: '', dlOnly: false, shown: [], sym: null, list: [], listErr: '', listOk: false, tick: null, tickErr: '', coin: null, coinErr: '', gen: 0, oiGen: 0,
-  tfs: store.get('tfs', LAYOUTS.kisa.slice()), oiP: store.get('oiP', '5m'), panes: Object.assign({ vol: true, hdr: true, rail: true, oip: true, cvd: true, me: false, fr: false, oi: false, tp: false }, Object.fromEntries([...INDICATOR_PANELS].map(([id, panel]) => [id, panel.enabled])), store.get('ind', true) === false ? { rsi: false, srsi: false, wt: false } : {}, store.get('panes', {})), son: null, frIv: null, ob: null, tc: Object.assign({ ha: false, mflow: false, bs: true, tp: false, mx: true, dv: true, rib: false, rb: false, sr: true, liq: true, big: true }, store.get('tc', {})), sigOn: store.get('sig', true), sigM1: store.get('m1', false),
+  tfs: store.get('tfs', LAYOUTS.kisa.slice()), oiP: store.get('oiP', '5m'), panes: Object.assign({ vol: true, hdr: true, rail: true, oip: true, cvd: true, me: false, fr: false, oi: false, tp: false }, Object.fromEntries([...INDICATOR_PANELS].map(([id, panel]) => [id, panel.enabled])), store.get('ind', true) === false ? { rsi: false, srsi: false, wt: false } : {}, store.get('panes', {})), son: null, frIv: null, ob: null, tc: Object.assign({ ha: false, mflow: false, bs: true, tp: false, mx: true, dv: true, rib: false, rb: false, sr: true, piv: false, liq: true, big: true }, store.get('tc', {})), sigOn: store.get('sig', true), sigM1: store.get('m1', false),
   cols: (store.get('cols', null) || ['px', 'chg', 'b5', 'fr']).filter(k => ['px', 'chg', 'vol', 'm5', 'b5', 'v5', 'fr', 'lq'].includes(k)), zt: null, sort: { k: null, dir: 1 }, pauseUntil: 0, bots: {}, sigs: [], stamp: null, max: -1, oiRows: [] };
 if (!Array.isArray(S.tfs) || S.tfs.length !== 4 || !S.tfs.every(t => TFS.includes(t))) S.tfs = LAYOUTS.kisa.slice();
 if (!PERIODS.includes(S.oiP)) S.oiP = '5m';
@@ -1200,11 +1247,22 @@ function bindMenu(button, menu, others) {   // others: aynı anda açık kalmama
   document.addEventListener('click', () => show(false));
   b.parentElement.addEventListener('keydown', e => { if (e.key === 'Escape' && m.classList.contains('open')) { show(false); b.focus(); } });
 }
-const TCDEF = [['ha', 'Heikin-Ashi', 'görsel mum · sinyaller gerçek'], ['mflow', 'Mum İçi Akış', '≥2× ters akış · sarı dolgu'], ['dema', 'DEMA 9', 'kalın sarı çizgi'], ['nw', 'Nadaraya-Watson', 'LuxAlgo (8, 3) bant + ▼▲'], ['mavw', 'MavilimW', 'WMA (3, 5) mavi/kırmızı trend'], ['lrc', 'Lin Reg Channel', '100 mum ±2σ + Pearson R'], ['pmax', 'PMax', 'EMA(10) · ATR(10×3) + BUY/SELL'], ['bs', 'Buy / Sell', 'TC Range Filter'], ['tp', 'TP / SL çizgileri', 'son Buy/Sell: SL %1, TP %1-2-3'], ['mx', 'Mild X', 'WT(9,12,4) ±53'], ['dv', 'Uyumsuzluk ▲▼', 'WT fraktal'], ['rib', 'Ribbon', 'SMA 5 / 8'], ['rb', 'Reversal Bands', '±3-6 adım'], ['sr', 'S/R bölgeleri', 'pivot 10'], ['liq', 'Tasfiyeler 💥', 'likidasyon baloncukları'], ['big', 'Balina İşlemleri 🐋', 'büyük piyasa alım/satım']];
-function renderTc() { $('#tcm').innerHTML = TCDEF.map(([k, nm, ds]) => `<label${k === 'mflow' ? ' class="tc-sep"' : ''}><input type="checkbox" data-tc="${k}" ${S.tc[k] ? 'checked' : ''}> ${nm}<small>${ds}</small></label>`).join('') + '<div class="ddf"><button data-all="1">Hepsi</button><button data-all="0">Hiçbiri</button></div>'; const k = TCDEF.filter(x => S.tc[x[0]]).length; $('#tcb').textContent = `Katmanlar (${k}/${TCDEF.length}) ▾`; $('#tcb').classList.toggle('on', k > 0); }
+const TCDEF = [['ha', 'Heikin-Ashi', 'görsel mum · sinyaller gerçek'], ['mflow', 'Mum İçi Akış', '≥2× ters akış · sarı dolgu'], ['dema', 'DEMA 9', 'kalın sarı çizgi'], ['nw', 'Nadaraya-Watson', 'LuxAlgo (8, 3) bant + ▼▲'], ['mavw', 'MavilimW', 'WMA (3, 5) mavi/kırmızı trend'], ['lrc', 'Lin Reg Channel', '100 mum ±2σ + Pearson R'], ['pmax', 'PMax', 'EMA(10) · ATR(10×3) + BUY/SELL'], ['bs', 'Buy / Sell', 'TC Range Filter'], ['tp', 'TP / SL çizgileri', 'son Buy/Sell: SL %1, TP %1-2-3'], ['mx', 'Mild X', 'WT(9,12,4) ±53'], ['dv', 'Uyumsuzluk ▲▼', 'WT fraktal'], ['rib', 'Ribbon', 'SMA 5 / 8'], ['rb', 'Reversal Bands', '±3-6 adım'], ['sr', 'S/R bölgeleri', 'pivot 10'], ['piv', 'Pivots (Traditional)', 'Auto · P, R1–R5, S1–S5'], ['liq', 'Tasfiyeler 💥', 'likidasyon baloncukları'], ['big', 'Balina İşlemleri 🐋', 'büyük piyasa alım/satım']];
+function renderTc() {
+  $('#tcm').innerHTML = TCDEF.map(([k, nm, ds]) => {
+    const cfg = k === 'piv' ? '<button type="button" class="tc-cfg" data-piv-cfg="1" title="Pivot renk, kalınlık ve zaman dilimi ayarları" aria-label="Pivot ayarları">⚙</button>' : '';
+    return `<label${k === 'mflow' ? ' class="tc-sep"' : ''}><input type="checkbox" data-tc="${k}" ${S.tc[k] ? 'checked' : ''}> ${nm}${cfg}<small>${ds}</small></label>`;
+  }).join('') + '<div class="ddf"><button data-all="1">Hepsi</button><button data-all="0">Hiçbiri</button></div>';
+  const k = TCDEF.filter(x => S.tc[x[0]]).length; $('#tcb').textContent = `Katmanlar (${k}/${TCDEF.length}) ▾`; $('#tcb').classList.toggle('on', k > 0);
+}
 function tcChanged() { store.set('tc', S.tc); renderTc(); for (const p of P) p.ch.requestDraw(); FREE?.syncOverlays(); }
 bindMenu('#tcb', '#tcm', ['#pnm', '#colm']);
-$('#tcm').addEventListener('click', e => { e.stopPropagation(); const a = e.target.closest('[data-all]'); if (a) { const on = a.dataset.all === '1'; for (const x of TCDEF) { if (on && x[0] === 'ha') continue; S.tc[x[0]] = on; } tcChanged(); $(`#tcm [data-all="${a.dataset.all}"]`).focus({ preventScroll: true }); } });
+$('#tcm').addEventListener('click', e => {
+  e.stopPropagation();
+  if (e.target.closest('[data-piv-cfg]')) { e.preventDefault(); $('#tcm').classList.remove('open'); $('#tcb').setAttribute('aria-expanded', 'false'); openPivModal(); return; }
+  const a = e.target.closest('[data-all]');
+  if (a) { const on = a.dataset.all === '1'; for (const x of TCDEF) { if (on && x[0] === 'ha') continue; S.tc[x[0]] = on; } tcChanged(); $(`#tcm [data-all="${a.dataset.all}"]`).focus({ preventScroll: true }); }
+});
 $('#tcm').addEventListener('change', e => { const k = e.target.dataset.tc; if (k) { S.tc[k] = e.target.checked; tcChanged(); $(`#tcm [data-tc="${k}"]`).focus({ preventScroll: true }); } });
 renderTc();
 // sütun menüsü
@@ -1269,7 +1327,10 @@ function arzHtml(c) {
 // piyasa özeti (listenin altında): fiyat, funding + geri sayım, OI, emir defteri ve üç long/short oranı
 function renderOz() {
   const el = $('#oz'); if (!S.sym) { el.innerHTML = ''; return; }
-  const t = S.tick && S.tick[S.sym], c = S.coin, f = fastest(), px = f && f.loaded && f.ch.data.length ? f.ch.data[f.ch.data.length - 1][4] : t ? t[0] : null, o = S.son, ob = S.ob;
+  const t = S.tick && S.tick[S.sym], c = S.coin, f = fastest();
+  const fpRaw = FREE?.isActive() ? (isN(S.livePx) ? S.livePx : FREE.getLivePrice(S.sym)) : NaN;
+  const px = isN(fpRaw) ? fpRaw : (f && f.loaded && f.ch.data.length ? f.ch.data[f.ch.data.length - 1][4] : t ? t[0] : null);
+  const o = S.son, ob = S.ob;
   const bar = (lab, l, tip, a = 'L') => { const ok = isN(l), L = ok ? clamp(l, 0, 100) : 50; return `<div class="br" title="${esc(tip)}"><span>${lab}</span><div class="bar">${ok ? `<i class="l" style="width:${L}%">${a} ${L.toFixed(2)}%</i><i class="s" style="width:${100 - L}%">${(100 - L).toFixed(2)}% S</i>` : '<i style="color:var(--mut)">—</i>'}</div></div>`; };
   let arrow = ''; const R = S.oiRows; if (R && R.length > 2 && c && c.oi != null) { const j = bsT(R, Date.now() - 3600e3); if (j >= 0 && R[j][1]) { const ch = (c.oi / R[j][1] - 1) * 100; arrow = ` <span class="${pcls(ch)}" title="son 1 saatte">${ch >= 0 ? '↗' : '↘'} ${fmtPct(ch, 1)}</span>`; } }
   const ot = o && o.t ? trDate(o.t) : null, obb = ob && ob.bid + ob.ask > 0 ? ob.bid / (ob.bid + ob.ask) * 100 : NaN;
@@ -1291,7 +1352,8 @@ function cdText(ms) { if (ms == null) return '—'; const s = Math.max(0, Math.f
 function renderSum() {
   if (!S.sym) { $('#sum').innerHTML = ''; return; }
   const t = S.tick && S.tick[S.sym], c = S.coin, f = fastest();
-  const px = f && f.loaded && f.ch.data.length ? f.ch.data[f.ch.data.length - 1][4] : t ? t[0] : null;
+  const fpRaw = FREE?.isActive() ? (isN(S.livePx) ? S.livePx : FREE.getLivePrice(S.sym)) : NaN;
+  const px = isN(fpRaw) ? fpRaw : (f && f.loaded && f.ch.data.length ? f.ch.data[f.ch.data.length - 1][4] : t ? t[0] : null);
   const fr = c && c.funding;
   const lvOn = Date.now() - S.liveAt < 10e3;
   $('#sum').innerHTML = `<span class="sy">${esc(S.sym)}</span><span class="pxl" id="pxl">${fmtPx(px)}</span><span class="lv ${lvOn ? 'on' : ''}" id="lv" title="${lvOn ? 'Fiyat Binance işlem akışından canlı geliyor (100 ms paketler)' : 'Canlı akış yok: fiyat 5 sn\'de bir yoklanıyor'}">${lvOn ? 'CANLI' : '5 sn'}</span>`
@@ -1682,6 +1744,53 @@ function renderMtf() {
 // ---------- Açılış ----------
 $('#themeBtn')?.addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'black' ? 'dark' : 'black'));
 buildPanes(); buildOi();
+if (globalThis.TerminalPivots) {
+  PIV = globalThis.TerminalPivots.createManager({
+    api, store, paused,
+    onUpdate: () => { for (const p of P) p.ch.requestDraw(); FREE?.syncOverlays(); },
+  });
+}
+let openPivModal = () => {};
+{
+  const modal = $('#pivModal'), colP = $('#pivColP'), colR = $('#pivColR'), colS = $('#pivColS'), hideLow = $('#pivHideLow');
+  const syncPivUi = () => {
+    if (!PIV) return;
+    const st = PIV.getStyle();
+    if (colP) colP.value = st.colorP;
+    if (colR) colR.value = st.colorR;
+    if (colS) colS.value = st.colorS;
+    if (hideLow) hideLow.checked = !!st.hideLowTf;
+    document.querySelectorAll('#pivWidths [data-pw]').forEach(b => b.classList.toggle('on', Number(b.dataset.pw) === st.width));
+    document.querySelectorAll('#pivDash [data-pd]').forEach(b => b.classList.toggle('on', (b.dataset.pd === '1') === !!st.dashed));
+  };
+  const closePiv = () => modal?.classList.remove('open');
+  const ensurePivOn = () => { if (!S.tc.piv) { S.tc.piv = true; tcChanged(); } };
+  openPivModal = () => {
+    syncPivUi();
+    if (modal) {
+      const r = $('#tcb')?.getBoundingClientRect();
+      if (r) {
+        modal.style.left = Math.max(8, Math.min(innerWidth - 306, Math.round(r.left))) + 'px';
+        modal.style.top = Math.max(48, Math.min(innerHeight - 290, Math.round(r.bottom + 6))) + 'px';
+      }
+      modal.classList.add('open');
+    }
+  };
+  $('#pivClose')?.addEventListener('click', closePiv);
+  colP?.addEventListener('input', () => { ensurePivOn(); PIV?.setStyle({ colorP: colP.value }); });
+  colR?.addEventListener('input', () => { ensurePivOn(); PIV?.setStyle({ colorR: colR.value }); });
+  colS?.addEventListener('input', () => { ensurePivOn(); PIV?.setStyle({ colorS: colS.value }); });
+  hideLow?.addEventListener('change', () => { PIV?.setStyle({ hideLowTf: hideLow.checked }); });
+  $('#pivWidths')?.addEventListener('click', e => { const b = e.target.closest('[data-pw]'); if (!b) return; ensurePivOn(); PIV?.setStyle({ width: Number(b.dataset.pw) }); syncPivUi(); });
+  $('#pivDash')?.addEventListener('click', e => { const b = e.target.closest('[data-pd]'); if (!b) return; ensurePivOn(); PIV?.setStyle({ dashed: b.dataset.pd === '1' }); syncPivUi(); });
+  modal?.addEventListener('click', e => {
+    const pre = e.target.closest('[data-ppre]');
+    if (pre) { ensurePivOn(); PIV?.applyPreset(pre.dataset.ppre); syncPivUi(); return; }
+    if (e.target.closest('#pivReset')) { PIV?.resetStyle(); syncPivUi(); }
+  });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape' && modal?.classList.contains('open')) closePiv(); });
+  document.addEventListener('mousedown', e => { if (modal?.classList.contains('open') && !e.target.closest('#pivModal, [data-piv-cfg]')) closePiv(); });
+}
 if (globalThis.TerminalFreeWorkspace) {
   FREE = globalThis.TerminalFreeWorkspace.create({
     rootEl: $('#freeWrap'), barEl: $('#freeBar'), emptyEl: $('#freeEmpty'), gridEl: $('#freeGrid'),
@@ -1695,6 +1804,7 @@ if (globalThis.TerminalFreeWorkspace) {
         if (S.es) { S.es.close(); S.es = null; S.liveAt = 0; }
         const syms = FREE ? FREE.getSymbols() : [];
         const actSym = FREE ? FREE.getActiveSymbol() : '';
+        if (actSym && actSym !== S.sym) select(actSym);
         DRW?.loadSymbols(syms, { force: true });
         DRW?.setActiveSymbol(actSym);
         signalPanel?.setSymbol(actSym);
@@ -1709,6 +1819,7 @@ if (globalThis.TerminalFreeWorkspace) {
       POS?.onSymbolChange();
     },
     onActiveChange: sym => {
+      if (FREE && sym && sym !== S.sym) select(sym);
       DRW?.setActiveSymbol(sym || '');
       ALM?.onSymbolChange();
       POS?.onSymbolChange();
@@ -1721,6 +1832,19 @@ if (globalThis.TerminalFreeWorkspace) {
     onLiveTick: () => {
       ALM?.checkLive();
       POS?.onLiveTick();
+    },
+    onLivePacket: (sym, k) => {
+      if (sym !== S.sym || !k) return;
+      if (k.typ === 'm') { onMark(k); return; }
+      if (k.typ === 't') { onTicker(k); return; }
+      if (!k.typ && k.c != null) {
+        const prev = S.livePx;
+        S.livePx = k.c;
+        S.liveDir = prev == null || k.c === prev ? S.liveDir : k.c > prev ? 1 : -1;
+        S.liveAt = Date.now();
+        if (S.tick && S.tick[sym]) S.tick[sym][0] = k.c;
+        uiLive();
+      }
     },
   });
 }
@@ -1913,7 +2037,8 @@ mountSignals();
 (async () => {
   let qs = null; try { qs = cleanSym(new URLSearchParams(location.search).get('s')); if (location.search) history.replaceState(null, '', location.pathname); } catch (e) { }
   loadBots();
-  const first = qs || cleanSym(store.get('sym', null));
+  const freeFirst = FREE?.isActive() ? cleanSym(FREE.getActiveSymbol()) : null;
+  const first = qs || freeFirst || cleanSym(store.get('sym', null));
   if (first) select(first);
   TASKS.list.next = Date.now() + TASKS.list.ms; await loadList();
   if (!S.sym) select(S.list[0] || 'BTCUSDT');

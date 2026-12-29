@@ -95,7 +95,7 @@
       rootEl, barEl, emptyEl, gridEl,
       Chart, TFS, TFL, IVMS, store, api, errText, paused, pauseFor,
       esc, short, fmtPct, pcls, periodEnd, needTurev, isN, getState,
-      onModeChange, onActiveChange, onPanesChange, onLiveTick,
+      onModeChange, onActiveChange, onPanesChange, onLiveTick, onLivePacket,
     } = deps;
 
     let active = store.get('freeMode', false) === true;
@@ -262,9 +262,13 @@
             if (k.r != null) {
               for (const p of panes) if (p.sym === sym) { p.ch.predFr = k.r; if (p.ch.panes && p.ch.panes.fr) p.ch.requestDraw(); }
             }
+            if (typeof onLivePacket === 'function') onLivePacket(sym, k);
             return;
           }
-          if (k.typ === 't') return;
+          if (k.typ === 't') {
+            if (typeof onLivePacket === 'function') onLivePacket(sym, k);
+            return;
+          }
           if (k.typ === 'l') {
             const tn = Date.now();
             ent.liq.push([k.T, k.k, k.usd]);
@@ -300,6 +304,7 @@
             p.ch.touchLast();
           }
           emitLiveTick();
+          if (typeof onLivePacket === 'function') onLivePacket(sym, k);
           if (!was) {
             for (const p of panes) if (p.sym === sym) p.next = Math.max(p.next, tn + 15e3);
             updateLiveDots();
