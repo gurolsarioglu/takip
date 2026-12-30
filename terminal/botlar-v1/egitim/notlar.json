@@ -6,11 +6,36 @@
       "DEMA 9'u grafikte kolay görünen bir renge getirip kalınlaştır."
     ],
     "anlar": [
-      { "t": 0, "tag": "KURAL", "baslik": "Double EMA (DEMA 9) ekleme", "not": "TradingView'da Double EMA eklenir, görünür bir renkte çizgisi kalınlaştırılır." },
-      { "t": 23, "tag": "KURAL", "baslik": "Kullanım amacı: dönüş ve short", "not": "DEMA 9 çizgisi dönüşleri görmek ve short girişini zamanlamak için kullanılır." },
-      { "t": 29, "tag": "BEKLE", "baslik": "M1 sonrası erken short açma", "not": "5m grafikte mumlar hâlâ DEMA 9 üzerindeyse yön yukarı olabilir; sabırla bekle." },
-      { "t": 38, "tag": "GİRİŞ", "baslik": "Mumlar DEMA 9 altına inince short", "not": "Fiyat mumlarının DEMA 9 altına sarktığı an short işlem için uygun giriş noktasıdır." },
-      { "t": 51, "tag": "ÇIKIŞ", "baslik": "Hedef bölge: LinReg negatif → Mavilim", "not": "LinReg negatif bölgesinden Mavilim indikatörüne kadar short taşınabilir." }
+      {
+        "t": 0,
+        "tag": "KURAL",
+        "baslik": "Double EMA (DEMA 9) ekleme",
+        "not": "TradingView'da Double EMA eklenir, görünür bir renkte çizgisi kalınlaştırılır."
+      },
+      {
+        "t": 23,
+        "tag": "KURAL",
+        "baslik": "Kullanım amacı: dönüş ve short",
+        "not": "DEMA 9 çizgisi dönüşleri görmek ve short girişini zamanlamak için kullanılır."
+      },
+      {
+        "t": 29,
+        "tag": "BEKLE",
+        "baslik": "M1 sonrası erken short açma",
+        "not": "5m grafikte mumlar hâlâ DEMA 9 üzerindeyse yön yukarı olabilir; sabırla bekle."
+      },
+      {
+        "t": 38,
+        "tag": "GİRİŞ",
+        "baslik": "Mumlar DEMA 9 altına inince short",
+        "not": "Fiyat mumlarının DEMA 9 altına sarktığı an short işlem için uygun giriş noktasıdır."
+      },
+      {
+        "t": 51,
+        "tag": "ÇIKIŞ",
+        "baslik": "Hedef bölge: LinReg negatif → Mavilim",
+        "not": "LinReg negatif bölgesinden Mavilim indikatörüne kadar short taşınabilir."
+      }
     ]
   },
   "M1 ve Nadara Watson.mp4": {
@@ -20,9 +45,24 @@
       "5 dakikalık SR konumu ve 1 saatlik LinReg orta bandı birlikte teyit verir."
     ],
     "anlar": [
-      { "t": 0, "tag": "BEKLE", "baslik": "Nadaraya-Watson bandı açık olmalı", "not": "M1 çift ünlemli alarmlarda short öncesi Nadaraya zarfının arasının açık olduğundan emin ol." },
-      { "t": 12, "tag": "GİRİŞ", "baslik": "5m SR üstte + 1s LinReg orta bant", "not": "5 dakikalıkta SR indikatörü üstte, 1 saatlikte fiyat LinReg orta bandına dayanmış → short girişi." },
-      { "t": 90, "tag": "KURAL", "baslik": "Önce mesafeyi ölç, sonra gir", "not": "M1 alarmı geldikten hemen sonra Nadaraya-Watson mesafesi ölçülür; 5m arası açıksa short alınır." }
+      {
+        "t": 0,
+        "tag": "BEKLE",
+        "baslik": "Nadaraya-Watson bandı açık olmalı",
+        "not": "M1 çift ünlemli alarmlarda short öncesi Nadaraya zarfının arasının açık olduğundan emin ol."
+      },
+      {
+        "t": 12,
+        "tag": "GİRİŞ",
+        "baslik": "5m SR üstte + 1s LinReg orta bant",
+        "not": "5 dakikalıkta SR indikatörü üstte, 1 saatlikte fiyat LinReg orta bandına dayanmış → short girişi."
+      },
+      {
+        "t": 90,
+        "tag": "KURAL",
+        "baslik": "Önce mesafeyi ölç, sonra gir",
+        "not": "M1 alarmı geldikten hemen sonra Nadaraya-Watson mesafesi ölçülür; 5m arası açıksa short alınır."
+      }
     ]
   },
   "UYUMSUZLUK.mp4": {
@@ -32,10 +72,30 @@
       "Scalping'de hedefe limit emirle çıkılır, fazlası beklenmez."
     ],
     "anlar": [
-      { "t": 0, "tag": "GİRİŞ", "baslik": "4h zirve + 5m uyumsuzluk + RSI-SMA", "not": "Coin 4 saatlikte zirvede, 5m'de uyumsuzluk var ve RSI kendi SMA'sını kesmiş." },
-      { "t": 33, "tag": "ÇIKIŞ", "baslik": "Hedef: 5m LinReg orta bandı", "not": "Fiyatın en azından 5 dakikalık LinReg orta bandına inmesi beklenip oraya limit emir konur." },
-      { "t": 93, "tag": "ÇIKIŞ", "baslik": "Limit emirle hedef gerçekleşti", "not": "Orta banttaki limit emir doldu ve işlem kârla kapandı." },
-      { "t": 122, "tag": "BEKLE", "baslik": "Açgözlü olma — orta banttan döndü", "not": "Hedef alındıktan sonra coin tam orta banttan destek alıp tekrar yukarı çıktı." }
+      {
+        "t": 0,
+        "tag": "GİRİŞ",
+        "baslik": "4h zirve + 5m uyumsuzluk + RSI-SMA",
+        "not": "Coin 4 saatlikte zirvede, 5m'de uyumsuzluk var ve RSI kendi SMA'sını kesmiş."
+      },
+      {
+        "t": 33,
+        "tag": "ÇIKIŞ",
+        "baslik": "Hedef: 5m LinReg orta bandı",
+        "not": "Fiyatın en azından 5 dakikalık LinReg orta bandına inmesi beklenip oraya limit emir konur."
+      },
+      {
+        "t": 93,
+        "tag": "ÇIKIŞ",
+        "baslik": "Limit emirle hedef gerçekleşti",
+        "not": "Orta banttaki limit emir doldu ve işlem kârla kapandı."
+      },
+      {
+        "t": 122,
+        "tag": "BEKLE",
+        "baslik": "Açgözlü olma — orta banttan döndü",
+        "not": "Hedef alındıktan sonra coin tam orta banttan destek alıp tekrar yukarı çıktı."
+      }
     ]
   },
   "M1 bot ve Cros KASA.mp4": {
@@ -45,13 +105,48 @@
       "Vadeli işlemlerde ekleme normalde son tercihtir; burada sadece -%200/-%300 psikolojisini görmek için 1 kez uygulanır."
     ],
     "anlar": [
-      { "t": 0, "tag": "KURAL", "baslik": "50$ Cross kasa kuralı", "not": "10$ → 40$ (3x) tamamlandıktan sonra kasa 50$ yapılır ve Cross margin ile başlanır." },
-      { "t": 36, "tag": "GİRİŞ", "baslik": "M1 + kitapçık şartlarıyla 1$ × 10x", "not": "Volatilite için M1 takip edilir; kitapçığa uygun alarmlarda sadece 1$ 10x ile bol pratik yapılır." },
-      { "t": 82, "tag": "ÇIKIŞ", "baslik": "%8–10 kârı görünce çık", "not": "Scalp pratiğinde %8–10 kâr görülünce beklemeden işlemden çıkılır." },
-      { "t": 106, "tag": "KURAL", "baslik": "50$'ı kaybetmekten korkma, ders çıkar", "not": "Amaç hata yaptığın yeri görüp tecrübe kazanmak; nerede kaybettiğini analiz et." },
-      { "t": 123, "tag": "KURAL", "baslik": "4S & 4S Sniper ile yön görme", "not": "Haftalık/günlük trendi görmek için 1$ × 10x swing bırakılır (büyük traderların yön izleme yöntemi)." },
-      { "t": 158, "tag": "RİSK", "baslik": "-%200/-%300 PNL ve tek ekleme pratiği", "not": "En az -%200 eksi görünce psikolojiyi tanımak için yalnız 1 kez 1$ × 10x ekleme denenir." },
-      { "t": 208, "tag": "KURAL", "baslik": "Bölüm ödevleri ve ekleme uyarısı", "not": "Normal vadeli işlemlerde terste zararına kapatılır; ekleme alışkanlık yapılmamalıdır." }
+      {
+        "t": 0,
+        "tag": "KURAL",
+        "baslik": "50$ Cross kasa kuralı",
+        "not": "10$ → 40$ (3x) tamamlandıktan sonra kasa 50$ yapılır ve Cross margin ile başlanır."
+      },
+      {
+        "t": 36,
+        "tag": "GİRİŞ",
+        "baslik": "M1 + kitapçık şartlarıyla 1$ × 10x",
+        "not": "Volatilite için M1 takip edilir; kitapçığa uygun alarmlarda sadece 1$ 10x ile bol pratik yapılır."
+      },
+      {
+        "t": 82,
+        "tag": "ÇIKIŞ",
+        "baslik": "%8–10 kârı görünce çık",
+        "not": "Scalp pratiğinde %8–10 kâr görülünce beklemeden işlemden çıkılır."
+      },
+      {
+        "t": 106,
+        "tag": "KURAL",
+        "baslik": "50$'ı kaybetmekten korkma, ders çıkar",
+        "not": "Amaç hata yaptığın yeri görüp tecrübe kazanmak; nerede kaybettiğini analiz et."
+      },
+      {
+        "t": 123,
+        "tag": "KURAL",
+        "baslik": "4S & 4S Sniper ile yön görme",
+        "not": "Haftalık/günlük trendi görmek için 1$ × 10x swing bırakılır (büyük traderların yön izleme yöntemi)."
+      },
+      {
+        "t": 158,
+        "tag": "RİSK",
+        "baslik": "-%200/-%300 PNL ve tek ekleme pratiği",
+        "not": "En az -%200 eksi görünce psikolojiyi tanımak için yalnız 1 kez 1$ × 10x ekleme denenir."
+      },
+      {
+        "t": 208,
+        "tag": "KURAL",
+        "baslik": "Bölüm ödevleri ve ekleme uyarısı",
+        "not": "Normal vadeli işlemlerde terste zararına kapatılır; ekleme alışkanlık yapılmamalıdır."
+      }
     ]
   },
   "4S ve 4s sniper.mp4": {
@@ -61,13 +156,48 @@
       "4h grafiğe göre açılan işlem 1 saatte hedefe gelse de swing mantığıyla yönetilir."
     ],
     "anlar": [
-      { "t": 18, "tag": "KURAL", "baslik": "4S botu nedir? (WT Cross)", "not": "4S botu 4 saatlikte WT Cross Bar yeşil/kırmızı noktalarında alarm verir; 4h + 1d birlikte okunur." },
-      { "t": 43, "tag": "GİRİŞ", "baslik": "AGIX örneği: 1d Mavilim + Auto Fibo + 4h uyumsuzluk", "not": "Günlükte Mavilim ve Auto Fibo desteği + 4h yeşil noktada uyumsuzluk → 1$ × 10x long." },
-      { "t": 88, "tag": "BEKLE", "baslik": "LinReg negatifken açgözlü olma", "not": "Mavilim üstünde satış baskısı ve LinReg negatif bölgedeyse yükseliş sınırlı kalır, zamanında kapat." },
-      { "t": 148, "tag": "KURAL", "baslik": "Short (negatif) alarmlarda aynı kural", "not": "Yukarıdan gelen kırmızı 4S alarmlarında da uyumsuzlukla 4h swing short yapılabilir." },
-      { "t": 172, "tag": "GİRİŞ", "baslik": "4S Sniper örneği (WAXP): 4h RSI × SMA", "not": "4 saatlikte RSI'ın SMA'yı kesmesiyle gelen yeşil alarm + Fibonacci dokunuşu." },
-      { "t": 231, "tag": "RİSK", "baslik": "Futures'ta ekleme alışkanlığı yapma", "not": "Normal şartlarda vadeli tarafta ekleme yapılmaz; %200–300 eksi pratiği sadece psikoloji içindir." },
-      { "t": 272, "tag": "ÇIKIŞ", "baslik": "SR indikatörünün hemen altına emir (%80–100)", "not": "1 saatte %80'i gördü; özel SR indikatörünün hemen altına emir koyarak kâr rahatça alınır." }
+      {
+        "t": 18,
+        "tag": "KURAL",
+        "baslik": "4S botu nedir? (WT Cross)",
+        "not": "4S botu 4 saatlikte WT Cross Bar yeşil/kırmızı noktalarında alarm verir; 4h + 1d birlikte okunur."
+      },
+      {
+        "t": 43,
+        "tag": "GİRİŞ",
+        "baslik": "AGIX örneği: 1d Mavilim + Auto Fibo + 4h uyumsuzluk",
+        "not": "Günlükte Mavilim ve Auto Fibo desteği + 4h yeşil noktada uyumsuzluk → 1$ × 10x long."
+      },
+      {
+        "t": 88,
+        "tag": "BEKLE",
+        "baslik": "LinReg negatifken açgözlü olma",
+        "not": "Mavilim üstünde satış baskısı ve LinReg negatif bölgedeyse yükseliş sınırlı kalır, zamanında kapat."
+      },
+      {
+        "t": 148,
+        "tag": "KURAL",
+        "baslik": "Short (negatif) alarmlarda aynı kural",
+        "not": "Yukarıdan gelen kırmızı 4S alarmlarında da uyumsuzlukla 4h swing short yapılabilir."
+      },
+      {
+        "t": 172,
+        "tag": "GİRİŞ",
+        "baslik": "4S Sniper örneği (WAXP): 4h RSI × SMA",
+        "not": "4 saatlikte RSI'ın SMA'yı kesmesiyle gelen yeşil alarm + Fibonacci dokunuşu."
+      },
+      {
+        "t": 231,
+        "tag": "RİSK",
+        "baslik": "Futures'ta ekleme alışkanlığı yapma",
+        "not": "Normal şartlarda vadeli tarafta ekleme yapılmaz; %200–300 eksi pratiği sadece psikoloji içindir."
+      },
+      {
+        "t": 272,
+        "tag": "ÇIKIŞ",
+        "baslik": "SR indikatörünün hemen altına emir (%80–100)",
+        "not": "1 saatte %80'i gördü; özel SR indikatörünün hemen altına emir koyarak kâr rahatça alınır."
+      }
     ]
   },
   "FIBONACI.mp4": {
@@ -77,9 +207,24 @@
       "Sabit gösterge setine sadık kalmak göz alışkanlığı kazandırır."
     ],
     "anlar": [
-      { "t": 0, "tag": "KURAL", "baslik": "4 saatlikte manuel Fibonacci", "not": "3. pencerede 4h grafikte manuel Fibonacci çizimleriyle destek/direnç ve dönüş noktaları çalışılır." },
-      { "t": 48, "tag": "KURAL", "baslik": "Günlükte Auto Fib Extension ekle", "not": "Yalnız günlük grafiğe Auto Fib Extension eklenir; coin listesinde gezerken olası hedefleri hızla gösterir." },
-      { "t": 103, "tag": "BEKLE", "baslik": "Sürekli indikatör değiştirme", "not": "İndikatör değiştirip durmak zarar verir; belli başlı araçlara alış ve onları sabit tut." }
+      {
+        "t": 0,
+        "tag": "KURAL",
+        "baslik": "4 saatlikte manuel Fibonacci",
+        "not": "3. pencerede 4h grafikte manuel Fibonacci çizimleriyle destek/direnç ve dönüş noktaları çalışılır."
+      },
+      {
+        "t": 48,
+        "tag": "KURAL",
+        "baslik": "Günlükte Auto Fib Extension ekle",
+        "not": "Yalnız günlük grafiğe Auto Fib Extension eklenir; coin listesinde gezerken olası hedefleri hızla gösterir."
+      },
+      {
+        "t": 103,
+        "tag": "BEKLE",
+        "baslik": "Sürekli indikatör değiştirme",
+        "not": "İndikatör değiştirip durmak zarar verir; belli başlı araçlara alış ve onları sabit tut."
+      }
     ]
   },
   "v3.mp4": {
@@ -89,10 +234,30 @@
       "Hiçbir canlı borsa botu tek başına al/sat sinyali değildir, sadece radardır."
     ],
     "anlar": [
-      { "t": 0, "tag": "KURAL", "baslik": "Hacim = can · V3 %8 eşiği", "not": "Hacim olmadan scalping yapılmaz; V3 en az %8 hacim değişikliği olan coinleri bildirir." },
-      { "t": 16, "tag": "BEKLE", "baslik": "BTC yönünü aynı anda izle", "not": "V3 alarmı gelince coin grafiğini TradingView'da aç ve BTC yönüyle eşzamanlı değerlendir." },
-      { "t": 49, "tag": "RİSK", "baslik": "%20+ hacim değişimleri sert sarsar", "not": "Özellikle %20 üzeri hacim alarmları coini sert oynatır; önce birkaç kez gözlemleyip test et." },
-      { "t": 62, "tag": "KURAL", "baslik": "Bot al/sat vermez, long da short da olabilir", "not": "Yüksek hacim iki yöne de patlayabilir; son kararı grafiği inceleyerek kendin ver." }
+      {
+        "t": 0,
+        "tag": "KURAL",
+        "baslik": "Hacim = can · V3 %8 eşiği",
+        "not": "Hacim olmadan scalping yapılmaz; V3 en az %8 hacim değişikliği olan coinleri bildirir."
+      },
+      {
+        "t": 16,
+        "tag": "BEKLE",
+        "baslik": "BTC yönünü aynı anda izle",
+        "not": "V3 alarmı gelince coin grafiğini TradingView'da aç ve BTC yönüyle eşzamanlı değerlendir."
+      },
+      {
+        "t": 49,
+        "tag": "RİSK",
+        "baslik": "%20+ hacim değişimleri sert sarsar",
+        "not": "Özellikle %20 üzeri hacim alarmları coini sert oynatır; önce birkaç kez gözlemleyip test et."
+      },
+      {
+        "t": 62,
+        "tag": "KURAL",
+        "baslik": "Bot al/sat vermez, long da short da olabilir",
+        "not": "Yüksek hacim iki yöne de patlayabilir; son kararı grafiği inceleyerek kendin ver."
+      }
     ]
   },
   "Funding RATE.mp4": {
@@ -102,14 +267,54 @@
       "FR kesintisi yatırdığın teminattan değil, kaldıraçlı toplam pozisyon büyüklüğünden alınır."
     ],
     "anlar": [
-      { "t": 0, "tag": "KURAL", "baslik": "Funding Rate nedir ve neden önemli?", "not": "Spot–vadeli fiyat farkını dengelemek için long ve short taraflar arasında periyodik ödeme yapılır." },
-      { "t": 82, "tag": "KURAL", "baslik": "Standart pozitif (+0.01%) vs negatif FR", "not": "Standart oran +0.0100%'dir. Negatif FR'de short açanlar long açanlara ödeme yapar." },
-      { "t": 153, "tag": "RİSK", "baslik": "Ödeme aralığı 8s → 4s → 2s'ye düşebilir", "not": "Borsa yoğunlukta geri sayımı 2 saate indirebilir; grafik üstünden periyodu mutlaka kontrol et." },
-      { "t": 172, "tag": "RİSK", "baslik": "-%2 FR'de ASLA short açılmaz", "not": "Kapanışa kadar -%3/-%4'e büyüyüp coin sert yükselebilir; short'ta kaldıysan hemen kaç." },
-      { "t": 201, "tag": "RİSK", "baslik": "Kaldıraçlı kesinti hesabı (5 ödemede sıfırlanma)", "not": "100$ × 10x = 1.000$ pozisyonda -%2 FR her 2 saatte 20$ keser; 5 ödemede 100$ ana para biter." },
-      { "t": 271, "tag": "GİRİŞ", "baslik": "Ayı sezonunda FR botu ile pump yakalama", "not": "Peş peşe düzenli artan negatif FR alarmları pump habercisi olabilir; sermayeyi bölerek gir." },
-      { "t": 321, "tag": "ÇIKIŞ", "baslik": "Hızlı artan negatif FR'de short kaçışı", "not": "Yanlışlıkla short açtıysan ve FR hızla eksiye büyüyorsa beklemeden kapat." },
-      { "t": 360, "tag": "BEKLE", "baslik": "Canlı işlem kaydı başlangıcı (~16 dk)", "not": "Zaman algısını oturtmak için 20 dakikalık gerçek işlemin hızlandırılmamış seyri." }
+      {
+        "t": 0,
+        "tag": "KURAL",
+        "baslik": "Funding Rate nedir ve neden önemli?",
+        "not": "Spot–vadeli fiyat farkını dengelemek için long ve short taraflar arasında periyodik ödeme yapılır."
+      },
+      {
+        "t": 82,
+        "tag": "KURAL",
+        "baslik": "Standart pozitif (+0.01%) vs negatif FR",
+        "not": "Standart oran +0.0100%'dir. Negatif FR'de short açanlar long açanlara ödeme yapar."
+      },
+      {
+        "t": 153,
+        "tag": "RİSK",
+        "baslik": "Ödeme aralığı 8s → 4s → 2s'ye düşebilir",
+        "not": "Borsa yoğunlukta geri sayımı 2 saate indirebilir; grafik üstünden periyodu mutlaka kontrol et."
+      },
+      {
+        "t": 172,
+        "tag": "RİSK",
+        "baslik": "-%2 FR'de ASLA short açılmaz",
+        "not": "Kapanışa kadar -%3/-%4'e büyüyüp coin sert yükselebilir; short'ta kaldıysan hemen kaç."
+      },
+      {
+        "t": 201,
+        "tag": "RİSK",
+        "baslik": "Kaldıraçlı kesinti hesabı (5 ödemede sıfırlanma)",
+        "not": "100$ × 10x = 1.000$ pozisyonda -%2 FR her 2 saatte 20$ keser; 5 ödemede 100$ ana para biter."
+      },
+      {
+        "t": 271,
+        "tag": "GİRİŞ",
+        "baslik": "Ayı sezonunda FR botu ile pump yakalama",
+        "not": "Peş peşe düzenli artan negatif FR alarmları pump habercisi olabilir; sermayeyi bölerek gir."
+      },
+      {
+        "t": 321,
+        "tag": "ÇIKIŞ",
+        "baslik": "Hızlı artan negatif FR'de short kaçışı",
+        "not": "Yanlışlıkla short açtıysan ve FR hızla eksiye büyüyorsa beklemeden kapat."
+      },
+      {
+        "t": 360,
+        "tag": "BEKLE",
+        "baslik": "Canlı işlem kaydı başlangıcı (~16 dk)",
+        "not": "Zaman algısını oturtmak için 20 dakikalık gerçek işlemin hızlandırılmamış seyri."
+      }
     ]
   },
   "tahta takibi.ts": {
@@ -119,13 +324,48 @@
       "Likidasyon haritasına sadece Binance'te değil Bybit ve OKX'te de bak."
     ],
     "anlar": [
-      { "t": 7, "tag": "KURAL", "baslik": "1) Order Book kurulumu (oran + en geniş kademe)", "not": "Ayarlardan alıcı/satıcı oran çubuğunu aç ve sağ üstten en büyük fiyat kademesini seç." },
-      { "t": 47, "tag": "GİRİŞ", "baslik": "Yakın kademelerde alıcı/satıcı dengesi", "not": "BTC yükselirken yakında yoğun alıcı varsa (ör. 25$'da 1,15M$) fiyat orayı toplayıp dönebilir." },
-      { "t": 103, "tag": "RİSK", "baslik": "Order Book manipülasyonu (canlı 25.000$ deneyi)", "not": "32$ kademesine 25.000$ limit short yazıp tahtayı anında nasıl şişirdiğini ve iptal ettiğini gösteriyor." },
-      { "t": 218, "tag": "BEKLE", "baslik": "Tek borsa yanılgısı (spot + diğer borsalar)", "not": "Gördüğün defter yalnız Binance Futures'tır; spot ve diğer borsalardaki emirler burada yoktur." },
-      { "t": 253, "tag": "KURAL", "baslik": "2) CoinGlass Liquidation Heatmap (12 saatlik)", "not": "24s yerine 12 saatliğe al; parlak sarı bölgeler en yoğun likidasyon kümeleridir." },
-      { "t": 300, "tag": "GİRİŞ", "baslik": "Fiyat sarı likidasyon kümelerini mıknatıs gibi çeker", "not": "BTC izin verirse coin yoğun likidasyon seviyesini (ör. 27$) patlatmaya gider; Bybit/OKX'i de kontrol et." },
-      { "t": 372, "tag": "RİSK", "baslik": "3) Binance duyuruları — delist coin'de işlem yok", "not": "Delist edilecek coin tersine sert oynayabilir veya tahtadan kaldırılabilir; kesinlikle uzak dur." }
+      {
+        "t": 7,
+        "tag": "KURAL",
+        "baslik": "1) Order Book kurulumu (oran + en geniş kademe)",
+        "not": "Ayarlardan alıcı/satıcı oran çubuğunu aç ve sağ üstten en büyük fiyat kademesini seç."
+      },
+      {
+        "t": 47,
+        "tag": "GİRİŞ",
+        "baslik": "Yakın kademelerde alıcı/satıcı dengesi",
+        "not": "BTC yükselirken yakında yoğun alıcı varsa (ör. 25$'da 1,15M$) fiyat orayı toplayıp dönebilir."
+      },
+      {
+        "t": 103,
+        "tag": "RİSK",
+        "baslik": "Order Book manipülasyonu (canlı 25.000$ deneyi)",
+        "not": "32$ kademesine 25.000$ limit short yazıp tahtayı anında nasıl şişirdiğini ve iptal ettiğini gösteriyor."
+      },
+      {
+        "t": 218,
+        "tag": "BEKLE",
+        "baslik": "Tek borsa yanılgısı (spot + diğer borsalar)",
+        "not": "Gördüğün defter yalnız Binance Futures'tır; spot ve diğer borsalardaki emirler burada yoktur."
+      },
+      {
+        "t": 253,
+        "tag": "KURAL",
+        "baslik": "2) CoinGlass Liquidation Heatmap (12 saatlik)",
+        "not": "24s yerine 12 saatliğe al; parlak sarı bölgeler en yoğun likidasyon kümeleridir."
+      },
+      {
+        "t": 300,
+        "tag": "GİRİŞ",
+        "baslik": "Fiyat sarı likidasyon kümelerini mıknatıs gibi çeker",
+        "not": "BTC izin verirse coin yoğun likidasyon seviyesini (ör. 27$) patlatmaya gider; Bybit/OKX'i de kontrol et."
+      },
+      {
+        "t": 372,
+        "tag": "RİSK",
+        "baslik": "3) Binance duyuruları — delist coin'de işlem yok",
+        "not": "Delist edilecek coin tersine sert oynayabilir veya tahtadan kaldırılabilir; kesinlikle uzak dur."
+      }
     ]
   },
   "03.12.2022 FLM.mp4": {
@@ -135,14 +375,54 @@
       "Limit emir + alarm kur; son 1 puanda dönebileceği için pozisyon başında kal."
     ],
     "anlar": [
-      { "t": 0, "tag": "KURAL", "baslik": "22:38 M1 sinyali ve 4h kapanış kontrolü", "not": "22:58'de yeni 4 saatlik mum açılmak üzere; 4h EMA 200 ve yükseliş çabası (%3) inceleniyor." },
-      { "t": 92, "tag": "GİRİŞ", "baslik": "Mavilim üstü pozitif kapanış → long planı", "not": "Mavilim üzerinde pozitif bölgede kalırsa long denenecek." },
-      { "t": 155, "tag": "RİSK", "baslik": "Borsa hazırlığı: Isolated 10x ve coin kontrolü", "not": "Elma yerine armutla işlem açma; Cross'ta kalmasın, Isolated 10x ayarla." },
-      { "t": 216, "tag": "ÇIKIŞ", "baslik": "0.1214 limit kâr al emri + alarm (~%7)", "not": "%5 iyi hedeftir; 0.1214'e hem limit çıkış hem alarm konup bekleniyor." },
-      { "t": 620, "tag": "BEKLE", "baslik": "Son 1 puanda dönme riski — başında bekle", "not": "Hedefe 1 puan kala bekletip dönebilir; +%5 geçilmişken gözün ekranda olmalı." },
-      { "t": 650, "tag": "ÇIKIŞ", "baslik": "Alarm çaldı, hedef doldu (10$ → 10,67$)", "not": "Saat 23 kapanışı sonrası +%6,7 kârla işlem kapandı ve kasa defterine işlendi." },
-      { "t": 765, "tag": "KURAL", "baslik": "Kasa defteri FOMO'yu engeller + limit emir", "not": "Kârı yazınca 'şunu da kaçırdım' telaşı biter; marketten rastgele değil limit emirle işlem yapılır." },
-      { "t": 914, "tag": "RİSK", "baslik": "En tehlikeli dalgınlık: yanlış coin hatası", "not": "Deftere FLM yerine LIT yazmış; defter düzelir ama borsada yanlış coin açmak büyük tehlikedir." }
+      {
+        "t": 0,
+        "tag": "KURAL",
+        "baslik": "22:38 M1 sinyali ve 4h kapanış kontrolü",
+        "not": "22:58'de yeni 4 saatlik mum açılmak üzere; 4h EMA 200 ve yükseliş çabası (%3) inceleniyor."
+      },
+      {
+        "t": 92,
+        "tag": "GİRİŞ",
+        "baslik": "Mavilim üstü pozitif kapanış → long planı",
+        "not": "Mavilim üzerinde pozitif bölgede kalırsa long denenecek."
+      },
+      {
+        "t": 155,
+        "tag": "RİSK",
+        "baslik": "Borsa hazırlığı: Isolated 10x ve coin kontrolü",
+        "not": "Elma yerine armutla işlem açma; Cross'ta kalmasın, Isolated 10x ayarla."
+      },
+      {
+        "t": 216,
+        "tag": "ÇIKIŞ",
+        "baslik": "0.1214 limit kâr al emri + alarm (~%7)",
+        "not": "%5 iyi hedeftir; 0.1214'e hem limit çıkış hem alarm konup bekleniyor."
+      },
+      {
+        "t": 620,
+        "tag": "BEKLE",
+        "baslik": "Son 1 puanda dönme riski — başında bekle",
+        "not": "Hedefe 1 puan kala bekletip dönebilir; +%5 geçilmişken gözün ekranda olmalı."
+      },
+      {
+        "t": 650,
+        "tag": "ÇIKIŞ",
+        "baslik": "Alarm çaldı, hedef doldu (10$ → 10,67$)",
+        "not": "Saat 23 kapanışı sonrası +%6,7 kârla işlem kapandı ve kasa defterine işlendi."
+      },
+      {
+        "t": 765,
+        "tag": "KURAL",
+        "baslik": "Kasa defteri FOMO'yu engeller + limit emir",
+        "not": "Kârı yazınca 'şunu da kaçırdım' telaşı biter; marketten rastgele değil limit emirle işlem yapılır."
+      },
+      {
+        "t": 914,
+        "tag": "RİSK",
+        "baslik": "En tehlikeli dalgınlık: yanlış coin hatası",
+        "not": "Deftere FLM yerine LIT yazmış; defter düzelir ama borsada yanlış coin açmak büyük tehlikedir."
+      }
     ]
   },
   "09.10.2022 STMX.mp4": {
@@ -152,12 +432,42 @@
       "TradingView Heikin Ashi alarmı gecikebilir/çalmayabilir; borsadaki limit emre güven."
     ],
     "anlar": [
-      { "t": 0, "tag": "BEKLE", "baslik": "Hacim 88M → 926M patladı, yarım sermaye hazırlık", "not": "53 ve 55 geçe peş peşe iki sinyal; sert pumplarda sermayenin yarısıyla vaziyet alınır." },
-      { "t": 90, "tag": "BEKLE", "baslik": "Hacim 1 milyarı geçti ama satış arttı", "not": "Tahta dengelenmeye başladı; alıcıların vazgeçmesini görmek için acele etmeden bekleniyor." },
-      { "t": 157, "tag": "GİRİŞ", "baslik": "Alıcılar vazgeçti + 4h kırılmadı + 1s kırmızı → short", "not": "Yeni saat dilimiyle alıcılar çekildi, 4 saatlik geçilemedi, 1 saatlik kırmızı → short açıldı." },
-      { "t": 420, "tag": "ÇIKIŞ", "baslik": "0.00747 limit hedef (+%5 affetmem)", "not": "74'te alıcı duvarı var; +%5'i görünce affetmeden 0.00747'ye limit çıkış konuyor." },
-      { "t": 651, "tag": "ÇIKIŞ", "baslik": "Satış gerçekleşti (TV alarmı çalmasa da)", "not": "Borsadaki limit emir doldu; Heikin Ashi mum farkı yüzünden TradingView alarmı tetiklenmedi." },
-      { "t": 798, "tag": "KURAL", "baslik": "Sıkışık piyasada 2 × %5 ile hedefe ulaş", "not": "Göstergeler sıkışıkken büyük hareket arama; 7. günde plan 17$ iken kasa 19$'a ulaştı." }
+      {
+        "t": 0,
+        "tag": "BEKLE",
+        "baslik": "Hacim 88M → 926M patladı, yarım sermaye hazırlık",
+        "not": "53 ve 55 geçe peş peşe iki sinyal; sert pumplarda sermayenin yarısıyla vaziyet alınır."
+      },
+      {
+        "t": 90,
+        "tag": "BEKLE",
+        "baslik": "Hacim 1 milyarı geçti ama satış arttı",
+        "not": "Tahta dengelenmeye başladı; alıcıların vazgeçmesini görmek için acele etmeden bekleniyor."
+      },
+      {
+        "t": 157,
+        "tag": "GİRİŞ",
+        "baslik": "Alıcılar vazgeçti + 4h kırılmadı + 1s kırmızı → short",
+        "not": "Yeni saat dilimiyle alıcılar çekildi, 4 saatlik geçilemedi, 1 saatlik kırmızı → short açıldı."
+      },
+      {
+        "t": 420,
+        "tag": "ÇIKIŞ",
+        "baslik": "0.00747 limit hedef (+%5 affetmem)",
+        "not": "74'te alıcı duvarı var; +%5'i görünce affetmeden 0.00747'ye limit çıkış konuyor."
+      },
+      {
+        "t": 651,
+        "tag": "ÇIKIŞ",
+        "baslik": "Satış gerçekleşti (TV alarmı çalmasa da)",
+        "not": "Borsadaki limit emir doldu; Heikin Ashi mum farkı yüzünden TradingView alarmı tetiklenmedi."
+      },
+      {
+        "t": 798,
+        "tag": "KURAL",
+        "baslik": "Sıkışık piyasada 2 × %5 ile hedefe ulaş",
+        "not": "Göstergeler sıkışıkken büyük hareket arama; 7. günde plan 17$ iken kasa 19$'a ulaştı."
+      }
     ]
   },
   "woo 9.10.2022.mp4": {
@@ -167,11 +477,36 @@
       "Küçük ama net kârı aldığında beklemeden kapatmak ana prensiptir."
     ],
     "anlar": [
-      { "t": 0, "tag": "GİRİŞ", "baslik": "4h EMA 200 tepesinden ret → hızlı short", "not": "15:30 sinyali sonrası 4h 200 tepesini geçemediği görülünce short pozisyon alınıyor." },
-      { "t": 28, "tag": "RİSK", "baslik": "Aman dikkat: Cross kalmış, Isolated 10x'e çek!", "not": "Önceki işlemden marjin tipi Cross kalmış; hızlıca Isolated 10x'e düzeltiliyor." },
-      { "t": 50, "tag": "GİRİŞ", "baslik": "Yüksek hacme rağmen 4h'de son çırpınış", "not": "Hacim yüksek ama 4 saatlik dirence vurup vurup geri tepiyor → kırılım sonrası aşağı yön." },
-      { "t": 174, "tag": "KURAL", "baslik": "Küçük ısırık + yüksek likidite", "not": "Tahtadaki hacim 5–10 bin doları bile rahat kaldıracak kadar güçlü; küçük ısırık az değildir." },
-      { "t": 204, "tag": "ÇIKIŞ", "baslik": "Tepe üstü geldi, beklemeden kes ve kasaya yaz", "not": "Hedef görülünce beklemeden kapatılıp günlük kasa defterine kaydediliyor." }
+      {
+        "t": 0,
+        "tag": "GİRİŞ",
+        "baslik": "4h EMA 200 tepesinden ret → hızlı short",
+        "not": "15:30 sinyali sonrası 4h 200 tepesini geçemediği görülünce short pozisyon alınıyor."
+      },
+      {
+        "t": 28,
+        "tag": "RİSK",
+        "baslik": "Aman dikkat: Cross kalmış, Isolated 10x'e çek!",
+        "not": "Önceki işlemden marjin tipi Cross kalmış; hızlıca Isolated 10x'e düzeltiliyor."
+      },
+      {
+        "t": 50,
+        "tag": "GİRİŞ",
+        "baslik": "Yüksek hacme rağmen 4h'de son çırpınış",
+        "not": "Hacim yüksek ama 4 saatlik dirence vurup vurup geri tepiyor → kırılım sonrası aşağı yön."
+      },
+      {
+        "t": 174,
+        "tag": "KURAL",
+        "baslik": "Küçük ısırık + yüksek likidite",
+        "not": "Tahtadaki hacim 5–10 bin doları bile rahat kaldıracak kadar güçlü; küçük ısırık az değildir."
+      },
+      {
+        "t": 204,
+        "tag": "ÇIKIŞ",
+        "baslik": "Tepe üstü geldi, beklemeden kes ve kasaya yaz",
+        "not": "Hedef görülünce beklemeden kapatılıp günlük kasa defterine kaydediliyor."
+      }
     ]
   },
   "16.10.2026_SAND.mp4": {
@@ -181,14 +516,54 @@
       "Kendi işlemlerini OBS ile kaydedip sonradan izlemek scalping'i en hızlı geliştiren alışkanlıktır."
     ],
     "anlar": [
-      { "t": 10, "tag": "BEKLE", "baslik": "Yeşildeyken hemen short'a girme", "not": "İlk anda bölge yeşil olduğu için short'a atlanmadı; güvenli kırılım beklendi." },
-      { "t": 28, "tag": "GİRİŞ", "baslik": "1m açılım + düzeltme sonrası short girişi", "not": "Son vurdurma ve düzeltmenin ardından short açılıyor; ilk hedef ve Mavilim izleniyor." },
-      { "t": 125, "tag": "RİSK", "baslik": "Yeşilde erken short tuzağı", "not": "Yeşil bölgede 1 girersin, 2 girersin, 3. denemede pat diye havalanır; korkup satar 'sistem çalışmıyor' dersin." },
-      { "t": 191, "tag": "GİRİŞ", "baslik": "Asıl teyit: negatif bölge + hacim 26M → 1M", "not": "Negatif bölgeye geçişi ve hacmin 26 milyondan 1 milyona sönmesini beklersen sistem tıkır tıkır çalışır." },
-      { "t": 611, "tag": "ÇIKIŞ", "baslik": "Hızlandırılmış bölümde hedef tamamlandı (16,92$)", "not": "Sabırlı bekleyişin ardından limit emir doldu." },
-      { "t": 705, "tag": "KURAL", "baslik": "Hep limit emir + OBS kayıt tavsiyesi", "not": "Giriş ve çıkış hep limit emirle; OBS ile kendi işlemlerini kaydedip tekrar izle." },
-      { "t": 835, "tag": "KURAL", "baslik": "Normal hızda tam OBS kaydı başlangıcı", "not": "Aynı işlemin gerçek zamanlı seyri (17:23 sonrası uzun sessiz bekleyiş başlar)." },
-      { "t": 3449, "tag": "ÇIKIŞ", "baslik": "Normal hızda kapanış anı (57:29)", "not": "40 dakikalık sabırlı bekleyişin ardından hedef gerçekleşti." }
+      {
+        "t": 10,
+        "tag": "BEKLE",
+        "baslik": "Yeşildeyken hemen short'a girme",
+        "not": "İlk anda bölge yeşil olduğu için short'a atlanmadı; güvenli kırılım beklendi."
+      },
+      {
+        "t": 28,
+        "tag": "GİRİŞ",
+        "baslik": "1m açılım + düzeltme sonrası short girişi",
+        "not": "Son vurdurma ve düzeltmenin ardından short açılıyor; ilk hedef ve Mavilim izleniyor."
+      },
+      {
+        "t": 125,
+        "tag": "RİSK",
+        "baslik": "Yeşilde erken short tuzağı",
+        "not": "Yeşil bölgede 1 girersin, 2 girersin, 3. denemede pat diye havalanır; korkup satar 'sistem çalışmıyor' dersin."
+      },
+      {
+        "t": 191,
+        "tag": "GİRİŞ",
+        "baslik": "Asıl teyit: negatif bölge + hacim 26M → 1M",
+        "not": "Negatif bölgeye geçişi ve hacmin 26 milyondan 1 milyona sönmesini beklersen sistem tıkır tıkır çalışır."
+      },
+      {
+        "t": 611,
+        "tag": "ÇIKIŞ",
+        "baslik": "Hızlandırılmış bölümde hedef tamamlandı (16,92$)",
+        "not": "Sabırlı bekleyişin ardından limit emir doldu."
+      },
+      {
+        "t": 705,
+        "tag": "KURAL",
+        "baslik": "Hep limit emir + OBS kayıt tavsiyesi",
+        "not": "Giriş ve çıkış hep limit emirle; OBS ile kendi işlemlerini kaydedip tekrar izle."
+      },
+      {
+        "t": 835,
+        "tag": "KURAL",
+        "baslik": "Normal hızda tam OBS kaydı başlangıcı",
+        "not": "Aynı işlemin gerçek zamanlı seyri (17:23 sonrası uzun sessiz bekleyiş başlar)."
+      },
+      {
+        "t": 3449,
+        "tag": "ÇIKIŞ",
+        "baslik": "Normal hızda kapanış anı (57:29)",
+        "not": "40 dakikalık sabırlı bekleyişin ardından hedef gerçekleşti."
+      }
     ]
   },
   "21.10.2022 KLAY.mp4": {
@@ -198,17 +573,1884 @@
       "V3 botu M1 henüz %1 hareket vermeden %3'lük kademeli hacim artışlarını erkenden yakalayabilir."
     ],
     "anlar": [
-      { "t": 97, "tag": "BEKLE", "baslik": "Cuma ayı sezonu uyarısı + V3 başlangıcı", "not": "Ayı sezonunda Cuma öğleden sonra büyük oyuncular tatile çıkar; önünü göremediğin yerde bekle." },
-      { "t": 331, "tag": "BEKLE", "baslik": "KLAY sinyali + hacim tutarsızlığı (243M → 172M)", "not": "15:00 saatinde 243M olan hacim 16:00 kapanışına 3 dk kala 172M'a düşmüş; 4h çizgisinin altında." },
-      { "t": 580, "tag": "KURAL", "baslik": "V3'ün M1'den farkı: fiyat %1 artmadan hacim %3", "not": "M1 tetiklenmeden V3 %3'lük kademeli hacim artışlarını göstererek erken tren yakalatabilir." },
-      { "t": 767, "tag": "BEKLE", "baslik": "0.14–0.15 tahtacılar ve testere tuzağı", "not": "Bir aşağı bir yukarı testere görüntüsünde acele edip dahil olma." },
-      { "t": 879, "tag": "KURAL", "baslik": "Göremiyorsan kapat — 'KLAY babamızın oğlu değil'", "not": "Kafan karışıyorsa veya net görmüyorsan zorla işlem açma, ekranı kapat geç." },
-      { "t": 1142, "tag": "KURAL", "baslik": "ZIL örneği: M1 %1 yokken V3 %3 hacim", "not": "Botların tarama farkı ve 1 saatlik hacim takibinin canlı karşılaştırması." },
-      { "t": 1593, "tag": "KURAL", "baslik": "15m ATR / Fibo robot sinyalleri sadece radardır", "not": "Otomatik robotların gördüğü sinyaller tek başına short/long sebebi değil, sadece radarı açar." },
-      { "t": 1964, "tag": "GİRİŞ", "baslik": "Hacim düşüşü + BTC zayıflığı → short girişi", "not": "Pump olamadığı netleşince hacim düşüşü ve BTC teyidiyle short pozisyon açılıyor (0.1453)." },
-      { "t": 2846, "tag": "RİSK", "baslik": "Kibirlenme uyarısı — uzun tahmin yerine kısa ısırık", "not": "'Pazartesiye kadar düşer' gibi uzun tahminler yapma; kısa ısırık alıp kaç, ayda 3x hedefle." },
-      { "t": 3725, "tag": "BEKLE", "baslik": "Tahtada yerler değişti — +%10 kârda stop/koruma", "not": "Tahta değişimi görülünce +%10 kâr varken 0.1454 civarı koruma düşünülüyor." },
-      { "t": 4218, "tag": "ÇIKIŞ", "baslik": "Testereye bağladı — +%13–14'te 'stang' diye çıkış", "not": "Spotta alım şüphesi ve testere başlayınca macera aramadan +%13–14 kâr alınıp 2x geçiliyor." }
+      {
+        "t": 97,
+        "tag": "BEKLE",
+        "baslik": "Cuma ayı sezonu uyarısı + V3 başlangıcı",
+        "not": "Ayı sezonunda Cuma öğleden sonra büyük oyuncular tatile çıkar; önünü göremediğin yerde bekle."
+      },
+      {
+        "t": 331,
+        "tag": "BEKLE",
+        "baslik": "KLAY sinyali + hacim tutarsızlığı (243M → 172M)",
+        "not": "15:00 saatinde 243M olan hacim 16:00 kapanışına 3 dk kala 172M'a düşmüş; 4h çizgisinin altında."
+      },
+      {
+        "t": 580,
+        "tag": "KURAL",
+        "baslik": "V3'ün M1'den farkı: fiyat %1 artmadan hacim %3",
+        "not": "M1 tetiklenmeden V3 %3'lük kademeli hacim artışlarını göstererek erken tren yakalatabilir."
+      },
+      {
+        "t": 767,
+        "tag": "BEKLE",
+        "baslik": "0.14–0.15 tahtacılar ve testere tuzağı",
+        "not": "Bir aşağı bir yukarı testere görüntüsünde acele edip dahil olma."
+      },
+      {
+        "t": 879,
+        "tag": "KURAL",
+        "baslik": "Göremiyorsan kapat — 'KLAY babamızın oğlu değil'",
+        "not": "Kafan karışıyorsa veya net görmüyorsan zorla işlem açma, ekranı kapat geç."
+      },
+      {
+        "t": 1142,
+        "tag": "KURAL",
+        "baslik": "ZIL örneği: M1 %1 yokken V3 %3 hacim",
+        "not": "Botların tarama farkı ve 1 saatlik hacim takibinin canlı karşılaştırması."
+      },
+      {
+        "t": 1593,
+        "tag": "KURAL",
+        "baslik": "15m ATR / Fibo robot sinyalleri sadece radardır",
+        "not": "Otomatik robotların gördüğü sinyaller tek başına short/long sebebi değil, sadece radarı açar."
+      },
+      {
+        "t": 1964,
+        "tag": "GİRİŞ",
+        "baslik": "Hacim düşüşü + BTC zayıflığı → short girişi",
+        "not": "Pump olamadığı netleşince hacim düşüşü ve BTC teyidiyle short pozisyon açılıyor (0.1453)."
+      },
+      {
+        "t": 2846,
+        "tag": "RİSK",
+        "baslik": "Kibirlenme uyarısı — uzun tahmin yerine kısa ısırık",
+        "not": "'Pazartesiye kadar düşer' gibi uzun tahminler yapma; kısa ısırık alıp kaç, ayda 3x hedefle."
+      },
+      {
+        "t": 3725,
+        "tag": "BEKLE",
+        "baslik": "Tahtada yerler değişti — +%10 kârda stop/koruma",
+        "not": "Tahta değişimi görülünce +%10 kâr varken 0.1454 civarı koruma düşünülüyor."
+      },
+      {
+        "t": 4218,
+        "tag": "ÇIKIŞ",
+        "baslik": "Testereye bağladı — +%13–14'te 'stang' diye çıkış",
+        "not": "Spotta alım şüphesi ve testere başlayınca macera aramadan +%13–14 kâr alınıp 2x geçiliyor."
+      }
+    ]
+  },
+  "Trade History.mp4": {
+    "puf": "10$ kasa 20$'ı geçince 15$ × 10x'e çıkılır ama 1 cent bile zarar yazılırsa ısrar etmeden tekrar 10$'a dönülür; Trade History'den Maker/Taker rolü ve komisyon kesintileri mutlaka kontrol edilir.",
+    "dikkat": [
+      "Kasa defteri ile borsa bakiyesi arasındaki küsurat farkları market (Taker) satış ve 10x işlem ücreti kesintisinden kaynaklanır.",
+      "Erken kalkıp gece 01:00'e kadar ekran başında zorlamak hata ve kırmızı seri getirir; yorgunken işlemi bırakıp uyu."
+    ],
+    "anlar": [
+      {
+        "t": 6,
+        "tag": "KURAL",
+        "baslik": "Kasa defteri düzeltmesi: 21,5909$ bakiye ve 1,44$ net kâr",
+        "not": "Kasa defterine hatalı olarak 21,29$ yazılan bakiye 21,5909$ şeklinde düzeltiliyor; market satıştan net 1,44$ kazanç geldiği belirtiliyor."
+      },
+      {
+        "t": 23,
+        "tag": "KURAL",
+        "baslik": "20$'da 15$ × 10x'e geçiş — ama tek ekside 10$'a geri dön",
+        "not": "10$ ile başlayıp 20$'a ulaşınca 15$ × 10x ile devam edilebilir; ancak 1 cent bile zarar (ör. 21,58$) görülürse satır kırmızıya boyanır, ısrar etmeden tekrar 10$ ile devam edilir."
+      },
+      {
+        "t": 77,
+        "tag": "KURAL",
+        "baslik": "Trade History: işlem geçmişi, saatler ve Maker/Taker rolü",
+        "not": "Trade History sekmesinden geçmiş işlemler (EGLD, STMX vb.), alış-satış fiyatları, işlem saatleri ve emrin Maker mı Taker mı gerçekleştiği kontrol edilir."
+      },
+      {
+        "t": 108,
+        "tag": "RİSK",
+        "baslik": "Excel'le küsurat farkı: 10x kaldıraç işlem ücreti kesintisi",
+        "not": "İşlem geçmişinde 1,4965$ görünen tutarın kasa defterinde 1,44$ kalmasının sebebi market satış ve 10x işlem ücreti kesintisidir."
+      },
+      {
+        "t": 147,
+        "tag": "RİSK",
+        "baslik": "Gece 01:00'de yorgun işlem açma — kalk uyu",
+        "not": "Erken kalkıp geç saatlere kadar kendini zorlamak defteri kırmızıya döndürecek hatalara yol açar; yorulduğunda ekranı kapatıp uyunmalıdır."
+      }
+    ]
+  },
+  "Ozet 5102022.mp4": {
+    "puf": "Düzenli ayı uyumsuzluğu normalde düşüş işaretidir; ancak hacim ve alıcı artışıyla kısa bir long fırsatı yakalanabilir — yine de eğitimde agresif oynamak yerine kontrollü gidip ayda 3x hedeflenir.",
+    "dikkat": [
+      "Eğitmenin ayı uyumsuzluğuna rağmen long açması tecrübeye dayalı kısa hacim değerlendirmesidir; aceleci agresiflikten kaçın.",
+      "Bot sinyali gelmeden de konsantre grafik takibiyle (ENS örneğindeki gibi) kesişim + hacim kırılımları yakalanabilir."
+    ],
+    "anlar": [
+      {
+        "t": 13,
+        "tag": "KURAL",
+        "baslik": "INJ'de düzenli ayı uyumsuzluğu tespiti",
+        "not": "INJ grafiğinde normal şartlarda düşüş getirmesi beklenen düzenli ayı uyumsuzluğu gösteriliyor."
+      },
+      {
+        "t": 35,
+        "tag": "GİRİŞ",
+        "baslik": "Ayı uyumsuzluğuna rağmen neden long girildi?",
+        "not": "Düşüş riski bilindiği halde hacmin yükselmesi ve alıcıların artması üzerine düşüş öncesi kısa hacim hareketi long ile değerlendirilmiş."
+      },
+      {
+        "t": 73,
+        "tag": "KURAL",
+        "baslik": "Ayı sezonunda kontrollü tempo ve ayda 3x hedefi",
+        "not": "Eğitmen normalde daha agresif oynadığını ama öğrencilerin dengesini bozmamak için kendini frenlediğini; ayı sezonunda bile bu teknikle ay sonunda 3x hedeflendiğini belirtiyor."
+      },
+      {
+        "t": 109,
+        "tag": "BEKLE",
+        "baslik": "ENS işlemi: sinyalsiz manuel tespit ve sabırlı takip",
+        "not": "Herhangi bir bot sinyali gelmeden manuel bulunan ve uzun süren ENS işleminin canlı grafikte beklenen hareketi yaptığı gösteriliyor."
+      },
+      {
+        "t": 139,
+        "tag": "KURAL",
+        "baslik": "Kesişim sonrası hacim girişiyle uzayan hareket",
+        "not": "İki seviyenin arasından kesişim gelip içine hacim girdiğinde fiyatın uzayıp gittiği, konsantre takiple bu kırılımların yakalanabileceği vurgulanıyor."
+      }
+    ]
+  },
+  "inceleme 06102022.mp4": {
+    "puf": "Sinyal kalkışmayı doğru yakalasa bile 4h MA200/PMax direnci ile 1h düşüş eğilimi çakışıyorsa ne long ne short açılır; dirence not/alarm koyup fiyat orada gücünü tüketince short değerlendirilir.",
+    "dikkat": [
+      "Günlük grafikte RSI pozitif uyumsuzluğu (13 → 22 → 29) görünse de spot alım yapılmıyor; scalping için 4h ve 1h uyumu şart.",
+      "4h MA200 altında ters tepki geldi diye hemen long aranmaz; işlem açmamak da doğru bir karardır."
+    ],
+    "anlar": [
+      {
+        "t": 0,
+        "tag": "KURAL",
+        "baslik": "Saat 11:00 SAND sinyali ve 4h MA200 altı short prensibi",
+        "not": "Saat 11:00'deki sinyal kalkışmayı doğru bildirmiş ancak 4 saatlik MA200 altında ters tepki geldi diye long aranmaz; bu seviyenin altında short bakılır."
+      },
+      {
+        "t": 64,
+        "tag": "BEKLE",
+        "baslik": "4h hacim kontrolü (22M$ vs 14M–21M$)",
+        "not": "Mevcut 4 saatlik mumdaki 22M$ hacim önceki mumlarla (14M, 19M, 17M, 21M$) benzer seviyede; olağanüstü bir hacim patlaması yok."
+      },
+      {
+        "t": 84,
+        "tag": "RİSK",
+        "baslik": "Üstte güçlü engel: 4h MA200 ve PMax direnci",
+        "not": "Mavilim üzerinde olunsa da 4h trend aşağı bakıyor; yukarıda 4h MA200 ve PMax güçlü direnç oluşturuyor."
+      },
+      {
+        "t": 126,
+        "tag": "KURAL",
+        "baslik": "Günlükte RSI uyumsuzluğu (13 → 22 → 29) ama spot almıyoruz",
+        "not": "Günlükte fiyat daha fazla düşerken RSI kademeli yükselmiş (13, 22, 29); uzun vadede tepki verebilir ancak spot alım yapılmadığı için 4h direnci belirleyici."
+      },
+      {
+        "t": 182,
+        "tag": "BEKLE",
+        "baslik": "1h düşüş eğilimi + 4h engel = İşleme girmem",
+        "not": "1 saatlik düşüş gösterirken 4 saatlik direnç altında kararsız kaldığı için bu aşamada ne long ne short açılmıyor."
+      },
+      {
+        "t": 281,
+        "tag": "KURAL",
+        "baslik": "4h dirence not bırak: 'Short için incele'",
+        "not": "Üstteki 4h direnç bölgesine çift tıklayıp 'Short için incele' notu yazılıyor; fiyat oraya vurup gücü biterse short o zaman değerlendirilecek."
+      }
+    ]
+  },
+  "Bilgilendirme Önemli 08102022.mp4": {
+    "puf": "10x pozisyonu günlerce açık bırakıp ikiye katlama hayali yoktur — yönü bilip kısa ısırıklarla kaçılır; başkasından 'bu ne olur?' diye sinyal beklemek yerine 5m/15m/30m uyumsuzlukları sistemli çalışarak kendin okursun.",
+    "dikkat": [
+      "Uyumsuzluk %100 kesin değildir, yalnızca bir göstergedir; düzgün çalışan hazır indikatörü olmadığı için gözle yakalanmalıdır.",
+      "Günde %10 alabilmek bile 5–6 saat disiplinli çalışma gerektirir; grup pump/sinyal grubu değil ortak analiz alanıdır."
+    ],
+    "anlar": [
+      {
+        "t": 0,
+        "tag": "KURAL",
+        "baslik": "LIT 1h düzenli uyumsuzluk ve devamında %11 düşüş",
+        "not": "LIT'te fiyat tepe yaparken göstergenin yatay kalmasıyla çizilen düzenli uyumsuzluk inceleniyor; 4h devamında bir ısırık alındıktan sonra toplam %11 düşmüş."
+      },
+      {
+        "t": 99,
+        "tag": "RİSK",
+        "baslik": "4 günde 10x'le ikiye katlama hayali yok",
+        "not": "4–8 Ekim arasındaki %11 düşüşte 1.000$ × 10x (10.000$) pozisyon 4 gün açık bırakılmaz; yönü bilip içeride kısa ısırıklarla kaçılır."
+      },
+      {
+        "t": 189,
+        "tag": "KURAL",
+        "baslik": "5m, 15m ve 30m uyumsuzluklarını grupta paylaş",
+        "not": "Uyumsuzluk için doğru çalışan hazır bir indikatör yok; özellikle 5m, 15m ve 30m'de görülen uyumsuzluklar paylaşılarak kolektif göz alışkanlığı kuruluyor."
+      },
+      {
+        "t": 237,
+        "tag": "RİSK",
+        "baslik": "Uyumsuzluk %100 garanti değildir",
+        "not": "Her uyumsuzluğun kesin çalışmayacağı, bunun da diğerleri gibi bir indikatör olarak değerlendirilmesi gerektiği vurgulanıyor."
+      },
+      {
+        "t": 253,
+        "tag": "KURAL",
+        "baslik": "1.000$ + günde 5–6 saat çalışma ile bağımsızlık",
+        "not": "Başkasının ağzına veya sinyaline bakmadan, kendi sistemini kurup kendini tanıyarak 1.000$ sermaye ve günde 5–6 saat emekle yaşanabileceği anlatılıyor."
+      },
+      {
+        "t": 319,
+        "tag": "KURAL",
+        "baslik": "Paylaşım standardı (maks. 10x) ve Binance duyuru yazılımı planı",
+        "not": "Grupta paylaşılan işlemler maksimum 10x (4x–6x da olur) olmalı; kaçırılan Binance duyuruları için cep alarmı verecek yazılım geliştirme planı paylaşılıyor."
+      },
+      {
+        "t": 401,
+        "tag": "KURAL",
+        "baslik": "'Hocam bu ne olur?' yok — kendi analizini sun",
+        "not": "Günde %10 kazanmak için 5–6 saat çalışıldığı hatırlatılıyor; pump grubu alışkanlığı yerine 'burada şunu gördüm, hacme bakalım' yaklaşımı isteniyor."
+      }
+    ]
+  },
+  "Bilgilendirme Önemli.mp4": {
+    "puf": "10x pozisyonu günlerce açık bırakıp ikiye katlama hayali yoktur — yönü bilip kısa ısırıklarla kaçılır; başkasından 'bu ne olur?' diye sinyal beklemek yerine 5m/15m/30m uyumsuzlukları sistemli çalışarak kendin okursun.",
+    "dikkat": [
+      "Not: Bu dosya Bilgilendirme Önemli 08102022.mp4 ile birebir aynı kayıttır (SHA-256 eşleşir).",
+      "Uyumsuzluk %100 kesin değildir, yalnızca bir göstergedir; düzgün çalışan hazır indikatörü olmadığı için gözle yakalanmalıdır.",
+      "Günde %10 alabilmek bile 5–6 saat disiplinli çalışma gerektirir; grup pump/sinyal grubu değil ortak analiz alanıdır."
+    ],
+    "anlar": [
+      {
+        "t": 0,
+        "tag": "KURAL",
+        "baslik": "LIT 1h düzenli uyumsuzluk ve devamında %11 düşüş",
+        "not": "LIT'te fiyat tepe yaparken göstergenin yatay kalmasıyla çizilen düzenli uyumsuzluk inceleniyor; 4h devamında bir ısırık alındıktan sonra toplam %11 düşmüş."
+      },
+      {
+        "t": 99,
+        "tag": "RİSK",
+        "baslik": "4 günde 10x'le ikiye katlama hayali yok",
+        "not": "4–8 Ekim arasındaki %11 düşüşte 1.000$ × 10x (10.000$) pozisyon 4 gün açık bırakılmaz; yönü bilip içeride kısa ısırıklarla kaçılır."
+      },
+      {
+        "t": 189,
+        "tag": "KURAL",
+        "baslik": "5m, 15m ve 30m uyumsuzluklarını grupta paylaş",
+        "not": "Uyumsuzluk için doğru çalışan hazır bir indikatör yok; özellikle 5m, 15m ve 30m'de görülen uyumsuzluklar paylaşılarak kolektif göz alışkanlığı kuruluyor."
+      },
+      {
+        "t": 237,
+        "tag": "RİSK",
+        "baslik": "Uyumsuzluk %100 garanti değildir",
+        "not": "Her uyumsuzluğun kesin çalışmayacağı, bunun da diğerleri gibi bir indikatör olarak değerlendirilmesi gerektiği vurgulanıyor."
+      },
+      {
+        "t": 253,
+        "tag": "KURAL",
+        "baslik": "1.000$ + günde 5–6 saat çalışma ile bağımsızlık",
+        "not": "Başkasının ağzına veya sinyaline bakmadan, kendi sistemini kurup kendini tanıyarak 1.000$ sermaye ve günde 5–6 saat emekle yaşanabileceği anlatılıyor."
+      },
+      {
+        "t": 319,
+        "tag": "KURAL",
+        "baslik": "Paylaşım standardı (maks. 10x) ve Binance duyuru yazılımı planı",
+        "not": "Grupta paylaşılan işlemler maksimum 10x (4x–6x da olur) olmalı; kaçırılan Binance duyuruları için cep alarmı verecek yazılım geliştirme planı paylaşılıyor."
+      },
+      {
+        "t": 401,
+        "tag": "KURAL",
+        "baslik": "'Hocam bu ne olur?' yok — kendi analizini sun",
+        "not": "Günde %10 kazanmak için 5–6 saat çalışıldığı hatırlatılıyor; pump grubu alışkanlığı yerine 'burada şunu gördüm, hacme bakalım' yaklaşımı isteniyor."
+      }
+    ]
+  },
+  "Bilgilendirme Önemli 12102022.mp4": {
+    "puf": "Scalping'de pozisyon geceden sabaha bırakılmaz ve sattıktan sonra coin %20 daha düşse bile arkasına bakılmaz; M1 (±%1 fiyat), V3 (%3 hacim) ve filtrelenmiş Binance Duyuru botlarını Telegram'da ayrı klasörde toplayıp yalnız sivrilerde vur-kaç yapılır.",
+    "dikkat": [
+      "Binance Duyuru Alarmı sunucuyu zorlamamak için birkaç dakika gecikmeli gelir; anlık yarış değil, hacim çekebilecek haberleri (yüksek staking ödülü, yeni listeleme, delist, margin) izlemek içindir.",
+      "M1 ve V3 botları eğitimi bitirdikten sonra açılır; eğitim sürerken hepsini aynı anda takip etmek kafa karıştırır."
+    ],
+    "anlar": [
+      {
+        "t": 0,
+        "tag": "ÇIKIŞ",
+        "baslik": "TOMO short değerlendirmesi: pozisyon geceden sabaha bırakılmaz",
+        "not": "Gece 23:00'te açılan TOMO short'ta 41.83 alarmı ertesi gün 15:30'da eşleşmiş (41.24'e inmiş); scalping'de pozisyon bırakılıp günlük işlere gidilmez, ısırıp kaçılır."
+      },
+      {
+        "t": 50,
+        "tag": "KURAL",
+        "baslik": "10$ işlemde 1$'ı affetme — kapattıktan sonra arkana bakma",
+        "not": "10$–15$ işlemde 0,83$–1,20$ kâr 100$'da 10$ demektir; işlem kapanıp kasaya yazıldıktan sonra coin %5–20 daha düşse bile önemsenmez, rüzgar ters de esebilir."
+      },
+      {
+        "t": 127,
+        "tag": "KURAL",
+        "baslik": "M1 kanalı: hacme bakmadan ±%1 fiyat hareketi",
+        "not": "M1 botu hacmin büyüklüğüne bakmaksızın ±%1 artı/eksi fiyat değişimlerini anlık gösteren temel tarama kanalıdır."
+      },
+      {
+        "t": 168,
+        "tag": "KURAL",
+        "baslik": "Binance Duyuru Alarmı: gecikmeli ama temiz haber filtresi",
+        "not": "Sunucuyu yormamak için birkaç dakika gecikmeli gelir; airdrop/bonus kandırmacaları ayıklanıp yeni listeleme, delist ve gerçek duyurular aktarılır."
+      },
+      {
+        "t": 278,
+        "tag": "BEKLE",
+        "baslik": "Haberleri para kilitlemek için değil hacim takibi için oku",
+        "not": "İkili yatırım veya staking'de para kilitlenmez; ancak %60–120 gibi yüksek ödüller veya Futures karşılığı olan Isolated Margin eklemeleri hacim yaratırsa fırsat izlenir."
+      },
+      {
+        "t": 667,
+        "tag": "RİSK",
+        "baslik": "ALPINE duyurusu örneği: BTC kötüyse ve coin tanınmıyorsa pas geç",
+        "not": "Sabah 07:00 ALPINE staking duyurusu BTC zayıflığı ve yetersiz ödül nedeniyle tepki vermemiş; tanınmayan spot coinlere strateji kurulmaz."
+      },
+      {
+        "t": 711,
+        "tag": "GİRİŞ",
+        "baslik": "V3 kanalı: %3 hacim değişikliğiyle sivrileri yakalama",
+        "not": "İp gibi yatay grafikte işlem yapılmaz; %3 hacim artışı/değişikliği dengeyi bozup sivri hareket oluşturduğunda trene binip kısa ısırıkla kaçılır."
+      },
+      {
+        "t": 830,
+        "tag": "KURAL",
+        "baslik": "Telegram klasör düzeni ve eğitim sonrası bot erişimi",
+        "not": "Ayarlar → Klasörler üzerinden 'Kripto Eğitim' klasörü açılıp kanallar düzenli tutulur; kafa karışmaması için M1/V3 erişimi eğitim bittikten sonra verilir."
+      }
+    ]
+  },
+  "KLAY 2 22102022.mp4": {
+    "puf": "Dünkü KLAY short'undan zamanında kaçılmasaydı fiyat tersine %6 (10x'te %60) sıçrayıp pozisyonu 'çarşafa dolaştıracaktı'; scalping'de düşecek diye açık bırakılmaz, vur-kaç yapıp sonraki fırsatı tekrar izlersin.",
+    "dikkat": [
+      "21.10.2022 KLAY canlı işleminin ertesi gün (Cumartesi 12:36) yapılan grafik ve sonuç değerlendirmesidir.",
+      "V3 hacim göstermiyorsa piyasada hacim yoktur; hafta sonu zorla işlem aranmaz, gerekirse Pazar veya Pazartesi beklenir."
+    ],
+    "anlar": [
+      {
+        "t": 23,
+        "tag": "KURAL",
+        "baslik": "Dünkü KLAY çizgisi ve 5m/15m uyumsuzluk kontrolü",
+        "not": "21 Ekim'de 5m ve 15m uyumsuzlukla açılan KLAY short çizgisi, ertesi gün (22 Ekim Cumartesi 12:36) 1 saatlik grafikte yeniden değerlendiriliyor."
+      },
+      {
+        "t": 76,
+        "tag": "ÇIKIŞ",
+        "baslik": "30m çıkma hevesi nedeniyle zamanında kaçış",
+        "not": "Düşüş beklentisine rağmen 30 dakikalık göstergedeki yukarı heves görülüp kâr alınarak çıkılmış; scalping'de 'nasıl olsa düşer' diye pozisyon bırakılmaz."
+      },
+      {
+        "t": 101,
+        "tag": "RİSK",
+        "baslik": "Çıkılmasaydı tersine %6 (10x'te %60) sıçrama tuzağı",
+        "not": "Dünkü işlemden çıkılmasaydı fiyat tersine %6 (10x kaldıraçta %60) yükselip pozisyonu 'çarşafa dolaştıracaktı'."
+      },
+      {
+        "t": 120,
+        "tag": "KURAL",
+        "baslik": "Çıkıp yeniden takip: sonraki düşüşte tekrar %40–60 fırsat",
+        "not": "İlk kârı alıp çıktıktan sonra takibe devam edildiğinde KLAY tepeden tekrar %40–60 (10x) düşüş fırsatı vermiş."
+      },
+      {
+        "t": 159,
+        "tag": "BEKLE",
+        "baslik": "V3 sessizse hacim yok — Cumartesi zorlama yok",
+        "not": "Dünden beri V3 düzgün bir hacim sinyali vermiyor çünkü piyasada hacim yok; uygun fırsat çıkarsa girilir, çıkmazsa Pazar veya Pazartesi beklenir."
+      }
+    ]
+  },
+  "LIT 04102022.mp4": {
+    "puf": "Scalping yaparken 1d/4h/1h yönünü es geçme ve aynı coinde bir long bir short oynayıp zihnini yakma; şart oluşana kadar dışarıda bekle, +%7–8 kârı görünce açgözlülükle geri verme.",
+    "dikkat": [
+      "60 dakikalık gerçek zamanlı seanstır; 46:05–56:27 arası (~10,5 dk) hedefi bekleyen sessiz bölümdür.",
+      "İlk shortta +%7–8 kârı almayıp girişe (0.914) stop koyunca kâr uçtu; ikinci denemede ufak dalgada patlamasın diye yakın stop bırakmadan limit hedef beklendi.",
+      "Aşırı özgüven veya odak bozacak durumlarda ekran başına oturma; gelmeyen setup'a girmek zorunda değilsin."
+    ],
+    "anlar": [
+      {
+        "t": 0,
+        "tag": "KURAL",
+        "baslik": "4h kırmızı kapanış + %22 sonrası short planı",
+        "not": "LIT dün %22 yükselmiş ama saatlik RSI desteklememiş; 07:00 4h mumu kırmızı açıp hacim 39M$'dan 6M$'a düşmüş. 5m EMA 9 altı ve negatif bölge bekleniyor."
+      },
+      {
+        "t": 201,
+        "tag": "KURAL",
+        "baslik": "Üst dilimleri es geçme, tek yöne kanalize ol",
+        "not": "Scalp diye 1d/4h/1h bırakılmaz; 15m yukarı zorlasa da 4h ağır basıyor. 'Çıkarsa long, düşerse short' yerine tek plana sadık kalınır."
+      },
+      {
+        "t": 459,
+        "tag": "BEKLE",
+        "baslik": "Sinyale atlama: dışarıda beklemek kuraldır",
+        "not": "06:41'deki düşüş sinyaline rağmen şartlar oluşmadan girilmiyor; 'işleme girip beklemek iğrenç bir şey', gelmezse işlem açılmaz."
+      },
+      {
+        "t": 1033,
+        "tag": "BEKLE",
+        "baslik": "1h yukarı kesme riski ve 5m Mavilim teyidi",
+        "not": "Saatlik alttan kesmeye çalışıyor ve 5m Mavilim'den tepki riski var (1h hacim 20M$); yine de 4h ortadayken long beklenmez, kırılım izlenir."
+      },
+      {
+        "t": 1166,
+        "tag": "GİRİŞ",
+        "baslik": "İlk short girişi (0.914) ve 0.897 limit hedef",
+        "not": "Kasa 10,67$ ile 0.914'ten short açıldı; kısa sürede +%5,5 görüldü ve 0.897 seviyesine limit kâr al emri girildi."
+      },
+      {
+        "t": 1764,
+        "tag": "RİSK",
+        "baslik": "+%7–8 kârda çıkmamak ve 0.914 giriş stopu",
+        "not": "+%7–8 kâr görülmesine rağmen hedef beklenip çıkılmadı; giriş noktası 0.914 civarına (komisyon payıyla 0.913) stop-loss yerleştirildi."
+      },
+      {
+        "t": 1940,
+        "tag": "RİSK",
+        "baslik": "Açgözlülük bedeli: stop patladı (10,70$)",
+        "not": "Kahve almaya gidemeden giriş stopu patladı; +%7–8 kâr gitti, komisyon sonrası kasa yalnız +3 cent artarak 10,70$ oldu."
+      },
+      {
+        "t": 2039,
+        "tag": "GİRİŞ",
+        "baslik": "Plana sadakat: 30m negatifle ikinci short",
+        "not": "30m negatif bölgeye geçip 4h yön aşağı kalınca %100 kasa ve yine 0.897 hedefiyle ikinci short açıldı; bu kez yakın stop konmadı."
+      },
+      {
+        "t": 2654,
+        "tag": "BEKLE",
+        "baslik": "0.90 psikolojik sınırı ve hacim erimesi (39M → 15M)",
+        "not": "0.90 psikolojik sınırında oyalansa da saatlik hacim 39M → 33M → 15M$'a eridi; 0.89 kırılınca düşüşün hızlanması bekleniyor."
+      },
+      {
+        "t": 3387,
+        "tag": "ÇIKIŞ",
+        "baslik": "Limit hedef doldu (10:05 · 11,64$)",
+        "not": "Sabırlı bekleyişin ardından limit emir gerçekleşti; kasa 11,64$'a çıkarak iki işlemde neredeyse %20 büyüdü."
+      }
+    ]
+  },
+  "REN 04102022.mp4": {
+    "puf": "Hacim artarken pump ihtimaline girmek istisnaidir ve risklidir: asla tam kasayla değil en fazla yarım sermayeyle (5$ × 10x) gir, abartılı hedef yerine ~%1 mesafe koy ve +%7'yi görünce al çık.",
+    "dikkat": [
+      "Bot sinyalleri yalnızca tepe ve dipleri gösterir; tahtadaki alıcı/satıcı ve saatlik hacim artışı (17M → 20M$) ayrıca okunmalıdır.",
+      "Pump denemesi her işlemde uygulanacak standart kural değildir; 07:52–08:25 arası kısa bekleme sonrası +%7'de marketten çıkılır."
+    ],
+    "anlar": [
+      {
+        "t": 0,
+        "tag": "KURAL",
+        "baslik": "12:40 REN sinyali: bot tepe/dip gösterir, yorum senin",
+        "not": "12:40'ta gelen REN sinyaline hemen girilmiyor; tahta şimdilik satıcılı olsa da 5m destek ve 14–17M$ hacim takip ediliyor."
+      },
+      {
+        "t": 167,
+        "tag": "BEKLE",
+        "baslik": "Çift senaryo planı: satış baskısı mı, hacimli pump mı?",
+        "not": "Sert satış gelirse küçük short, hacim artıp göstergeler dipten yükselirken fiyat tutunursa pump olasılığı izleniyor."
+      },
+      {
+        "t": 261,
+        "tag": "GİRİŞ",
+        "baslik": "Pump kuralı: yalnız yarım sermaye (5$ × 10x)",
+        "not": "Yürüme emaresi görülünce para girişi kesin olmadığı için 10$ × 10x yerine kasanın yarısı 5$ × 10x (50$) ile long şansı deneniyor."
+      },
+      {
+        "t": 354,
+        "tag": "RİSK",
+        "baslik": "Riskli işlemde abartma: 0.1290 değil 0.1279 limit",
+        "not": "Saatlik hacim 17M → 20M$'a çıkınca riskli pump işleminde uzak 0.1290 yerine ~%1 mesafedeki 0.1279'a limit emir konuyor."
+      },
+      {
+        "t": 424,
+        "tag": "KURAL",
+        "baslik": "Pump kovalamak her zaman yapılacak iş değil",
+        "not": "1h yapısı ve artan hacimle +%3 bandındaki coinlerde yapılan bu deneme istisnaidir; bilinçli risk alarak uygulanır."
+      },
+      {
+        "t": 550,
+        "tag": "ÇIKIŞ",
+        "baslik": "+%7 kârı al kaç: 2–3 dk'da 11,91$",
+        "not": "0,35$ / +%7 kâr görülünce açgözlü olmadan marketten çıkıldı; 2–3 dakikada +0,27$ netle kasa 11,91$'a yükseldi."
+      }
+    ]
+  },
+  "ENS 05102022.mp4": {
+    "puf": "Her sinyale ve düşük hacimli 'kırık tahta' coine girilmez; 1 saatlik negatif bölgede iğne tepkisine açılan long riskli ve yavaştır, bu yüzden tahta dengesiyle limit çıkış revize edilip tetikte beklenir.",
+    "dikkat": [
+      "50 dakikalık gerçek zamanlı seans kaydıdır; 11:56–15:35 (~3,5 dk), 20:30–27:19 (~7 dk) ve 43:15–45:52 (~2,5 dk) arası sessiz bekleme bölümleridir.",
+      "Dakikalık 250–900$ hacimli coinlerde indikatör kesişimi görülse bile işlem açma (DASH örneği); hacim ve hacimli kırılım şarttır.",
+      "1 saatlik negatif bölgede tersine tepki oynarken aşırı satış gelirse ne Mavilim ne çizgi tutar; ekran başında tetikte ol."
+    ],
+    "anlar": [
+      {
+        "t": 71,
+        "tag": "KURAL",
+        "baslik": "1s LinReg + EMA 9 teyidi (LIT %40 düşüş dersi)",
+        "not": "Dünkü LIT grafiğinde 1s uyumsuzluk, LinReg negatif bölge ve EMA 9 teması sonrası 22:00–07:00 arası %40 düşüş olmuş; 1s grafik süs değil, yön ve hedefi görmek için açık tutulur."
+      },
+      {
+        "t": 344,
+        "tag": "RİSK",
+        "baslik": "DASH uyarısı: 250$ hacimli 'kırık tahta'",
+        "not": "09:32 sinyalinde dakikalık hacim 250–907$, tüm saatlik işlem 13 bin$; tek 182 bin$'lık girişle zıplamış. Her sinyale girilmez, hacim candır."
+      },
+      {
+        "t": 485,
+        "tag": "BEKLE",
+        "baslik": "ENS radarda: 4s EMA 200 ve Mavilim desteği",
+        "not": "1m tepki, Mavilim üzeri duruş ve 1s iğne/RSI farkı izleniyor; ancak 1s yön aşağıda (kırmızı bölge) ve hacim çok düşük (5–16 bin$)."
+      },
+      {
+        "t": 701,
+        "tag": "BEKLE",
+        "baslik": "Uygun değilse bekle — ne long ne short",
+        "not": "Çizgi üstü hacimli kırılım olmadan acele edilmiyor; mevcut görüntü ne long ne short için uygun olduğundan birkaç dakika bekleniyor."
+      },
+      {
+        "t": 935,
+        "tag": "GİRİŞ",
+        "baslik": "ENS long sonrası 15.745 limit satış emri",
+        "not": "Önceki desteklerin dirence döneceği 15.745 seviyesine ilk kâr al limit emri verilerek destek-direnç çalışması izleniyor."
+      },
+      {
+        "t": 1109,
+        "tag": "BEKLE",
+        "baslik": "Eksiye geçse de 5m dönüş + saatlik Mavilim",
+        "not": "5m çizgi yukarı döndü, Stokastik dipte ve saatlik Mavilim destekliyor; 30–70 döngüsü ve yükselen dip çabasıyla sabırla bekleniyor."
+      },
+      {
+        "t": 2022,
+        "tag": "ÇIKIŞ",
+        "baslik": "Emir revizesi 15.841 + tahtada 1,6M$ alıcı",
+        "not": "Limit çıkış, satış baskısı ve LinReg orta bandına denk gelen 15.841'e revize ediliyor; tahtada alıcılar 1,6M$ ile satıcılara (1,1M$) üstün."
+      },
+      {
+        "t": 2312,
+        "tag": "RİSK",
+        "baslik": "Negatif bölgede long = yavaş ve riskli",
+        "not": "1s kırmızı bölge es geçilmemeli; sadece iğne tepkisi alındığı için hareket yavaş. Aşırı satış gelirse ne Mavilim ne çizgi dinler, tetikte beklenir."
+      },
+      {
+        "t": 2752,
+        "tag": "KURAL",
+        "baslik": "Hacim düşerken fiyat neden yükselir?",
+        "not": "Önceki saatte 285 bin$ hacimde satış varken yeni saatte satış gelmediği için fiyat düşük hacimle yükseliyor; 30m/1s baskısı bilinerek izleniyor."
+      },
+      {
+        "t": 2911,
+        "tag": "ÇIKIŞ",
+        "baslik": "Hedef doldu — Kasa 12,79$ (+%30'a yakın)",
+        "not": "05.10.2022 saat 13:41'de işlem kârla kapandı; 10$ başlangıç kasası toplam +2,79$ ile neredeyse %30 büyüdü ve hemen kasa defterine işlendi."
+      }
+    ]
+  },
+  "LIT 05102022.mp4": {
+    "puf": "Önceki gün shortladığın coinde hacim sürüyorsa yeni kırılımda yönünü güncelleyebilirsin; 15m hacim 2,8M$'dan 17M$'a fırlayıp 0.922 hedefine ulaşınca +%20'yi al ve arkadan bakma.",
+    "dikkat": [
+      "06:00–07:43 arası (~1 dk 43 sn) fiyatın 0.922 hedefine gidişini bekleyen sessiz aralıktır.",
+      "Bu işlemde ekran başında olunduğu için %1 (%10 ROE) erken limit emri konmamış, 15m 17M$ hacimle +%20'de market çıkışı yapılmıştır."
+    ],
+    "anlar": [
+      {
+        "t": 0,
+        "tag": "KURAL",
+        "baslik": "Hacim sürüyorsa coini takipte kal (15:07 LIT sinyali)",
+        "not": "Dünkü short tamamlandıktan sonra keyfi yön değiştirmek değil, coinde hacim sürdüğü için 15:07 sinyaliyle yeni yukarı kırılımı takip etmek esas."
+      },
+      {
+        "t": 61,
+        "tag": "GİRİŞ",
+        "baslik": "Tahta teyidiyle 0.890 long (0.87 destek, 0.89 satış zayıf)",
+        "not": "Tahtada 0.87 kademesi güçlü, 0.89'da satış azalmış ve 30m kırılım hazırlığında (daha yüksek ikinci tepe) → 0.890'dan 10$ × 10x long."
+      },
+      {
+        "t": 244,
+        "tag": "BEKLE",
+        "baslik": "Ekran başındayken %1 limit koymama tercihi",
+        "not": "Mavilim altına sıkışmış ve yön yukarı; 10$ pozisyonla %1 (%10 ROE) erken limit koymayıp başında bekleyerek kırılımı izlemeyi seçiyor."
+      },
+      {
+        "t": 290,
+        "tag": "BEKLE",
+        "baslik": "15m hacim 2,8M → 17M$ sıçraması ve 0.922 hedefi",
+        "not": "15:07 sinyal periyodunda 15 dakikalık hacim 17M$'a fırlayınca 0.922 potansiyeli güçleniyor ve kırılım bekleniyor."
+      },
+      {
+        "t": 463,
+        "tag": "ÇIKIŞ",
+        "baslik": "0.922 geldi: +%20 market çıkışı (15:23 · 14,85$)",
+        "not": "Hedeflenen 0.922 hızlıca görülünce +%20 kârla marketten çıkılıp kasa 14,85$ olarak deftere kaydedildi."
+      },
+      {
+        "t": 620,
+        "tag": "KURAL",
+        "baslik": "Çıktıktan sonra devam ederse üzülme",
+        "not": "Fiyat 0.946'ya doğru devam edebilecek olsa da pişman olunmaz; ani satışın ne zaman geleceği bilinmez, 3–5 dakikada ~%20 kâr yeterlidir."
+      }
+    ]
+  },
+  "INJ 05102022.mp4": {
+    "puf": "Hızlı pump sinyallerinde yarım sermayeyle hızlı girip hızlı çık; 1 saatlikte fiyat yükselirken RSI desteklemiyorsa (ayı uyumsuzluğu) 1.918 limitini zorlamadan +%8–9'da kes.",
+    "dikkat": [
+      "04:58–06:44 arası (~1 dk 46 sn) hedefin ve 1h RSI uyumsuzluğunun izlendiği sessiz bölümdür.",
+      "Eğitmen kendi işleminde 100$ (10$ × 10x) girse de izleyicilere bu tarz hızlı pump'larda kasanın en fazla %50'siyle girmeyi özellikle tembihler."
+    ],
+    "anlar": [
+      {
+        "t": 0,
+        "tag": "GİRİŞ",
+        "baslik": "19:42 INJ sinyali: hızlı hareket, 100$ long",
+        "not": "19:42 sinyali sonrası fiyat 1.880'den 1.90'a hızlanınca vakit kaybetmeden 100$ (10$ × 10x) long açıldı ve alır almaz 1.910'a yürüdü."
+      },
+      {
+        "t": 95,
+        "tag": "RİSK",
+        "baslik": "Pump kuralı: paranın %50'siyle girin",
+        "not": "Pump'a dahil olundu; kendisi tam girse de yeni başlayanlar bu tarz sert hareketlerde kasanın en fazla %50'siyle pozisyon almalı."
+      },
+      {
+        "t": 129,
+        "tag": "ÇIKIŞ",
+        "baslik": "1.918 seviyesine limit çıkış emri",
+        "not": "Fiyat 1.911–1.914 bandındayken kârı almak için 1.918'e limit emri yerleştirilip beklenmeye başlandı."
+      },
+      {
+        "t": 224,
+        "tag": "BEKLE",
+        "baslik": "1h tepelerde RSI uyumsuzluğu ve hacim bağımlılığı",
+        "not": "1 saatlik tepelerde grafik ile RSI arasında uyumsuzluk görünüyor; bir tık daha gitmesi tamamen anlık hacim akışına bağlı."
+      },
+      {
+        "t": 404,
+        "tag": "RİSK",
+        "baslik": "1h ayı uyumsuzluğu netleşti — fazla kasma",
+        "not": "Fiyat yükselirken 1h RSI desteklemediği için ayı uyumsuzluğu riski öne çıkıyor: 'scalping anlık fırsatları değerlendirmektir, çok kasmamak lazım.'"
+      },
+      {
+        "t": 464,
+        "tag": "ÇIKIŞ",
+        "baslik": "+%8–9 kârda erken kesim (19:54 · 15,50$)",
+        "not": "Ayı uyumsuzluğu karşısında limit beklenmeden +%8–9 kârda işlem kesildi; kasa 14,85$'dan 15,50$'a yükselip deftere yazıldı."
+      }
+    ]
+  },
+  "INJ 2 06102022.mp4": {
+    "puf": "Dün %38 düşen coinde 4 saatliğe bakıp körü körüne short açma — günlük hâlâ yukarı istiyorsa ve 1m/5m Mavilim+PMax üstünde frene basıyorsa 10x'te %0,5–%1 spot (ROE +%10) alıp çık.",
+    "dikkat": [
+      "06:02–09:49 arası (~4 dk) giriş öncesi 1 dakikalık frenleme ve kesişim için sessiz bekleme bölümüdür.",
+      "10x scalping zaten yüksek riskli bir hamledir; fiyat hızlı artarken 'daha devamı var' demek açgözlülüktür.",
+      "İşlem bittiğinde kârı hemen kasa defterine yazmak 'scalp zehirlenmesi'ni (gereksiz tekrar işlemi) engeller."
+    ],
+    "anlar": [
+      {
+        "t": 44,
+        "tag": "KURAL",
+        "baslik": "Scalping ≠ 10x açıp üzerine uyumak",
+        "not": "Dünkü INJ uyumsuzluğunda tepeden kısa ısırık alınıp çıkılmış (sonra %37–38 düşmüş); scalping kısa aralıklarla ekran başında yapılır, geceye bırakılmaz."
+      },
+      {
+        "t": 246,
+        "tag": "RİSK",
+        "baslik": "Herkesin terse düştüğü tuzak (4s vs günlük)",
+        "not": "%38 düşüş sonrası 1s/4s aşağı görünse de günlük hâlâ yukarı istiyor, 1s diplerde RSI soğumuş ve 1m/5m patinaj yapıp yukarı dönüyor; burada short arayanlar terse düşer."
+      },
+      {
+        "t": 347,
+        "tag": "BEKLE",
+        "baslik": "1m frenleme ve hafif kesişim bekleniyor",
+        "not": "Düşüşün frenlediği görülünce acele etmeden 1 dakikalıkta düzeltme ve hafif yukarı kesişim bekleniyor."
+      },
+      {
+        "t": 589,
+        "tag": "KURAL",
+        "baslik": "Mavilim + PMax desteği ve fren okuma",
+        "not": "Sadece EMA 9 teması beklemek yetmez; Mavilim ve PMax destek verirken fiyatın nerede frene bastığını görmek yön dönüşünü yakalatır."
+      },
+      {
+        "t": 661,
+        "tag": "GİRİŞ",
+        "baslik": "1.881'den 10x market long + yüksek konsantrasyon",
+        "not": "Frenleme teyidiyle 1.881'den 10x long açılıyor; scalping iş arasında yapılamaz, bazen %1 için 5–6 saat ekran başında odak gerekir."
+      },
+      {
+        "t": 1027,
+        "tag": "KURAL",
+        "baslik": "10x hedef ölçeği: %0,5 güzel, %1 iyi, %2 olağanüstü",
+        "not": "Tahtada 1.8 alıcı, 1.9 hafif satıcı, 2.0 satıcı var ama 2 beklenmez; 10x'te günlük %10 hedefiyle küçük sermayeyi küçümsemeden adım adım büyüt."
+      },
+      {
+        "t": 1224,
+        "tag": "RİSK",
+        "baslik": "'Daha devamı var' = açgözlülük",
+        "not": "Fiyat hızla yükselirken daha fazlasını beklemek açgözlülüktür; 10x kaldıraç zaten yeterince iddialı bir harekettir, abartma."
+      },
+      {
+        "t": 1448,
+        "tag": "ÇIKIŞ",
+        "baslik": "+%10'da kesildi (Kasa 16,43$) + deftere kayıt",
+        "not": "10x'te +%10 görülünce 'biraz daha' demeden kapatıldı (kasa 16,43$); scalp zehirlenmesine yakalanmamak için hemen deftere işlendi."
+      }
+    ]
+  },
+  "REEF 06102022.mp4": {
+    "puf": "Dev hacimli pump'ta malın nereden boşaltılacağını kimse bilemez: kasanın yarısıyla Isolated marketten gir, hemen bir üst kademeye %1–1,5 limit çıkış koy ve 'trene bakar gibi' bekleme.",
+    "dikkat": [
+      "İlk 5:30 canlı REEF pump işlemi, 05:44 sonrası ise ayı sezonunda pump yönetimi ve büyük pozisyon tekniği anlatımıdır (uzun sessiz bekleme yoktur).",
+      "Hızlı pumplarda fiyat okuyup limit emri anında girebilmek için klavye numpad pratiği şarttır."
+    ],
+    "anlar": [
+      {
+        "t": 0,
+        "tag": "GİRİŞ",
+        "baslik": "REEF M1 pump: yarım kasayla Isolated long",
+        "not": "Sinyal sonrası %30 hareket kaçsa da saatlik hacim 343M'dan 2,3 trilyon (eğitmenin ekran okuması) seviyesine fırlayınca Isolated ve kasanın yarısıyla long açılıyor."
+      },
+      {
+        "t": 118,
+        "tag": "ÇIKIŞ",
+        "baslik": "Kısa ısırık hedefi: 50.99 limit emri",
+        "not": "Hacim 3,2 trilyon seviyesine çıkınca uzak 51.91 yerine 'ısırık alıp kaçma' mantığıyla hemen 50.99 kademesine limit çıkış konuyor."
+      },
+      {
+        "t": 195,
+        "tag": "ÇIKIŞ",
+        "baslik": "50.99 anında doldu (16:52 · 17,18$)",
+        "not": "Limit emir saniyeler içinde gerçekleşti; yarım kasayla yapılan hızlı pump ısırığının ardından kasa 17,18$ olarak deftere işlendi."
+      },
+      {
+        "t": 238,
+        "tag": "KURAL",
+        "baslik": "Numpad hız pratiği olmadan pump scalp yapma",
+        "not": "Sert pumplarda fiyatı görüp limit emrini anında yazabilmek için önce numpad/hesap makinesi hızının kazanılması gerekiyor."
+      },
+      {
+        "t": 425,
+        "tag": "RİSK",
+        "baslik": "Mal nereden boşaltılır bilinmez: %1–1,5 kuralı",
+        "not": "Hacim 343M'dan 5 trilyona çıksa da dönüş anını kimse bilemez; yarım kasayla (10$'da 5$, 100$'da 50$ × 10x) girip %1–1,5 alıp çıkmazsan kumar olur."
+      },
+      {
+        "t": 502,
+        "tag": "KURAL",
+        "baslik": "Büyük parayla teknik: market giriş + anında üst limit",
+        "not": "Dev hacimde (1.000$ × 10x = 10.000$ pozisyonda bile) marketten girilip hemen bir üstüne limit konur; FOMO ile 'trene bakar gibi' beklenmez."
+      }
+    ]
+  },
+  "REEF 2  07102022.mp4": {
+    "puf": "Hacim 80M → 2,45 milyar $'a patlarken 1s pozitifte ve EMA 9 üstünde asla short açma; pump long'unda yalnız yarım sermaye kullan, 40 dakikada beklenen patlama gelmezse zorlamadan kes.",
+    "dikkat": [
+      "~28,5 dakikalık aktif pump kaydıdır (06:41–07:54 ve 10:10–11:17 arası kısa ~1 dakikalık sessiz izleme aralıkları vardır).",
+      "Pump/zirve işlemleri çok tehlikelidir; alışkanlık yapma ve işlem sermayesinin en fazla yarısıyla (%50) gir.",
+      "Beklenen hızlı hareket 40 dakikada oluşmazsa ve long/short dengesi bozulursa kârı küçük de olsa kapatıp çık."
+    ],
+    "anlar": [
+      {
+        "t": 0,
+        "tag": "GİRİŞ",
+        "baslik": "REEF pump 2: Hacim 80M → 133M + yarım sermaye",
+        "not": "Dakikalar içinde 40M$ girişle hacim patlıyor; riskli olduğu için kasanın değil, işlem tutarının yarısıyla (%50) kontrollü giriş planlanıyor."
+      },
+      {
+        "t": 106,
+        "tag": "RİSK",
+        "baslik": "Hacim bakmadan 'çakılır' diye short açma tuzağı",
+        "not": "Hacim 176M→211M'a çıkarken içeridekiler bırakmıyor; 1m PMax al bölgesinde long alınıyor ve ekran başından ayrılınmıyor."
+      },
+      {
+        "t": 204,
+        "tag": "RİSK",
+        "baslik": "Pump işlemleri tehlikelidir, alışkanlık yapma",
+        "not": "Zirve/pump scalpları yüksek risklidir; küçük rakamlarla test edip görmeden büyük parayla alışkanlık haline getirilmemeli."
+      },
+      {
+        "t": 368,
+        "tag": "KURAL",
+        "baslik": "Yüksek hacimde ani iğneye karşı limit emir",
+        "not": "1s pozitif bölgede, PMax ve Mavilim destekli; bu hacimde fiyat anlık iğne atıp dönebileceği için limit emirle çıkış koymak faydalıdır."
+      },
+      {
+        "t": 474,
+        "tag": "BEKLE",
+        "baslik": "Alıcı-satıcı savaşı ve %2 stop avı beklentisi",
+        "not": "Yüksek hacimle shortçular artıyor; %2'ye stop koyan shortçular patlatılırsa 10x'te +%20 potansiyel var, LinReg üstündeki savaş izleniyor."
+      },
+      {
+        "t": 923,
+        "tag": "KURAL",
+        "baslik": "1 milyar $ hacimde neden hâlâ shortlanmaz?",
+        "not": "Hacim 1 milyar $'ı aştı ama 1s grafik hâlâ pozitifte, alttan destekli ve EMA 9 altına inmemiş; EMA 9 kırılıp göstergeler düşmeden short bölgesi oluşmaz."
+      },
+      {
+        "t": 1073,
+        "tag": "KURAL",
+        "baslik": "Sabah rutini: Tarama + delist ve haber kontrolü",
+        "not": "Erken kalkıp piyasa taraması, delist listesi ve haberler incelenerek REEF hacim artışı yakalandı (hacim 2,1 milyar $'a çıktı)."
+      },
+      {
+        "t": 1244,
+        "tag": "BEKLE",
+        "baslik": "40 dakika sınırı ve Long/Short oranı (5,55)",
+        "not": "08:05'ten 08:40'a ~40 dk geçmesine ve hacim 2,45 milyar $'a ulaşmasına rağmen hızlı patlama gelmedi; long/short oranında longların (5,55) yığıldığı görülüyor."
+      },
+      {
+        "t": 1404,
+        "tag": "ÇIKIŞ",
+        "baslik": "40 dk doldu, görüntü bozuldu → kes (Kasa 17,25$)",
+        "not": "Beklenti 40 dakikada gerçekleşmeyip gidişat kötüleşince zorlamadan küçük kârla kapatıldı (07.10.2022, kasa 17,25$)."
+      },
+      {
+        "t": 1562,
+        "tag": "KURAL",
+        "baslik": "Kurtlar Vadisi dersi: Grafiği dizi gibi izleme",
+        "not": "4 sezon izleyip dizide polis olmadığını fark etmeyen taksici gibi grafiğe yüzeysel bakma; arka plandaki hacim, alıcı/satıcı ve long/short dengesini oku, '+%200 scalp' şovlarından uzak dur."
+      }
+    ]
+  },
+  "SUSHI 07102022.mp4": {
+    "puf": "19:00 kapanışı sonrası 1s uyumsuzluk, hacim artmaması ve zayıf BTC ile short açılır; destek çalışınca +%5–7 kârda ısrar etme, market yerine limit emirle çık ve scalping'i 1 saatten fazla uzatma.",
+    "dikkat": [
+      "30 dakikalık canlı işlem kaydıdır (25:43–26:58 arası ~1 dk sessiz bekleme); scalping'de 1 saati aşan işlemler yorucudur.",
+      "Derinlik haritası sıkça yanıltır; tek başına alıcı/satıcı duvarına güvenme.",
+      "Giriş fiyatına (0'a 0) konan stop komisyon nedeniyle ufak zarar yazar; hırs yerine azimle +%5–7 hedefle."
+    ],
+    "anlar": [
+      {
+        "t": 17,
+        "tag": "KURAL",
+        "baslik": "19:00 kapanışı taraması + TV sembol eşitleme",
+        "not": "Masa başına oturunca en çok yükselen/düşen ve hacim liderleri taranır; TradingView'da sembol kilidi açık bırakılırsa tüm zaman dilimleri tek tıkla değişir."
+      },
+      {
+        "t": 218,
+        "tag": "BEKLE",
+        "baslik": "1s uyumsuzlukları çiz ama pozitifte short açma",
+        "not": "1s ve 4s uyumsuzlukları çizmek yön okutur; ancak fiyat hâlâ 1s pozitif bölgedeyse erken short açılmaz, beklenir."
+      },
+      {
+        "t": 452,
+        "tag": "BEKLE",
+        "baslik": "BTC 20.000'den ret yedi · SUSHI radarda",
+        "not": "BTC 20.000'i geçemeyip baskı yerken SUSHI göze çarpıyor; günlük %10 için saatlerce limit emirle sabırlı çalışma gerekir."
+      },
+      {
+        "t": 591,
+        "tag": "KURAL",
+        "baslik": "Sinyalle kolay para yok (ICX %0,5–1 örneği)",
+        "not": "17:34 ICX sinyali tepeyi verse de %1 almak bile emek ister; sadece birilerinin sinyaliyle para kazanma beklentisi gerçekçi değildir."
+      },
+      {
+        "t": 702,
+        "tag": "GİRİŞ",
+        "baslik": "SUSHI 1.3810'dan short girişi (100$ / 10x)",
+        "not": "19:00 kapanışı sonrası 1s uyumsuzluk, yeni saatte hacmin artmaması (8,5M vs önceki 16M) ve BTC zayıflığıyla short başlatılıyor."
+      },
+      {
+        "t": 1048,
+        "tag": "RİSK",
+        "baslik": "Derinlik haritası yanıltır · Cuma / BTC 19.300",
+        "not": "Hafta sonu öncesi BTC 19.300'de; 1.2 seviyesinde alıcı görünse de derinlik haritası sıkça yanıltır, tek başına karar aracı değildir."
+      },
+      {
+        "t": 1297,
+        "tag": "ÇIKIŞ",
+        "baslik": "Destek çalıştı — +%5–7 kârda ısrar etme",
+        "not": "Scalping'de destek bölgesi görülünce aşırı beklenmez; +%5–7 az değildir, asıl disiplin 'damlaya damlaya göl olur' mantığıdır."
+      },
+      {
+        "t": 1336,
+        "tag": "RİSK",
+        "baslik": "Giriş yerine (1.3810) stop denemesi ve hırs uyarısı",
+        "not": "'Beklesek ne olurdu?' sorusu için 1.3810'a giriş stopu konuyor (komisyonla hafif eksi yazar); %40–50 hayali yerine azimle +%5 alınmalı."
+      },
+      {
+        "t": 1660,
+        "tag": "ÇIKIŞ",
+        "baslik": "1.370 limit çıkış → Kasa 17,98$ (+%80)",
+        "not": "Market yerine 1.370 limit emirle +0,73$ kâr alındı; 07.10.2022 saat 19:58'de 10$ başlangıç kasası +%80'e ulaştı."
+      },
+      {
+        "t": 1771,
+        "tag": "KURAL",
+        "baslik": "Scalping'de 1 saat sınırı ve bağımsız analiz",
+        "not": "Sabah Binance haber/delist kontrolü dışında kimseyi dinlemeden ilerledi; 1 saatten uzun süren scalp yorucudur, gerek yok."
+      }
+    ]
+  },
+  "EGLD 09102022.mp4": {
+    "puf": "Hacimsiz Pazar gününde ve ayı sezonunda sığ kalkışmalara (55$'lık EGLD'de 17K–46K$ hacim) önyargısız küçük short ısırığı alınır; ancak sığ tahtaya büyük kaldıraçlı emir (10.000$ × 10x) girersen hacmi şişirir ve botların hedefi olursun.",
+    "dikkat": [
+      "33 dakikalık canlı kayıttır; 07:17–08:59, 14:57–16:51 ve özellikle 21:57–25:09 arası sessiz bekleme bölümleridir.",
+      "Eğitmen normalde hacimsiz Pazar günlerinde işlem yapmadığını, bu kaydı eğitim amacıyla çektiğini özellikle belirtiyor.",
+      "29:49 sonrası Maker/Taker mantığı ve sığ tahtaya büyük parayla girmenin riski anlatılan en kritik teorik bölümdür."
+    ],
+    "anlar": [
+      {
+        "t": 0,
+        "tag": "BEKLE",
+        "baslik": "Hacimsiz Pazar taraması: EGLD tepede ama hacim sığ",
+        "not": "Değişim sıralamasında 55,5$ ile en üstteki EGLD inceleniyor; 17K–46K$ arası çok düşük hacimle zayıf bir kalkışma var."
+      },
+      {
+        "t": 125,
+        "tag": "GİRİŞ",
+        "baslik": "Hacimsiz yükselişe 100$ short girişi",
+        "not": "4h stokastik diplerden kalksa da günlük zayıf ve hacim yetersiz görülerek 100$ pozisyonla short açılıyor."
+      },
+      {
+        "t": 299,
+        "tag": "KURAL",
+        "baslik": "Kısa giriş mantığı: Pazar ayı sezonu ve 55$'da zayıf hacim",
+        "not": "Kağıt uçak benzetmesi: daha önce 1,5M$'dan 1M$'a hacimle çıkan 55$'lık coine bugün yüksek hacim girmesi beklenmiyor."
+      },
+      {
+        "t": 409,
+        "tag": "BEKLE",
+        "baslik": "Scalping 1s tahminle değil başında durarak yapılır",
+        "not": "Destek kırılınca EMA 9 ve 5m LinReg izlenir; BTC'nin 5 dakikada yön değiştirebileceği unutulmadan ekran başında beklenir."
+      },
+      {
+        "t": 771,
+        "tag": "ÇIKIŞ",
+        "baslik": "Önyargısız orta bant hedefi ve 55,05 limit çıkış emri",
+        "not": "Aşırı zorlamadan, orta bant desteğine yakın 55,05 seviyesine limit çıkış emri girilerek küçük artı hedefleniyor."
+      },
+      {
+        "t": 1592,
+        "tag": "ÇIKIŞ",
+        "baslik": "İşlem kapandı: uyumsuzluk + düşük hacim + Mavilim hedefi",
+        "not": "30 dakikalık hacim 12.000$'a kadar sönünce sabırla beklenen short kârla kapandı; alt çizgi Mavilim'e denk geldi."
+      },
+      {
+        "t": 1731,
+        "tag": "KURAL",
+        "baslik": "Kasa 18,52$ (2 × %5 hedefi) ve spot–vadeli farkı",
+        "not": "Kasa 18,5194$ (~18,52$) oldu; iki kez %5 ROE ile günlük %10 hedeflenir. EGLD'ye spotta inansa da vadelide günlük %5'e odaklanır."
+      },
+      {
+        "t": 1789,
+        "tag": "RİSK",
+        "baslik": "Maker/Taker ve sığ tahta tuzağı (büyük emir riski)",
+        "not": "84K$ hacimli tahtaya 10.000$ × 10x (100K$) girersen hacim anında 184K$'a şişer; botlar ve borsa ters işlemle seni avlar."
+      }
+    ]
+  },
+  "TRX 10102022.mp4": {
+    "puf": "Girişi kaçırdığında acele edip kovalama ve bir long bir short zig-zag yapma; 4h uyumsuzlukta tek yöne sadık kalıp +%5 limit hedefte (0,06402) çık ve Order Book'ta 63 satırının 63,9'a kadar her kademeyi kapsadığını unutma.",
+    "dikkat": [
+      "31,5 dakikalık canlı kayıttır; 14:56–18:59 (4 dk) ve 25:33–30:15 (4,5 dk) arası sessiz bekleme bölümleridir.",
+      "03:38–04:47 arasındaki Order Book en geniş kademe okuma detayı (63 satırının 63,9'u da içermesi) tahta takibinde kritik bir inceliktir.",
+      "21:21 sonrası işlem kapandıktan hemen sonra yeniden işleme atlamadan LinReg orta bandı ve 4h mum kapanışının nasıl beklendiğine dikkat et."
+    ],
+    "anlar": [
+      {
+        "t": 0,
+        "tag": "BEKLE",
+        "baslik": "TRX tepe + 137M → 280M hacim, geç kaldıysan acele etme",
+        "not": "TRX tepe yaptı ama osilatörler desteklemiyor; kaydı açarken ilk giriş kaçınca 'geç kaldıysanız acele etmeyin, bir sonrakini kovalarız' uyarısı yapılıyor."
+      },
+      {
+        "t": 218,
+        "tag": "KURAL",
+        "baslik": "Order Book kademe detayı: 63 satırı 63,9'a kadar kapsar",
+        "not": "64'te alıcı zayıf, satış baskısı üstte; en geniş kademede 63 olarak görünen blok aslında 63,9'a kadar olan tüm emirleri toplar."
+      },
+      {
+        "t": 292,
+        "tag": "GİRİŞ",
+        "baslik": "4h stokastik uyumsuzluğu + 5m aşağı → kısa ısırık short",
+        "not": "4 saatlikte stokastik çıkmış ama fiyat çıkamamış, 5m aşağıda ve BTC zayıf; sadece %3 yükselmiş coinde limit yok, küçük ısırık hedefleniyor."
+      },
+      {
+        "t": 410,
+        "tag": "ÇIKIŞ",
+        "baslik": "+%5 hedef disiplini ve 0,06402 limit emir",
+        "not": "Bıktırana kadar vurgulanan +%5 kâr hedefi için 0,06402 seviyesine limit çıkış emri planlanıyor."
+      },
+      {
+        "t": 528,
+        "tag": "KURAL",
+        "baslik": "Bir long bir short yok — tek yönü benimse",
+        "not": "Aşağıya short, dipten long, tepeden tekrar short gibi zig-zag yapılmaz; short yönü benimsendiyse yeni fırsat da sadece short tarafında beklenir."
+      },
+      {
+        "t": 840,
+        "tag": "BEKLE",
+        "baslik": "Geç girişte dolambaçlı seyir — panik yapma",
+        "not": "Tam tepeden girilemediği için küçük düzeltmelerle dolambaçlı ilerlese de 1m LinReg ve uyumsuzluk korunuyor, panik yapılmıyor."
+      },
+      {
+        "t": 1139,
+        "tag": "ÇIKIŞ",
+        "baslik": "İşlem kârla kapandı → kasa 19,80$, hemen saldırma",
+        "not": "Limit hedef gerçekleşip kasa 19,8005$'a (2x sınırına) ulaştı; kârı alınca 'kaçıyor/uçuyor' telaşıyla yeni işleme atlanmıyor."
+      },
+      {
+        "t": 1281,
+        "tag": "RİSK",
+        "baslik": "LinReg orta bant eşiği ve Maker emir iptal riski",
+        "not": "Hacim düşüp çizgi altına inmeden yeni short açılmaz; tahtadaki 3,5'e 4,5 emirleri piyasa yapıcılar (Maker) anında silebilir, üstelik 4h kapanışa 24 dk var."
+      }
+    ]
+  },
+  "ETC 10102022.mp4": {
+    "puf": "Günlüğü berbat coinde %1,5'lik düşüş iğnesine uzun vadeli değil hızlı 'ısır ve kaç' long tepkisi alınır; kasa 2x'e (20$) çıkınca işlem 15$ × 10x (150$) yapılabilir ama 1 cent bile eksi yazarsan anında 10$'a geri dönersin.",
+    "dikkat": [
+      "14 dakikalık yoğun anlatımlı kayıttır, uzun sessiz bekleme aralığı yoktur.",
+      "08:59–11:48 arasındaki kasa büyütme (150$ / 75$) ve tek cent zararda başlangıç sermayesine dönüş prensibi serinin temel kuralıdır.",
+      "12:04 sonrası bol sıfırlı ve testere dişli coinlerde (HOT örneği) BTC kıvılcımıyla shortçu patlatma tehlikesi gösteriliyor."
+    ],
+    "anlar": [
+      {
+        "t": 0,
+        "tag": "GİRİŞ",
+        "baslik": "%1,5 düşüş iğnesi sonrası ETC'de hızlı dip tepkisi long",
+        "not": "20,44 seviyesinde %1,5'lik iğneye hızlı tepki düzeltmesi almak için 100$ pozisyonla anında long açılıyor."
+      },
+      {
+        "t": 62,
+        "tag": "ÇIKIŞ",
+        "baslik": "Günlük zayıfken anında ısır ve kaç → kasa 20,15$ (2x)",
+        "not": "Günlük grafik berbat olduğu için inatlaşmadan 20,46–20,48 civarı hızlıca kesiliyor; kasa 20,15$ ile iki katını ('birinci çinko') geçiyor."
+      },
+      {
+        "t": 238,
+        "tag": "RİSK",
+        "baslik": "Dipte inatlaşma tehlikesi: %7 düşüş = 10x'te -%70 erime",
+        "not": "Günlükte dibi olmayan trendde %7'lik sıradan bir geri çekilme 10x kaldıraçta -%70 zarar ve paranın bitmesi demektir; %8–9 tepki yeterlidir."
+      },
+      {
+        "t": 539,
+        "tag": "KURAL",
+        "baslik": "2x kasa kuralı: 15$ × 10x (150$), pumpta 7,5$ × 10x (75$)",
+        "not": "Sermaye 10$'dan 20$'a katlanıp tecrübe oturunca normal işlemler 150$, pump işlemleri ise yarısı olan 75$ büyüklükle açılabilir."
+      },
+      {
+        "t": 599,
+        "tag": "RİSK",
+        "baslik": "Tek cent zarar prensibi: 20,14$'a düşerse tekrar 10$'a dön",
+        "not": "Kazandıkça tüm kasayla 10x açılmaz; defterde 1 cent bile zarar görülürse (ör. 20,15$ → 20,14$) disiplin gereği yeniden 10$ × 10x'e inilir."
+      },
+      {
+        "t": 724,
+        "tag": "RİSK",
+        "baslik": "Bol sıfırlı ve aşırı testere coin (HOT) tuzağı",
+        "not": "4h ve günlüğü testere dişlerine benzeyen bol sıfırlı coinler doldur-boşalt oyunudur; BTC hafif ateşlenince fırlayıp shortçuları patlatır."
+      }
+    ]
+  },
+  "MKR 10102022.mp4": {
+    "puf": "Arzı az ve birim fiyatı yüksek (~1.000$) MKR gibi coinlerde küçük para girişi sert pump yaratır ama market emir seni en tepeden (1024.50$) sokar; kârı görünce 'bayrak direğine asılmadan' hızla çık.",
+    "dikkat": [
+      "Bu işlem, pump ve market emir riskini canlı göstermek için 7,5$ (kısmi tutar) ile yapılan yüksek riskli bir denemedir.",
+      "Hızlı pump işlemlerinde grafikle borsayı aynı anda görmek kritiktir; tek ekranda konsantrasyon zorlaşır."
+    ],
+    "anlar": [
+      {
+        "t": 0,
+        "tag": "BEKLE",
+        "baslik": "MKR'de ani kalkışma ve saat 14:00 pump geçmişi",
+        "not": "Saniyeler içinde gelen kalkışmada coinin aynı gün saat 14:00'teki önceki pump yapısı ve geri çekilme sonrası toparlanması inceleniyor."
+      },
+      {
+        "t": 59,
+        "tag": "RİSK",
+        "baslik": "7,5$ kısmi tutar ve MKR'nin düşük arz / düşük hacim yapısı",
+        "not": "MKR'nin adedi çok az ve birim fiyatı ~1.000$ olduğu için düşük hacme yüz binlerce dolar girdiğinde hızla pump yapabiliyor; deneme için 7,5$ planlanıyor."
+      },
+      {
+        "t": 101,
+        "tag": "GİRİŞ",
+        "baslik": "Market emirle pump girişi — en tepeden (1024.50$) doldu",
+        "not": "Riski canlı göstermek için marketten long açılıyor; hızlı harekette market emir anında en tepeden (1024.50$) gerçekleşiyor."
+      },
+      {
+        "t": 134,
+        "tag": "BEKLE",
+        "baslik": "Alıcı üstünlüğüyle pump hızlanıyor",
+        "not": "Alıcılar satıcılardan fazla kalınca MKR kaynaklı pump devam ediyor ve işlem hızlıca kâra geçiyor."
+      },
+      {
+        "t": 171,
+        "tag": "ÇIKIŞ",
+        "baslik": "'Birden dönerse bayrak direğine asar' — zorlanınca çıkış",
+        "not": "Fiyat zorlanmaya başlayınca 'başında trene bakar gibi bakmak iyi değil' denilerek geri dönüş riskine karşı kârla çıkılıyor."
+      },
+      {
+        "t": 231,
+        "tag": "KURAL",
+        "baslik": "Kasa 21,5909$ ve hızlı pump'ta çift ekran önemi",
+        "not": "Kasa 21,5909$'a çıkıyor (grafik 1036'yı görmüş); hızlı hareketlerde hem grafiği hem borsayı aynı anda izlemek için çift ekran ve konsantrasyon vurgulanıyor."
+      }
+    ]
+  },
+  "TOM 1 11102022.mp4": {
+    "puf": "Günlük negatif bölgede gelen %11'lik ani pump (10M → 70M → 92M hacim) çoğu zaman robot/algo kaynaklı fake yükseliş ve mal boşaltmadır; yeni saat diliminde hacim 86M → 9M'a sönünce 150$ short kârı rahatça verir.",
+    "dikkat": [
+      "26,5 dakikalık canlı kayıttır; 04:51–10:45 (~6 dk), 17:23–20:22 (~3 dk) ve 21:05–24:49 (~3,5 dk) arası sessiz bekleme bölümleridir.",
+      "2x kasa sonrası ilk kez 150$ (15$ × 10x) pozisyon büyüklüğüyle yapılan canlı işlemdir.",
+      "10:45 ve 15:48'deki 'hacim yükselirken mal boşaltma' ile 'yeni saatte hacmin sönmesi' karşılaştırmasına özellikle dikkat et."
+    ],
+    "anlar": [
+      {
+        "t": 28,
+        "tag": "BEKLE",
+        "baslik": "TOMO %11 sert sıçrama, hacim 10M → 70M — önce yönü izle",
+        "not": "Günlük negatif bölgedeyken hacim 10M$'dan 70M$'a fırlıyor; hemen atlamadan hacim artışıyla birlikte yönün netleşmesi izleniyor."
+      },
+      {
+        "t": 110,
+        "tag": "RİSK",
+        "baslik": "4h robot/algo patlaması risklidir — 5m aşağı döndü",
+        "not": "Ani 4h patlamaları robotların/algoların işi; parayı robota bağlamak risklidir, 5m yönü aşağı dönünce ısırıp kaçmak daha mantıklıdır."
+      },
+      {
+        "t": 180,
+        "tag": "GİRİŞ",
+        "baslik": "Fake pump teyidi (günlük negatif) → 150$ short girişi",
+        "not": "Günlük ve 4h'de yer kalmadığı ve hareketin shortçu avlayan fake bir pump olduğu görülerek 150$ (15$ × 10x) ile short açılıyor."
+      },
+      {
+        "t": 645,
+        "tag": "BEKLE",
+        "baslik": "Hacim 92M ama mal boşaltıyorlar (BTC 18.900 tepkisi)",
+        "not": "BTC 18.900'de 1m'de hafif sekerken TOMO'da daha yükselecekmiş izlenimi verip eldeki malı boşaltıyorlar; günlük hâlâ aşağıda."
+      },
+      {
+        "t": 833,
+        "tag": "KURAL",
+        "baslik": "Yeni 5m mum teyidi ve yakında gelecek V3 göstergesi",
+        "not": "Yeni 5m mum açılışı düşüşü teyit ediyor; bu hareketleri yakalayan V3 (Volume 3) göstergesinin yakında Telegram botlarına ekleneceği belirtiliyor."
+      },
+      {
+        "t": 948,
+        "tag": "BEKLE",
+        "baslik": "Yeni saatte hacim söndü (86M → 9M) — gerçek pump değil",
+        "not": "Önceki saatte 161K'dan 86M'a çıkan hacim yeni saat diliminde 9M'a düştü; gerçek devamlı pump olsa durmadan giderdi, 1m stokastik tekrar tepe yaptı."
+      },
+      {
+        "t": 1489,
+        "tag": "ÇIKIŞ",
+        "baslik": "150$ short marketten kapatıldı → kasa 22,63$",
+        "not": "20$ üzeri kasa kuralıyla açılan 150$ short kârla kapatılıp kasa defterine 22,6266$ (~22,63$) olarak kaydediliyor."
+      }
+    ]
+  },
+  "TOM 2 11102022.mp4": {
+    "puf": "Peş peşe ters yönlü işleme girilmez ama trend sürüyorsa aynı yönde 2. short açılabilir; ancak tahtada alıcılar şaşırtıcı biçimde birikip fiyat yataya sardıysa 10x'te 'suyunun suyuna' gitmeden kârı alıp çıkmalısın.",
+    "dikkat": [
+      "21,8 dakikalık canlı kayıttır; 02:17–08:17 (~6 dk) ve 14:47–16:26 (~1,5 dk) arası sessiz bekleme bölümleridir.",
+      "TOM 1 işleminin hemen devamında, saat 23:00 kapanışı sırasında aynı coinde açılan 2. short örneğidir.",
+      "18:26 sonrası hedef 0,4183'ü beklemeden yataya sarma + alıcı yoğunluğu nedeniyle erken çıkış kararının gerekçesine dikkat et."
+    ],
+    "anlar": [
+      {
+        "t": 0,
+        "tag": "KURAL",
+        "baslik": "Ters işlem yok ama trend sürüyorsa aynı yönde 2. short olur",
+        "not": "Short sonrası hemen long açmaya karşı; ancak yön hâlâ aşağıyı gösteriyorsa kâr alınan coinde tekrar aynı yönde short açılabilir."
+      },
+      {
+        "t": 49,
+        "tag": "GİRİŞ",
+        "baslik": "TOMO'da 150$ ile 2. short — yüksek ama negatif yönlü hacim",
+        "not": "Önceki alıcıların korkarak sattığı negatif hacimle 150$ short açılıyor; yön terse dönerse testere riski nedeniyle hemen bırakılmalı."
+      },
+      {
+        "t": 497,
+        "tag": "ÇIKIŞ",
+        "baslik": "Tüm zaman dilimleri aşağı → 0,4183 limit emir ve alarm",
+        "not": "Tüm periyotlar düşüşü destekleyince 0,4183 seviyesine hem limit kâr al emri hem de alarm kuruluyor."
+      },
+      {
+        "t": 587,
+        "tag": "RİSK",
+        "baslik": "Trade History'de tek eksi yazarsa tekrar 10$ sermayeye dön",
+        "not": "2x kasa sayesinde 150$ açılsa da işlem geçmişinde en ufak eksi görüldüğü an (ör. -1) tekrar 10$ başlangıç sermayesine dönülmesi hatırlatılıyor."
+      },
+      {
+        "t": 671,
+        "tag": "KURAL",
+        "baslik": "23:00 kapanışı sonrası hacim düşüşü + M1 ve V3 botları",
+        "not": "Saat 23 kapanışıyla hacim düşüyor, BTC de aşağıda; volatilite için M1'in yanına %3 hacim değişimi bildiren V3 kanalının geleceği anlatılıyor."
+      },
+      {
+        "t": 821,
+        "tag": "BEKLE",
+        "baslik": "Tahta uyarısı: satıcıya rağmen alıcılar ilginç biçimde fazla",
+        "not": "Tahtacı şüphesiyle Order Book'ta ~900 satıcıya karşılık alıcıların beklenmedik derecede yoğunlaştığı fark ediliyor."
+      },
+      {
+        "t": 1106,
+        "tag": "RİSK",
+        "baslik": "Yataya sarma + dönüş riski — 10x'te 'suyunun suyuna' gitme",
+        "not": "Alıcı fazlası eşliğinde fiyat dakikalarca yataya sarınca 'kesin düşer' iddiasına girilmez; kesişim + hacimle aniden fırlayabilir."
+      },
+      {
+        "t": 1242,
+        "tag": "ÇIKIŞ",
+        "baslik": "'Çıtank' diye erken kâr al → kasa 23,46$ (logaritmik büyüme)",
+        "not": "Gece saatinde yeter demeyi bilip 0,4183'ü beklemeden kârla kapatılıyor; kasa 23,4602$'a (~23,46$) yükseliyor."
+      }
+    ]
+  },
+  "ATOM 12102022.mp4": {
+    "puf": "Zayıf BTC ve satış baskılı tahtada bile yeni dipte pozitif uyumsuzluk + ani hacim artışıyla (9 dk'da 95K) tepki longu alınabilir; ancak 4h ve günlük düşüşte olduğu için inatlaşmadan +%5 civarında anında ısırıp kaçılır.",
+    "dikkat": [
+      "7,5 dakikalık kısa ve kesintisiz canlı işlem kaydıdır; uzun sessiz bekleme yoktur.",
+      "4h ve günlük grafik aşağı meyilli olduğundan bu işlem trend dönüşü değil, tamamen kısa dip tepkisi (scalp) örneğidir.",
+      "06:57'deki iğne tepkisi → 5m Mavilim kırılımı → 1s LinReg üstüne oturma akışı birçok coinde tekrarlayan genel şablondur."
+    ],
+    "anlar": [
+      {
+        "t": 0,
+        "tag": "GİRİŞ",
+        "baslik": "21:06 ATOM sinyali + 9 dk'da 95K hacim → 150$ long",
+        "not": "Bir önceki saatte 165K$ olan hacim yeni saatin ilk 9 dakikasında 95K$'a ulaşıyor; BTC zayıf olsa da grafik tepki gösterdiği için 150$ long açılıyor."
+      },
+      {
+        "t": 87,
+        "tag": "KURAL",
+        "baslik": "Satış baskısına rağmen long sebebi: yeni dipte uyumsuzluk",
+        "not": "Tahtada satış baskısı yoğun olsa da son sinyalde fiyat daha düşük dip yaparken göstergenin yukarıda kalması (uyumsuzluk) tepki sinyali veriyor."
+      },
+      {
+        "t": 238,
+        "tag": "RİSK",
+        "baslik": "4h ve günlük zayıfken ısrarcı olma — %3–5'te kaç",
+        "not": "Günlük grafik sekip tekrar düşecek görünümde olduğu için uzun beklenmez; 10x scalping'de %3–5 kâr görülünce bereket versin denir."
+      },
+      {
+        "t": 289,
+        "tag": "ÇIKIŞ",
+        "baslik": "Hızlı tepki yakalandı → kasa 23,99$",
+        "not": "Dakikalar içinde hedeflenen tepki kârı alınıp pozisyon kapatılıyor; kasa 23,9902$'a (~23,99$) yükselerek 24$ sınırına dayanıyor."
+      },
+      {
+        "t": 383,
+        "tag": "KURAL",
+        "baslik": "Küçük kârı küçümseme: ilk 10$'ın %5'i",
+        "not": "150$ pozisyonda yüzde daha küçük görünse de (~+0,53$) bu kâr 10$ başlangıç sermayesinin %5'ine denk gelir; birkaç işlemde 1,5x ve 3x'e taşır."
+      },
+      {
+        "t": 417,
+        "tag": "KURAL",
+        "baslik": "Genel dip şablonu: iğne → 5m Mavilim → 1s LinReg",
+        "not": "Coinlerin tepki yerleri bu dip iğneleridir; buradan toparlayıp 5m Mavilim'i kırarsa 1 saatlik LinReg üstüne oturur."
+      }
+    ]
+  },
+  "1000Shib 13102022.mp4": {
+    "puf": "BTC 19.100 çizgisi altında zayıfken saatlerdir yükselen ve M1 ile doyum veren 1000SHIB'de 150$ short ile +%10 alıp çıkılır; büyük balinalar ise tepeyi ve psikolojilerini 1–2$'lık küçük eksi short pozisyonlarla test edip asıl girişi 2x–3x limit emirle yapar.",
+    "dikkat": [
+      "13 dakikalık canlı kayıttır; 05:24–08:24 arası ~3 dakikalık sessiz bekleme bölümüdür.",
+      "01:54–04:54 ve 08:24–09:59 arasındaki balina psikoloji/kademeli test taktiği, büyük paranın (500K–1M$) küçük kasa scalping'den nasıl ayrıldığını anlatır.",
+      "1000SHIB gibi yüksek hacimli (~6 milyar) bir tahtada 5m → 15m → 1s domino devrilmesi beklense bile scalp disipliniyle +%10'da çıkılıyor."
+    ],
+    "anlar": [
+      {
+        "t": 0,
+        "tag": "GİRİŞ",
+        "baslik": "BTC 19.100 altında zayıf + M1 doygunluk → 1000SHIB 150$ short",
+        "not": "BTC çizginin altında kaldığı için short aranıyor; saatlerdir çıkan 1000SHIB'de M1 sinyalleriyle doyum görülünce 150$ short açılıyor."
+      },
+      {
+        "t": 114,
+        "tag": "KURAL",
+        "baslik": "Balina taktiği: 1–2$ (5x–10x) küçük short ile tepe takibi",
+        "not": "Büyük oyuncular coinin nereye kadar çıkacağını bilmediğinde 1–2$ (5x–10x) küçük short açıp eksi yazdıkça atmosferi ve para girişini ölçer."
+      },
+      {
+        "t": 238,
+        "tag": "KURAL",
+        "baslik": "Hep ekside duran minik pozisyonların sırrı ve limit short",
+        "not": "Balina ekranlarında sürekli ekside görünen küçük dolarlar psikoloji yönetim aracıdır; tepe olgunlaşınca asıl yüklü short limit emirle basılır."
+      },
+      {
+        "t": 504,
+        "tag": "RİSK",
+        "baslik": "Büyük para (500K–1M$) max 2x–3x ister; küçük kasa ısırıp kaçar",
+        "not": "6 milyar hacimli tahtada bile 500K–1M$ tek hamlede girilip çıkılamaz, en fazla 2x–3x ile uzun beklenir; küçük kasada ise mantık ısırıp kaçmaktır."
+      },
+      {
+        "t": 599,
+        "tag": "BEKLE",
+        "baslik": "Zaman dilimi domino etkisi: 5m → 15m → 1s devrilmesi",
+        "not": "Küçük düzeltme sonrası önce 5m, ardından 15m ve 1s'nin devrilmesi bekleniyor; ancak saatlerce beklemek yerine kısa scalp hedefi korunuyor."
+      },
+      {
+        "t": 697,
+        "tag": "ÇIKIŞ",
+        "baslik": "+%10 kâr görülünce çıkış (+1,15$) → kasa 25,14$",
+        "not": "+%10 kâr yakalanınca hemen kapatılıp deftere 25,1361$ (~25,14$, +1,15$) olarak kaydediliyor."
+      }
+    ]
+  },
+  "REEF 14102022.mp4": {
+    "puf": "Dev hacme (5,5 milyar$+) rağmen beklenen sert hareket gecikiyorsa 'zaman kontrolü' yapıp inatlaşmadan çık; trene binip yerinde inmeyi bil ve pump'ta yarım kasa kuralını bozma.",
+    "dikkat": [
+      "Videoda uzun sessiz bekleme yoktur (~29 sn'lik kısa bir ara dışında kesintisiz anlatım vardır).",
+      "Kasa 2x'i geçince işlem boyutu büyütülse de pump'ta yarım pozisyon (75$) kuralı geçerlidir; eğitmen çekim telaşıyla 150$ açtığını 09:03'te açıkça özeleştiri olarak belirtir."
+    ],
+    "anlar": [
+      {
+        "t": 0,
+        "tag": "GİRİŞ",
+        "baslik": "08:37 seri REEF sinyali ve 5,5B$ hacimle long",
+        "not": "Sabah 07:00'de olmayan 5,5 milyar$+ saatlik hacim ve seri M1 sinyalleriyle 1h yapı güçlenince el tetikte beklenip 00:59'da pump long açılıyor."
+      },
+      {
+        "t": 174,
+        "tag": "KURAL",
+        "baslik": "Trene bin, yerinde in — delikanlılık yapılmaz",
+        "not": "BTC'nin dünkü 17.900$ fake düşüşünden sonra acele edilmez; amaç treni izlemek veya tepede delikanlılık yapmak değil, hedefinde inip kasayı katlamaktır."
+      },
+      {
+        "t": 315,
+        "tag": "KURAL",
+        "baslik": "Yönü kimse bilemez · canlı sinyal grubu neden çalışmaz?",
+        "not": "BTC'nin 17.900$'dan tepkisini kimse önceden bilemezdi; scalping'de anlık grup sinyali 100 kişide gecikme ve terste kalma yaratır, karar ekran başında verilir."
+      },
+      {
+        "t": 391,
+        "tag": "BEKLE",
+        "baslik": "Zaman kontrolü: dev hacme rağmen ivme gecikti",
+        "not": "Bu hacimle anında 'bamgüm' yürümesi gerekirken hareket gecikince zaman kontrolü devreye giriyor ve çıkış kollanıyor."
+      },
+      {
+        "t": 456,
+        "tag": "ÇIKIŞ",
+        "baslik": "İnatlaşmadan market çıkışı ve defter kaydı (23,84$)",
+        "not": "Hareket gecikince zorlamadan marketten çıkıldı; kasa defterindeki 23,84$ kaydı güncellenip önceki kayıt hatası anında düzeltildi."
+      },
+      {
+        "t": 543,
+        "tag": "RİSK",
+        "baslik": "Yarım kasa özeleştirisi: 75$ yerine 150$ açıldı",
+        "not": "Hacim dakikalar içinde 8 milyar$'a (2 milyar$ ek akış) çıksa da arkadan bakılmıyor; kasa 2x sonrası büyüyen pozisyonda 75$ yerine 150$ açtığı için kendini uyarıyor."
+      }
+    ]
+  },
+  "ALPHA 16102022.mp4": {
+    "puf": "Mavilim, PMAX ve 4h EMA 200 üstündeyken short'a atlama; üstü boş zirve longlarında riski sınırlamak için yarım sermaye (75$) ile gir, limit kârı alıp çık.",
+    "dikkat": [
+      "Zirvede ve üstü boş bölgelerde long açarken tam sermaye (150$) yerine yarım sermaye (75$) kullanılır.",
+      "Limit çıkıştan sonra fiyat bir miktar daha yürüse de ani dönüş riskine karşı pişman olunmaz.",
+      "08:21–11:14 arası (~3 dk) işlem sonrası sessiz grafik izleme kaydıdır."
+    ],
+    "anlar": [
+      {
+        "t": 0,
+        "tag": "GİRİŞ",
+        "baslik": "Isolated 10x, zirvede yarım sermaye (75$) long",
+        "not": "Normalde 150$ ile işlem açarken zirvede ve long yönlü olduğu için Isolated 10x yarım sermaye (75$) ile giriliyor."
+      },
+      {
+        "t": 73,
+        "tag": "KURAL",
+        "baslik": "Mavilim, PMAX ve 4h çizgi üstünde short yok",
+        "not": "Mavilim, PMAX ve 4 saatlik EMA 200 çizgisinin üzerinde kalındığı için short açılmıyor, long bekleniyor."
+      },
+      {
+        "t": 150,
+        "tag": "RİSK",
+        "baslik": "Üstü boş zirvede long = yarım sermaye",
+        "not": "Short'ta tam sermaye kullanılırken, üstü ve sağ tarafı boş zirve longlarında risk nedeniyle yarım sermaye açılıyor."
+      },
+      {
+        "t": 215,
+        "tag": "BEKLE",
+        "baslik": "4h LinReg yatay, günlük yeşil + tahta alıcılı",
+        "not": "4h LinReg yataya dönmüş, günlük alımda ve tahtada alıcılar fazla; 0.1186 giriş sonrası hacim artışı bekleniyor."
+      },
+      {
+        "t": 339,
+        "tag": "RİSK",
+        "baslik": "Kâr tatmin edince girişe stop fikri",
+        "not": "Kâr yeterli seviyeye gelince pozisyonu korumak için giriş yerine stop koyma ve hızlı karar verme değerlendiriliyor."
+      },
+      {
+        "t": 375,
+        "tag": "ÇIKIŞ",
+        "baslik": "Limit çıkışla görev tamamlandı (26,24$ → 28,83$)",
+        "not": "Limit emirle kâr alınıp çıkılıyor; devamı gelse bile en ufak sarsıntıda tersine dönebileceği için açgözlü olunmuyor."
+      }
+    ]
+  },
+  "FLM 16102022.mp4": {
+    "puf": "Hacim artışı her zaman alış değildir; 5m uyumsuzluk ve 1h PMAX dönüşünde short açsan bile yataya sarıp oyalandığında %5'i affetme, damlaya damlaya göl olur.",
+    "dikkat": [
+      "44 dakikalık canlı kayıtta 01:48–10:58 (~9 dk), 15:31–18:01 (~2,5 dk) ve 19:53–23:57 (~4 dk) arası sessiz bekleme, 38:28–40:08 arası müzikli bekleyiş bölümüdür.",
+      "Giriş yerine stop koyduğunda sıfıra sıfır görünse de 10x borç/komisyon nedeniyle bir miktar kesinti olur.",
+      "Limit emirde fiyat hedefe değse bile kuyrukta sıra gelmeden işlem hemen dolmayabilir."
+    ],
+    "anlar": [
+      {
+        "t": 0,
+        "tag": "GİRİŞ",
+        "baslik": "V3 %3 hacim + 5m uyumsuzluk + 1h PMAX → short",
+        "not": "FLM V3'te %3 hacim artışı verdi; 5m uyumsuzluk, 1h PMAX dönüş işareti ve RSI 80–90 bölgesiyle 150$ marketten short açılıyor."
+      },
+      {
+        "t": 658,
+        "tag": "BEKLE",
+        "baslik": "0.1067'ye demir attı — ayı sezonunda 3M hacim",
+        "not": "Fiyat 0.1067'de saydıkça 5m Stochastic yükseliyor; ayı sezonunda hafta sonu 3M hacimle bu coinin sert kalkması zor görülüyor."
+      },
+      {
+        "t": 1081,
+        "tag": "KURAL",
+        "baslik": "Hacim artışı = alış demek değildir",
+        "not": "Hacim artarken satıcılar da işin içindedir; 0.1076 tepesinde RSI uyumsuzluğu var, 1067–1068 bandında alıcı-satıcı savaşı sürüyor."
+      },
+      {
+        "t": 1437,
+        "tag": "RİSK",
+        "baslik": "Yataya sarmak tehlikelidir — ufak sıyrıkla çıkılabilir",
+        "not": "Uzun süre 1067–1068'de yapışıp kalmak alıcı-satıcı dengesini bozar; normalde bu beklemede ufak sıyrıkla vazgeçilebilir."
+      },
+      {
+        "t": 1733,
+        "tag": "KURAL",
+        "baslik": "Kırılım sırası: 1m PMAX Sell → 5m PMAX Sell",
+        "not": "Önce 1 dakikalık PMAX Buy kırılıp Sell'e dönmeli, ardından 5m PMAX Sell gelince düşüş hızlanır."
+      },
+      {
+        "t": 1871,
+        "tag": "RİSK",
+        "baslik": "Giriş yerine (0.1065) stop ve komisyon gerçeği",
+        "not": "Rüzgar dönerse korumak için 0.1065 girişe stop konuyor; sıfıra sıfır görünse de 10x borç/komisyon nedeniyle bir miktar ücret kesilir."
+      },
+      {
+        "t": 2039,
+        "tag": "KURAL",
+        "baslik": "%5'leri kaçırma — damlaya damlaya göl olur",
+        "not": "Emeğinin üstüne bahis oynamak yerine küçük %5'lik kârları alıp yeni fırsata geçmek esastır."
+      },
+      {
+        "t": 2478,
+        "tag": "ÇIKIŞ",
+        "baslik": "PMAX kırılmadı, 0.1058 limit emir ve sıra bekleme",
+        "not": "BTC dönüş riskine karşı 0.1058'e limit çıkış konuyor; limit emirde fiyat değse bile emir kuyruğunda sıra gelmesi beklenir."
+      },
+      {
+        "t": 2576,
+        "tag": "ÇIKIŞ",
+        "baslik": "İşlem kapandı (29,73$) + devamında 0.1052",
+        "not": "13:47'de işlem kapanıp kasa 29,73$ olarak deftere yazılıyor; kayıt sonrasında fiyat öngörüldüğü gibi 0.1052'ye kadar düşüyor."
+      }
+    ]
+  },
+  "KLAY 21102022.mp4": {
+    "puf": "Ayı sezonunda Cuma öğleden sonra testereye atlama ('KLAY babamızın oğlu değil'); hacim düşüşü ve BTC zayıflığı teyit edilince short aç, +%13–14'te kibirlenmeden vur çık.",
+    "dikkat": [
+      "Not: Bu dosya 21.10.2022 KLAY.mp4 ile birebir aynı kayıttır (SHA-256 eşleşir).",
+      "73 dakikalık canlı seans kaydıdır; 36:36–47:26 ve 49:51–62:05 arası sessiz bekleme bölümleridir.",
+      "V3 botu M1 henüz %1 hareket vermeden %3'lük kademeli hacim artışlarını erkenden yakalayabilir."
+    ],
+    "anlar": [
+      {
+        "t": 97,
+        "tag": "BEKLE",
+        "baslik": "Cuma ayı sezonu uyarısı + V3 başlangıcı",
+        "not": "Ayı sezonunda Cuma öğleden sonra büyük oyuncular tatile çıkar; önünü göremediğin yerde bekle."
+      },
+      {
+        "t": 331,
+        "tag": "BEKLE",
+        "baslik": "KLAY sinyali + hacim tutarsızlığı (243M → 172M)",
+        "not": "15:00 saatinde 243M olan hacim 16:00 kapanışına 3 dk kala 172M'a düşmüş; 4h çizgisinin altında."
+      },
+      {
+        "t": 580,
+        "tag": "KURAL",
+        "baslik": "V3'ün M1'den farkı: fiyat %1 artmadan hacim %3",
+        "not": "M1 tetiklenmeden V3 %3'lük kademeli hacim artışlarını göstererek erken tren yakalatabilir."
+      },
+      {
+        "t": 767,
+        "tag": "BEKLE",
+        "baslik": "0.14–0.15 tahtacılar ve testere tuzağı",
+        "not": "Bir aşağı bir yukarı testere görüntüsünde acele edip dahil olma."
+      },
+      {
+        "t": 879,
+        "tag": "KURAL",
+        "baslik": "Göremiyorsan kapat — 'KLAY babamızın oğlu değil'",
+        "not": "Kafan karışıyorsa veya net görmüyorsan zorla işlem açma, ekranı kapat geç."
+      },
+      {
+        "t": 1142,
+        "tag": "KURAL",
+        "baslik": "ZIL örneği: M1 %1 yokken V3 %3 hacim",
+        "not": "Botların tarama farkı ve 1 saatlik hacim takibinin canlı karşılaştırması."
+      },
+      {
+        "t": 1593,
+        "tag": "KURAL",
+        "baslik": "15m ATR / Fibo robot sinyalleri sadece radardır",
+        "not": "Otomatik robotların gördüğü sinyaller tek başına short/long sebebi değil, sadece radarı açar."
+      },
+      {
+        "t": 1964,
+        "tag": "GİRİŞ",
+        "baslik": "Hacim düşüşü + BTC zayıflığı → short girişi",
+        "not": "Pump olamadığı netleşince hacim düşüşü ve BTC teyidiyle short pozisyon açılıyor (0.1453)."
+      },
+      {
+        "t": 2846,
+        "tag": "RİSK",
+        "baslik": "Kibirlenme uyarısı — uzun tahmin yerine kısa ısırık",
+        "not": "'Pazartesiye kadar düşer' gibi uzun tahminler yapma; kısa ısırık alıp kaç, ayda 3x hedefle."
+      },
+      {
+        "t": 3725,
+        "tag": "BEKLE",
+        "baslik": "Tahtada yerler değişti — +%10 kârda stop/koruma",
+        "not": "Tahta değişimi görülünce +%10 kâr varken 0.1454 civarı koruma düşünülüyor."
+      },
+      {
+        "t": 4218,
+        "tag": "ÇIKIŞ",
+        "baslik": "Testereye bağladı — +%13–14'te 'stang' diye çıkış",
+        "not": "Spotta alım şüphesi ve testere başlayınca macera aramadan +%13–14 kâr alınıp 2x geçiliyor."
+      }
+    ]
+  },
+  "APT 23102022.mp4": {
+    "puf": "1 saatlik uyumsuzluk saatler sürer ve 10x pozisyonda uzun bekleyiş komisyon/ücretle kârın neredeyse yarısını (3,16$ → 1,91$) eritir; 5m–15m içinde ısırıp kaç.",
+    "dikkat": [
+      "50 dakikalık uzun kayıtta 13:49–16:23 arası kısa sessiz bekleyiş, 43:32 sonrası ise Pazartesi 01:40'ta eklenen kesinti ve muhasebe değerlendirmesi vardır.",
+      "4h ve günlük grafiği henüz oturmamış yeni coinlerde göstergesiz ('kara borsa') sert pumplar gelebilir; asla tepeden long açılmaz.",
+      "Uzun saatler açık kalan pozisyonda hem borsa oturumu (login) düşebilir hem de kesintiler kârı ciddi oranda eritir."
+    ],
+    "anlar": [
+      {
+        "t": 0,
+        "tag": "BEKLE",
+        "baslik": "1h uyumsuzluk var ama 4h/1d grafik oluşmamış",
+        "not": "Pazar 08:37'den beri APT izleniyor; 1h uyumsuzluk var fakat yeni coin olduğu için 4h ve günlük oturmamış, hemen atlanmıyor."
+      },
+      {
+        "t": 307,
+        "tag": "GİRİŞ",
+        "baslik": "Nefesi tükendi + BTC keyifsiz → marketten short",
+        "not": "Gece çok yükselip yukarı kıramayınca ve BTC keyifsiz kalınca 09:15'te marketten short açılıyor (ilk hedef 9.490)."
+      },
+      {
+        "t": 742,
+        "tag": "KURAL",
+        "baslik": "Sabah rutin kontrol listesi",
+        "not": "Her sabah coinin önceki gün ne yaptığı, hacmi ve BTC'nin anlık yönü birlikte kontrol edilerek karar verilir."
+      },
+      {
+        "t": 1266,
+        "tag": "RİSK",
+        "baslik": "9.80'e sert pump geldi — patlamadık, psikoloji testi",
+        "not": "Göstergesi oturmamış coinde sert pump gelmesine rağmen pozisyon patlamadı; tepede kara borsa long'a asla girilmez."
+      },
+      {
+        "t": 1408,
+        "tag": "KURAL",
+        "baslik": "1 saatlik uyumsuzluk saatler sürer",
+        "not": "Uyumsuzluk 1h grafikte görüldüğü için çözülmesi saatler alır; yeni tepede bile RSI uyumsuzluğu ve negatif BTC sürüyor."
+      },
+      {
+        "t": 1950,
+        "tag": "RİSK",
+        "baslik": "9.422 limit çıkış anında oturum (login) uyarısı",
+        "not": "9.30'daki güçlü alıcı duvarı nedeniyle 9.422'ye limit çıkış verilirken uzun süre beklemekten dolayı borsa yeniden giriş istedi."
+      },
+      {
+        "t": 2023,
+        "tag": "ÇIKIŞ",
+        "baslik": "6 saatlik short kapandı (31,57$ → 33,48$)",
+        "not": "Sabah 09:15'te açılan işlem 15:38'de kapandı ve kasaya net +1,91$ yazıldı."
+      },
+      {
+        "t": 2231,
+        "tag": "KURAL",
+        "baslik": "Büyük oyuncuların 'kendini yemleme' tekniği",
+        "not": "Balinalar bile yönü kesin bilemez; saatlik uyumsuzlukta 5–10$ küçük işlemle pozisyonu izler, düşüş netleşince büyütürler."
+      },
+      {
+        "t": 2612,
+        "tag": "RİSK",
+        "baslik": "Pazartesi 01:40 ek kayıt: 3,16$ kârdan 1,91$ kaldı",
+        "not": "Ekranda 3,14$–3,16$ (%21) kâr görünürken 10x'te 6 saat açık kalmanın kesintileri nedeniyle kasaya 1,91$ geçti."
+      },
+      {
+        "t": 2925,
+        "tag": "KURAL",
+        "baslik": "10x'te saatlerce bekleme — 5m/15m'de ısır ve kaç",
+        "not": "Uzun süren 10x işlemler hem yüksek ücret keser hem login/ters hareket riski taşır; saatlik uyumsuzlukta bile kısa ısırık esastır."
+      }
+    ]
+  },
+  "STG 23102022.mp4": {
+    "puf": "BTC'nin 19.000 tepkisiyle kısa mesafe long denesen bile coin kritik dirençten (0.50) üst üste ret yiyorsa hiç ısrar etme; küçük ısırığı al ve çık.",
+    "dikkat": [
+      "06:11–08:06 arası (~2 dk) sessiz bekleme bölümüdür; 16:48 sonrası 25.10 tarihli kısa sonuç güncellemesidir.",
+      "1 saatlik grafikte sürekli uzun iğneler atan coinlerden (ör. OCEAN) uzak durulur.",
+      "Önünü tam göremediğin bölgede tam sermaye yerine yarım sermaye (75$) ile risk kısıtlanır."
+    ],
+    "anlar": [
+      {
+        "t": 0,
+        "tag": "KURAL",
+        "baslik": "V3 taraması ve iğneli coin (OCEAN) elemesi",
+        "not": "V3 anlık hacim artışını yakalar ama yön vermez; 1 saatlikte sürekli iğne atan OCEAN elenip STG inceleniyor."
+      },
+      {
+        "t": 276,
+        "tag": "GİRİŞ",
+        "baslik": "Yarım sermaye (75$) ile kısa mesafe long",
+        "not": "BTC'nin 19.000'den tepki verip güven sağlamasıyla 75$ (yarım sermaye) ile yukarı yönlü kısa ısırık planlanıyor."
+      },
+      {
+        "t": 549,
+        "tag": "BEKLE",
+        "baslik": "Tehlikeli bölge — 0.5077 hedef ve 0.50 sınırı",
+        "not": "20 dakikada 8,9M hacimle 0.50 sınırına dayanıyor; 0.5077 hedef düşünülürken 0.50'den üst üste ret yemeye başlıyor."
+      },
+      {
+        "t": 777,
+        "tag": "KURAL",
+        "baslik": "Long gerekçeleri ve iki alternatif senaryo",
+        "not": "Yarının Pazartesi olması, BTC'nin 20:30 sonrası kalkışı ve kısa mesafe nedeniyle long seçildi; alternatif olarak tepeye alarm kurup short da beklenebilirdi."
+      },
+      {
+        "t": 941,
+        "tag": "ÇIKIŞ",
+        "baslik": "0.50'den tekrar ret — ısrar etmeden çıkış (33,96$)",
+        "not": "0.50 direnci kırılamayınca hiç ısrarcı olmadan kâr alınıp kapatılıyor; kasa 33,48$'dan 33,96$'a çıkıyor."
+      },
+      {
+        "t": 1008,
+        "tag": "KURAL",
+        "baslik": "25.10 ek güncelleme: 0.5083'ten ret yedi",
+        "not": "İki gün sonra fiyat gerçekten 0.5083'ten ret yemiş olsa da scalping'de o saatte ısırıp kaçmak en doğrusuydu."
+      }
+    ]
+  },
+  "REEF 25102022.mp4": {
+    "puf": "Kırmızı M1 alarmına tepki long'u açarken iki zorunlu teyide bak: Order Book'ta alıcıların baskın olması ve Bitcoin'in yönünün yukarı (yeşil) olması.",
+    "dikkat": [
+      "4 dakikalık hızlı canlı işlem kaydıdır; 01:08–01:57 ve 02:21–03:27 arası kısa sessiz izleme aralıklarıdır.",
+      "M1 alarmına geç kalmadan zamanında girmek kâr potansiyelini ciddi şekilde artırır."
+    ],
+    "anlar": [
+      {
+        "t": 0,
+        "tag": "GİRİŞ",
+        "baslik": "19:43 kırmızı M1 alarmına tepki → 150$ long",
+        "not": "M1'den kırmızı alarm gelince tepki yükselişi beklenerek 150$ ile long işlem açılıyor (video hazırlığı nedeniyle biraz gecikmeli)."
+      },
+      {
+        "t": 38,
+        "tag": "BEKLE",
+        "baslik": "Order Book alıcı baskın — geç kalmasaydık %30",
+        "not": "Emir defterinde alıcıların hâlâ baskın olduğu teyit edilerek bekleniyor; M1 anında girilseydi en az %30 potansiyel vardı."
+      },
+      {
+        "t": 117,
+        "tag": "KURAL",
+        "baslik": "Long açarken BTC de yukarı ve yeşil olmalı",
+        "not": "Long işlemlerde Bitcoin'in yönünün yukarı ve mumunun yeşil olması zorunlu teyit olarak vurgulanıyor."
+      },
+      {
+        "t": 207,
+        "tag": "ÇIKIŞ",
+        "baslik": "Limit emirle çıkış ve kasa kaydı (34,99$)",
+        "not": "İşlem limit emirle kapatılıyor; kasa 33,96$'dan 34,99$'a (+~1,03$) çıkıp hemen deftere işleniyor."
+      }
+    ]
+  },
+  "SUSHI 25102022.mp4": {
+    "puf": "BTC yukarı, tüm zaman dilimlerinde LinReg pozitif bölgenin dışı ve izleme listesi tamamen yeşilken long açılabilir; ancak zirvede long tehlikeli olduğu için yalnız yarım sermayeyle gir ve kârı görünce hemen al.",
+    "dikkat": [
+      "5 dakikalık sesli anlatımlı kısa canlı işlem kaydıdır (01:11–01:58 ve 03:55–04:27 arası kısa sessiz izleme aralıkları vardır).",
+      "Zirve bölgesinde long açmak yüksek risk taşır; tam sermayeyle değil yalnız işlem sermayesinin yarısıyla (75$) gir.",
+      "Girişten önce Isolated 10x ayarını yap, kârı alınca beklemeden kasa defterine işle."
+    ],
+    "anlar": [
+      {
+        "t": 0,
+        "tag": "BEKLE",
+        "baslik": "M1 alarmı → tüm zaman dilimlerinde trend yukarı",
+        "not": "M1 volatilite botu alarmı sonrası grafik hızla açılıyor; tüm zaman dilimlerinde trend yukarı olsa da hemen atlamadan biraz izleniyor."
+      },
+      {
+        "t": 30,
+        "tag": "KURAL",
+        "baslik": "Borsa hazırlığı: Isolated 10x + piyasa teyidi",
+        "not": "İşlem öncesi Isolated 10x ayarlanıyor; TradingView izleme listesindeki coinlerin neredeyse tamamı yeşil ve BTC yönü yukarı."
+      },
+      {
+        "t": 118,
+        "tag": "GİRİŞ",
+        "baslik": "Yarım sermayeyle (75$) long girişi",
+        "not": "Riskli bir işlem olduğu için işlem sermayesinin yarısı olan 75$ ile long açılıyor ve BTC'nin yukarı yönü yeniden kontrol ediliyor."
+      },
+      {
+        "t": 178,
+        "tag": "KURAL",
+        "baslik": "Long girişin 3 temel şartı",
+        "not": "1) BTC yükseliyor, 2) coin tüm zaman dilimlerinde LinReg pozitif bölgesinin dışında, 3) izleme listesindeki neredeyse tüm coinler yeşil."
+      },
+      {
+        "t": 222,
+        "tag": "RİSK",
+        "baslik": "Zirvede long riski + 1.595 hedefi",
+        "not": "Zirvelerde long girmek tehlikeli olduğu için sadece yarım sermaye kullanıldı; yukarıda 1.595 seviyesi hedef olarak izleniyor."
+      },
+      {
+        "t": 267,
+        "tag": "ÇIKIŞ",
+        "baslik": "Kârı görünce hemen al + kasa defterine yaz",
+        "not": "Beklenen kâr görülünce beklemeden çıkış yapılıp güncel kasa (~36–37$) hemen deftere işleniyor; eğitimi sabırla bitirme tavsiyesiyle kapanıyor."
+      }
+    ]
+  },
+  "FLOW1 26102022.mp4": {
+    "puf": "İzlediğin her coine girmek zorunda değilsin; hacim sönüp çizgi kırılınca short aç, ama fiyat hedeften iki kez döndüyse üçüncüsü inattır — kârı cebe koy.",
+    "dikkat": [
+      "11:30–12:54 (~1,5 dk), 14:55–17:19 (~2,5 dk) ve 20:00–21:47 (~1,5 dk) arası sessiz bekleme bölümleridir.",
+      "Ayı–boğa sezon geçişlerinde eski yön alışkanlığı zarar ettirebilir; BTC'nin 20.000–20.600 hareketi mutlaka izlenmelidir.",
+      "Fiyat aynı bölgeden iki kez dönüyorsa üçüncüsünü beklemek disiplin değil inattır."
+    ],
+    "anlar": [
+      {
+        "t": 67,
+        "tag": "RİSK",
+        "baslik": "Sezon değişikliği uyarısı (ayı → boğa)",
+        "not": "BTC yukarı denerken sezon değişimlerinde eski alışkanlığa kanalize kalmak 'mevsim geçişinde grip olmak' gibi zarar ettirebilir."
+      },
+      {
+        "t": 94,
+        "tag": "BEKLE",
+        "baslik": "Çoklu zaman dilimi çelişkisi (1h vs 4h/1d)",
+        "not": "FLOW %8–9 yükselip 1.698'i görmüş; 1h satış sinyali verirken 4h short için erken, günlük yukarı istiyor — hemen atlanmıyor."
+      },
+      {
+        "t": 322,
+        "tag": "KURAL",
+        "baslik": "İzlediğin her coine girmek zorunda değilsin",
+        "not": "Ne long'a ne short'a net değilse sadece izlenir; bu bir meslektir, günde 5–6 saat çalışıp ayda 3x hedeflemek esastır."
+      },
+      {
+        "t": 600,
+        "tag": "GİRİŞ",
+        "baslik": "Çizgi altı + hacim düşüşü → 150$ short",
+        "not": "Hacim sönüp çizginin altına inince ve dönme iştahı kalmayınca 150$ ile short açılıyor."
+      },
+      {
+        "t": 645,
+        "tag": "KURAL",
+        "baslik": "PMAX kırılımı sonrası düzeltme ve 5m takibi",
+        "not": "1m PMAX kırılıp Sell verdikten sonra kısa bir yukarı düzeltme gelebilir; ardından 5m'nin de kırılıp Sell vermesi beklenir."
+      },
+      {
+        "t": 864,
+        "tag": "ÇIKIŞ",
+        "baslik": "1.626'ya limit emir ve alarm kurulumu",
+        "not": "Beklenmedik ters hareketlere karşı 1.626 seviyesine hem limit kâr al emri hem de alarm yerleştiriliyor."
+      },
+      {
+        "t": 1307,
+        "tag": "ÇIKIŞ",
+        "baslik": "İki kez döndü, 3.'sü inat olur → çıkış (36,92$)",
+        "not": "BTC'deki kalkışma ve alıcı artışıyla fiyat iki kez dönünce inatlaşmadan kapatılıyor; kasa 34,99$'dan 36,92$'a çıkıyor."
+      }
+    ]
+  },
+  "FLOW 2 26102022.mp4": {
+    "puf": "Bir long bir short kafanı bulandırma; yön aşağıysa tek yöne odaklan, ama işlem uzayıp beklediğin düşüş gelmiyorsa ani iğne riskine karşı ısrar etmeden kapat.",
+    "dikkat": [
+      "01:09–04:21 arası (~3 dk) sessiz bekleme bölümüdür.",
+      "Sık gir-çık hevesini küçük paralarla atıp süreç takibi ve sabır kazanılmalıdır.",
+      "İşlem bittikten sonra Trade History üzerinden brüt kâr ile net kâr arasındaki kesinti farkını mutlaka kontrol et."
+    ],
+    "anlar": [
+      {
+        "t": 0,
+        "tag": "GİRİŞ",
+        "baslik": "Tek yön disiplini — 2. FLOW short girişi",
+        "not": "'Bir long bir short beynimi bulandırmıyorum, yön aşağı' diyerek FLOW'da ikinci short pozisyon açılıyor."
+      },
+      {
+        "t": 261,
+        "tag": "RİSK",
+        "baslik": "Uzayan işlemde ani iğne ve patlama riski",
+        "not": "İşlem uzadıkça ani bir iğneyle patlatma riski artar; sık gir-çık hevesi küçük parayla atılıp süreç takibi öğrenilmelidir."
+      },
+      {
+        "t": 308,
+        "tag": "ÇIKIŞ",
+        "baslik": "1.620–1.621 limit emirle çıkış (38,40$)",
+        "not": "Limit emirle işlem kapatılıyor; kasa 36,92$'dan 38,40$'a (+1,48$) yükselerek 40$ hedefine çok yaklaşıyor."
+      },
+      {
+        "t": 388,
+        "tag": "KURAL",
+        "baslik": "İstediğin düşüş gelmiyorsa ısrarcı olma",
+        "not": "Beklenen derin düşüş gelmeyince kapatma vaktinin geldiği kabul edilip kârla çıkılıyor."
+      },
+      {
+        "t": 430,
+        "tag": "KURAL",
+        "baslik": "Kısa işlem (1,55$ → 1,48$) vs 6,5 saatlik kesinti",
+        "not": "Trade History kontrolünde bu kısa işlemde kesinti çok düşük kalırken, 6,5 saat süren önceki işlemdeki ağır kesintiyle fark vurgulanıyor."
+      }
+    ]
+  },
+  "DOGE 29102022.mp4": {
+    "puf": "Milyar dolarlık hacimle fırlamış coinde 30m grafiğe kanıp ezbere short açma; 4h'de ikinci iğne daha yüksekken shortçuları patlatacak dalgadan yarım sermayeyle long ısırığı al.",
+    "dikkat": [
+      "05:56–07:52 arası (~2 dk) geri çekilme ve geçici eksi sonrası sessiz bekleme aralığıdır.",
+      "Yüksek hacimli ve stresli işlemlerde pozisyon başından ayrılmadan konsantre takip şarttır; yarım sermaye ile risk sınırlanır."
+    ],
+    "anlar": [
+      {
+        "t": 0,
+        "tag": "GİRİŞ",
+        "baslik": "Yarım sermayeyle hızlı DOGE long — shortçu tuzağı",
+        "not": "Milyar dolarlık hacimle fırlayan DOGE'de 30m grafiğe aldanıp ezbere short açanları patlatacak tepki beklenerek yarım sermayeyle long giriliyor."
+      },
+      {
+        "t": 84,
+        "tag": "KURAL",
+        "baslik": "Milyar dolarlık tahtada shortçuya kolay para vermezler",
+        "not": "İçinde milyar dolar hacim varken fiyat hemen düşmez; coin adı (DOGE) önemli değil, scalping'de kurallar hepsinde aynıdır."
+      },
+      {
+        "t": 175,
+        "tag": "BEKLE",
+        "baslik": "+%20 kâr görüldü — shortçuları patlatma anı",
+        "not": "Kısa sürede +%20'ye ulaşılıyor; üstteki shortçuların likidasyonu ve başından ayrılmadan konsantre takip vurgulanıyor."
+      },
+      {
+        "t": 322,
+        "tag": "RİSK",
+        "baslik": "Geri çekilme ve kısa süreli eksiye düşüş",
+        "not": "Kâr realizasyonuyla geri çekilme gelip pozisyon geçici olarak eksiye geçiyor (~2 dk sessiz bekleyiş)."
+      },
+      {
+        "t": 472,
+        "tag": "ÇIKIŞ",
+        "baslik": "Erken short tuzağı yerine long ısırığı → çıkış (39,87$)",
+        "not": "Geçmişte erken short'ta patlama tecrübesiyle artık doğru yerden long ısırığı alıp kaçıyor; kasa 38,40$'dan 39,87$'a (+1,47$) ulaşıyor."
+      },
+      {
+        "t": 562,
+        "tag": "KURAL",
+        "baslik": "4h'de sağ iğne daha yüksekse henüz short değildir",
+        "not": "30m aldatıcı olsa da para girişi sürüyor ve 4h'de ikinci iğne birinciden yüksek; elbette dump gelir ama o nokta burası değil."
+      }
     ]
   }
 }

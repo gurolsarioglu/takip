@@ -1,0 +1,67 @@
+1
+00:00:00,000 --> 00:00:10,400
+Saat 19.43'te M1'den kırmızı renkli bir alarm geldi.
+
+2
+00:00:10,400 --> 00:00:20,100
+Fakat video kaydı alacağım için long işlem başlattıktan sonra kaldığımız yerden devam edeceğiz.
+
+3
+00:00:22,640 --> 00:00:25,620
+Buradan tepki alarak devam edeceğini düşünüyorum.
+
+4
+00:00:26,060 --> 00:00:27,220
+Birazdan izah edeceğim.
+
+5
+00:00:27,560 --> 00:00:30,760
+150 dolarla long işlemi başlattım.
+
+6
+00:00:38,400 --> 00:00:42,040
+Order book'ta alıcıların fazla olduğunu görebiliyoruz.
+
+7
+00:00:50,140 --> 00:00:56,640
+M1 alarmından sonra geç kalmadan işleme girseydik en az %30 bu işlem bize verirdi.
+
+8
+00:00:57,560 --> 00:01:05,960
+Orderbook'taki alıcıların hala fazla olduğunu görebiliyorum.
+
+9
+00:01:06,760 --> 00:01:08,680
+O yüzden bu işlemi bekliyoruz.
+
+10
+00:01:57,560 --> 00:02:14,220
+LONG girdiğiniz işlemlerde Bitcoin'in yönünün de yukarı olduğunu ve yeşil renkli olduğuna dikkat ediyoruz.
+
+11
+00:02:18,660 --> 00:02:21,340
+Şimdi işlemimizi izliyoruz.
+
+12
+00:02:57,560 --> 00:03:27,540
+İzlediğiniz için teşekkürler.
+
+13
+00:03:27,560 --> 00:03:31,320
+O yüzden limit emriyle bu işlemden çıkmak istiyorum.
+
+14
+00:03:38,500 --> 00:03:42,660
+Kasamız 34.98.78 oldu.
+
+15
+00:03:43,200 --> 00:03:45,220
+Hemen bunu kasa defterine yazıyoruz.
+
+16
+00:03:52,660 --> 00:03:55,360
+Bir sonraki derste görüşmek üzere.
+
+17
+00:03:57,560 --> 00:04:03,020
+Çeviri ve Altyazı M.K.

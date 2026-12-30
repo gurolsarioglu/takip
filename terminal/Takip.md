@@ -469,3 +469,7 @@ Güncel değerler her zaman Sinyal Masası'nın sağ panelinde.
 - Eklenen: piyasa değeri + sıra, FDV (PD'nin katı), dolaşım / maks arz + dolaşım oranı, OI / piyasa değeri (Binance OI ile), hacim / PD, ATH'den uzaklık, 7 g · 30 g.
 - Eşleme fiyatla doğrulanıyor (±%12); ilk eşleme 682/807 sembol, 9 istek. Eşlenmeyenler çoğunlukla tokenize hisse/ETF. Aylık ~6–7 bin istek (sınır 10 bin).
 
+
+## 30.12.2026 — V1.37.0: 35 yeni eğitim videosu notları ve Docker otomatik Google Drive eşitleme
+- `egitim/` klasörüne eklenen 35 yeni video (33 benzersiz + 2 SHA-256 birebir kopya: `KLAY 21102022.mp4` ve `Bilgilendirme Önemli.mp4`) `whisper.cpp` GPU ile metne döküldü (`.txt`/`.srt`); toplam 49 video (~15 sa 16 dk, 332 kritik an) için `egitim/notlar.json` ve `egitim/analiz.md` güncellendi.
+- Docker tek-konteyner kurulumuna sıfır bağımlılıklı Node.js Google Drive eşitleyicisi (`docker/egitim-sync.cjs`) eklendi: konteyner açılınca arka planda herkese açık Drive klasöründeki videoları kalıcı `/data/egitim` volume'una artımlı (`.part` + HTTP 206 devam + `.drive-sync.json` manifest) indirir; `Dockerfile`'a `ffmpeg` eklendi (`tahta takibi.ts` için). `db/test-egitim-sync.cjs` (7 test) ve `db/test-egitim.cjs` (9 test) CI'ya dahil edildi.

@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   unit-tests:
-    name: Birim Testleri (16 Paket)
+    name: Birim Testleri (17 Paket)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -52,6 +52,7 @@ jobs:
             db/test-mtf-matrix.cjs \
             db/test-popout.cjs \
             db/test-egitim.cjs \
+            db/test-egitim-sync.cjs \
             db/test-isi.cjs \
             db/test-terminal-overlays.cjs \
             db/test-free-workspace.cjs \
@@ -103,7 +104,7 @@ jobs:
       - name: Canlı konteyner smoke testi (PostgreSQL 18 + 7 servis + API uçları)
         run: |
           set -euo pipefail
-          docker run -d --name botlar-smoke -p 127.0.0.1:3200:3200 botlar-v1:smoke
+          docker run -d --name botlar-smoke -e EGITIM_DRIVE_SYNC=0 -p 127.0.0.1:3200:3200 botlar-v1:smoke
           cleanup() {
             local rc=$?
             if [ "$rc" -ne 0 ]; then

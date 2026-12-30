@@ -1,0 +1,75 @@
+1
+00:00:00,000 --> 00:00:05,660
+Değerli arkadaşlar konumuzu anlatmadan önce iki tane küçük hata yapmışım onları bir düzeltelim.
+
+2
+00:00:06,380 --> 00:00:16,260
+Burası 21.29 yazmışım kasa defterine 21.59.09 birazdan göstereceğim.
+
+3
+00:00:16,780 --> 00:00:23,020
+Kazancımız da 1.44 biz marketten sattığımız için anlatacağım.
+
+4
+00:00:23,020 --> 00:00:34,760
+İkincisi ise hani demiştim ya 10 dolarla başlayıp 20 dolara gelirseniz ondan sonra 15 dolarlarla 10x'lerle devam edebilirsiniz.
+
+5
+00:00:34,760 --> 00:01:04,740
+Fakat diyelim ki bir tane hata yaptınız 1 cent bile bakın çok önemli 1 cent bile burası eğer 21 58'e düşerse şurada bir tane bile eksi görürseniz bunu daha önce de anlatmıştım buradaki rengimizi biz bir kırmızı yaparız ve tekrar kasamızdaki sermayemizdeki 10 dolarla devam ediyoruz.
+
+6
+00:01:04,760 --> 00:01:17,360
+devam ederiz ısrarcı olmayacaksınız burayı da anlattıktan sonra bakın 21.59.09 şurada bir
+
+7
+00:01:17,360 --> 00:01:27,260
+trade history var buraya geldikten sonra zaten bütün yapılan alışverişler işte EGLT STMX bu
+
+8
+00:01:27,260 --> 00:01:34,660
+bunları biliyorsunuz kasa defterimizde var saatleri burada yazar hangi işlem yaptıysanız
+
+9
+00:01:34,660 --> 00:01:38,540
+Nereden alıp nereden sattığınız burada ve bakın roller var.
+
+10
+00:01:39,820 --> 00:01:47,700
+Yani taker olarak mı, maker olarak mı sattığınız burada ve en sondan bahsedeyim size.
+
+11
+00:01:48,440 --> 00:01:54,080
+1.496.5 diye devam ediyor.
+
+12
+00:01:55,340 --> 00:01:59,400
+Bunun küsuratı mesela bizim Excel'de tutmaz.
+
+13
+00:02:00,160 --> 00:02:02,440
+Mesela 1.44 olarak bizde çıktı.
+
+14
+00:02:02,440 --> 00:02:16,020
+Bunun geri kalanı şeydir, 10x kaldıraç bedelidir, hasta 44 olması gerekirken kesinti olmuş, işlem ücretidir.
+
+15
+00:02:17,240 --> 00:02:27,180
+Yani buradan da ne kadar bir işlem ücretidir, ne kadar bir kesinti olduğunu da buradan görebilirsiniz.
+
+16
+00:02:27,820 --> 00:02:37,200
+Benim gibi çok erken kalkıp saat 1 hala kendinizi zorluyorsanız da hata yaparak böyle gidersiniz.
+
+17
+00:02:38,360 --> 00:02:41,400
+Buralar kırmızı kırmızı olmaya başlar.
+
+18
+00:02:41,940 --> 00:02:44,680
+Bende olmadı şu anda sadece bu örnek.
+
+19
+00:02:45,680 --> 00:02:50,280
+O yüzden bu saatten sonra kalkın gidin uyuyun.

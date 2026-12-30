@@ -3,6 +3,7 @@ set -euo pipefail
 
 PGDATA="${PGDATA:-/data/pg}"
 APPDATA="${APPDATA:-/data/app}"
+export EGITIM_DIR="${EGITIM_DIR:-/data/egitim}"
 PGPORT="${PGPORT:-5433}"
 PGUSER="${PGUSER:-postgres}"
 PGPASSWORD="${PGPASSWORD:-botlar-local}"
@@ -20,6 +21,7 @@ log() {
 
 # 1) Kalıcı veri dizinlerini hazırla (/data volume)
 mkdir -p "${PGDATA}" "${APPDATA}/live" "${APPDATA}/log" "${APPDATA}/kontrol" "${APPDATA}/yedek" "${APPDATA}/cache"
+mkdir -p "${EGITIM_DIR}" 2>/dev/null || true
 touch "${APPDATA}/log/postgres.log"
 chown -R postgres:postgres "${PGDATA}"
 chown postgres:postgres "${APPDATA}/log/postgres.log"
@@ -104,10 +106,15 @@ if [ -n "${COINGECKO_API_KEY:-}" ]; then
   node -e 'require("node:fs").writeFileSync(process.env.COINGECKO_KEY_FILE, JSON.stringify({ key: process.env.COINGECKO_API_KEY }) + "\n", { mode: 0o600 });'
 fi
 
-# 6) Zarif kapanış (docker stop → önce denetçi + 7 servis, sonra PostgreSQL)
+# 6) Zarif kapanış (docker stop → önce denetçi + eğitim eşitleyici, sonra PostgreSQL)
 DENETCI_PID=""
+EGITIM_SYNC_PID=""
 shutdown() {
   log "Kapanış sinyali alındı; servisler durduruluyor..."
+  if [ -n "${EGITIM_SYNC_PID}" ] && kill -0 "${EGITIM_SYNC_PID}" 2>/dev/null; then
+    kill -TERM "${EGITIM_SYNC_PID}" 2>/dev/null || true
+    wait "${EGITIM_SYNC_PID}" 2>/dev/null || true
+  fi
   if [ -n "${DENETCI_PID}" ] && kill -0 "${DENETCI_PID}" 2>/dev/null; then
     kill -TERM "${DENETCI_PID}" 2>/dev/null || true
     wait "${DENETCI_PID}" 2>/dev/null || true
@@ -127,13 +134,24 @@ log "Botlar V${VER} başlatılıyor → http://localhost:${PORT}/terminal.html"
 node /app/servis/denetci.cjs &
 DENETCI_PID=$!
 
-# Web günlüğünü konteyner çıktısına yansıt (docker logs ile görünürlük için)
-touch "${APPDATA}/log/denetci.log" "${APPDATA}/log/web.log"
-tail -n 0 -F "${APPDATA}/log/denetci.log" "${APPDATA}/log/web.log" &
+# 7b) Eğitim videolarını Google Drive'dan kalıcı /data/egitim klasörüne arka planda eşitle
+touch "${APPDATA}/log/denetci.log" "${APPDATA}/log/web.log" "${APPDATA}/log/egitim-sync.log"
+if [ "${EGITIM_DRIVE_SYNC:-1}" != "0" ] && [ -n "${EGITIM_DRIVE_URL:-}" ]; then
+  log "Eğitim videoları arka planda eşitleniyor → ${EGITIM_DIR}"
+  node /app/docker/egitim-sync.cjs >> "${APPDATA}/log/egitim-sync.log" 2>&1 &
+  EGITIM_SYNC_PID=$!
+fi
+
+# Web ve eşitleme günlüklerini konteyner çıktısına yansıt (docker logs ile görünürlük için)
+tail -n 0 -F "${APPDATA}/log/denetci.log" "${APPDATA}/log/web.log" "${APPDATA}/log/egitim-sync.log" &
 TAIL_PID=$!
 
 wait "${DENETCI_PID}"
 EXIT_CODE=$?
+if [ -n "${EGITIM_SYNC_PID}" ] && kill -0 "${EGITIM_SYNC_PID}" 2>/dev/null; then
+  kill -TERM "${EGITIM_SYNC_PID}" 2>/dev/null || true
+  wait "${EGITIM_SYNC_PID}" 2>/dev/null || true
+fi
 kill "${TAIL_PID}" 2>/dev/null || true
 gosu postgres "${PGBIN}/pg_ctl" -D "${PGDATA}" -m fast stop >/dev/null 2>&1 || true
 exit "${EXIT_CODE}"

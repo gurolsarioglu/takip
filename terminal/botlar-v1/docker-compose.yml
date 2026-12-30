@@ -14,11 +14,16 @@ services:
       - "127.0.0.1:3200:3200"
     volumes:
       - botlar_veri:/data
-      # İsteğe bağlı: yerel eğitim videolarınızı bağlamak için alttaki iki satırı açın
+      # Eğitim videoları varsayılan olarak Google Drive'dan kalıcı /data/egitim dizinine otomatik indirilir.
+      # Yerel bir klasörü bağlamak isterseniz alttaki satırı açıp EGITIM_DRIVE_SYNC: "0" yapabilirsiniz:
       # - ./egitim:/data/egitim:ro
     environment:
       TZ: Europe/Istanbul
-      # EGITIM_DIR: /data/egitim
+      EGITIM_DIR: /data/egitim
+      # Otomatik Drive indirmesini kapatmak için "0" yapın (varsayılan açık):
+      EGITIM_DRIVE_SYNC: "1"
+      # Özel Drive klasörü vermek için (boş bırakılırsa imajdaki varsayılan herkese açık klasör kullanılır):
+      # EGITIM_DRIVE_URL: "https://drive.google.com/drive/folders/1Q24iVhylA_ff4nSHRczlgyeTLieswFTo?usp=drive_link"
       # İsteğe bağlı CoinGecko Demo API anahtarı (piyasa özetinde arz/FDV için):
       # COINGECKO_API_KEY: "CG-..."
 

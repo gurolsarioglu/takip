@@ -19,9 +19,9 @@ LABEL org.opencontainers.image.title="Botlar V1 Terminal" \
 # Node.js 24 ikilisini aynı Debian Bookworm tabanından doğrudan kopyala
 COPY --from=node-deps /usr/local/bin/node /usr/local/bin/node
 
-# Sağlık kontrolü ve TR saat dilimi için hafif araçlar
+# Sağlık kontrolü, TR saat dilimi ve .ts eğitim videoları için ffmpeg (kayıpsız remux)
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl ca-certificates tzdata \
+    && apt-get install -y --no-install-recommends curl ca-certificates tzdata ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -40,6 +40,9 @@ ENV HOST=0.0.0.0 \
     TZ=Europe/Istanbul \
     PGDATA=/data/pg \
     APPDATA=/data/app \
+    EGITIM_DIR=/data/egitim \
+    EGITIM_DRIVE_URL="https://drive.google.com/drive/folders/1Q24iVhylA_ff4nSHRczlgyeTLieswFTo?usp=drive_link" \
+    EGITIM_DRIVE_SYNC=1 \
     PGPORT=5433 \
     PGUSER=postgres \
     PGDATABASE=botlar

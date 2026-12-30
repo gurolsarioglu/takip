@@ -1,0 +1,295 @@
+1
+00:00:00,000 --> 00:00:14,220
+ben peş peşe ters işlemlere karşıyım yani bir şort aldım ondan sonra hemen long alayım şuradan
+
+2
+00:00:14,220 --> 00:00:21,840
+bir de short alayım öyle bir şey yok az önce biz short işlem aldık ve ondan sonra bir para
+
+3
+00:00:21,840 --> 00:00:29,560
+aldık bir kar aldık ama ondan sonrasında devam edeceğini düşünüyorsak yine short işlemlere
+
+4
+00:00:29,560 --> 00:00:34,120
+Devam edebiliriz. Benim herhangi bir itirazım yok.
+
+5
+00:00:34,920 --> 00:00:45,660
+Buradaki gibi az önce biliyorsunuz aldık ve devam ettiğimde ise yine short işlemlerime devam edebileceğim görünüyor.
+
+6
+00:00:49,580 --> 00:00:52,660
+Tekrar ben yine...
+
+7
+00:00:59,560 --> 00:01:16,080
+Çünkü yani gerçekten belli.
+
+8
+00:01:20,080 --> 00:01:30,020
+Bu tür durumlarda peş peşe aynı yön işlem eğer görüyorsanız yapabilirsiniz.
+
+9
+00:01:30,020 --> 00:01:36,360
+Fakat yön sizin umduğunuzun tersine gitti.
+
+10
+00:01:36,940 --> 00:01:38,020
+Orada bırakın.
+
+11
+00:01:38,520 --> 00:01:46,080
+İşte o daha önce bahsettiğim testere modundaki coinler var ya orada kalmış olabilirsiniz.
+
+12
+00:01:47,540 --> 00:01:55,600
+Ama Tomo'da şu andaki hacim evet yüksek ama negatif yönde.
+
+13
+00:01:59,340 --> 00:02:05,180
+Yani daha önceden alanlar korkarak da satıyor olabilir.
+
+14
+00:02:06,440 --> 00:02:08,560
+Yeni alım da olabilir.
+
+15
+00:02:10,220 --> 00:02:17,140
+İşte bu tamamen birkaç tane pratik yaparak görebileceğiniz bir sistem.
+
+16
+00:08:17,540 --> 00:08:42,100
+Yön hepsinde aşağı yönde.
+
+17
+00:08:47,540 --> 00:08:54,160
+O yüzden
+
+18
+00:08:54,160 --> 00:08:59,160
+41 83'e
+
+19
+00:08:59,160 --> 00:09:05,980
+şöyle hem bir alarm kuralım
+
+20
+00:09:05,980 --> 00:09:10,960
+hem de 41 83'e emir verelim
+
+21
+00:09:47,540 --> 00:09:59,140
+daha önce de söylediğim gibi Arkadaşlar şu rate history'de
+
+22
+00:09:59,140 --> 00:10:15,220
+yani daha büyük pencerede böyle bir şeyde Eğer bir eksi bir şey görüyorsanız şuralarda
+
+23
+00:10:15,220 --> 00:10:30,020
+Lütfen başladığınız sermayenin tekrar aynısına dönün.
+
+24
+00:10:30,180 --> 00:10:34,740
+Ben şimdi 150 dolar açtım ama neydi benim şeyim?
+
+25
+00:10:34,740 --> 00:10:42,440
+Ben iki katına geldim. Artık sistemi biliyorum. O yüzden arttırdım.
+
+26
+00:10:42,800 --> 00:10:47,920
+Ama buralarda, bir öncekinde de, bir önceki eğitimde de söyledim.
+
+27
+00:10:48,640 --> 00:10:53,760
+Eğer şöyle bir şey görürseniz, 62'ye düştünüz, eksi bir.
+
+28
+00:10:57,260 --> 00:11:04,020
+Tekrar 10 dolar sermayeye dönün.
+
+29
+00:11:11,920 --> 00:11:32,560
+Şimdi, 23 kapanışına girdik, 3 dakika oldu.
+
+30
+00:11:34,660 --> 00:11:37,440
+Hacim tabii ki düşecek.
+
+31
+00:11:41,920 --> 00:11:56,020
+tüm yön aşağı yönde her şey şu an aşağı gösteriyor Bitcoin zaten aşağı gösteriyor
+
+32
+00:11:56,020 --> 00:12:05,320
+bizim bu hedefimizin gelmemesi için şu an bir sebep yok
+
+33
+00:12:05,320 --> 00:12:25,960
+ekstra bir şey gelmiş mi yok yani gidip hani şu spelde bir de biz aynı pozisyonu açsaydık
+
+34
+00:12:25,960 --> 00:12:39,360
+durum aynı olacaktı belki küçük farklar olabilir haliyle ama biz ne istiyoruz bir volatilite
+
+35
+00:12:39,360 --> 00:12:50,620
+istiyoruz bu şekilde bir yönü kırıcı benim grafikleri daha net görebileceğim bir ortam
+
+36
+00:12:50,620 --> 00:12:59,500
+yapıyoruz Onun için de en bir gayet başarılı diğer taraftan da bu eğitim bitmeden zaten bir
+
+37
+00:12:59,500 --> 00:13:11,140
+V3 gelecek o da volüm artıyor yani hacimde yüzde 3 değişiklikleri gösteren bir kanalımız daha
+
+38
+00:13:11,140 --> 00:13:18,840
+Onunla alakalı da zaten canlı canlı eğitimler yapacağız.
+
+39
+00:13:41,140 --> 00:13:56,980
+tahtacı var mı tahtacı var herhalde ya şu an aslında yeter yani ama tahtaya bakıyorum
+
+40
+00:13:56,980 --> 00:14:06,980
+Yaklaşık 900 satıcılar, alıcılar ilginç, fazla.
+
+41
+00:14:06,980 --> 00:14:11,980
+Fazla.
+
+42
+00:14:26,980 --> 00:14:42,400
+Yani bu gidişata göre yer burası arkadaşlar.
+
+43
+00:14:45,980 --> 00:14:47,820
+Yani bilim bilmiyorum.
+
+44
+00:16:26,980 --> 00:16:51,040
+Hatta şu duruma göre daha fenasi bir görüntüsü de var.
+
+45
+00:16:52,620 --> 00:16:54,040
+Nereden biliyorum?
+
+46
+00:16:55,340 --> 00:16:56,280
+Buradan biliyorum.
+
+47
+00:16:56,980 --> 00:17:14,980
+Ama benim o kadar tahammülüm yok.
+
+48
+00:17:18,880 --> 00:17:23,500
+Hedefimi versin, gideyim yatayım, uyuyayım.
+
+49
+00:17:25,020 --> 00:17:26,500
+Çünkü bitmiyor ki bunlar.
+
+50
+00:17:26,980 --> 00:17:28,420
+Bitmeyecek yani.
+
+51
+00:17:29,780 --> 00:17:32,580
+Niye kendimi yıpratayım ki şu saatte?
+
+52
+00:18:26,980 --> 00:18:40,600
+yani ilginç bir şekilde alıcılar fazla değerli arkadaşlar şurası da bakın kaç dakikadır yata
+
+53
+00:18:40,600 --> 00:18:57,520
+da bu ve bu durumlarda çok sevimli değil yani 10 ise işlem yapıyoruz gördüyseniz kar alın
+
+54
+00:18:57,520 --> 00:19:23,020
+bakın yataya sardı şimdi bir İbrelik yapar mı yapar bu kadar bekledik gerek var mı
+
+55
+00:19:27,520 --> 00:19:42,460
+yani şu iddiaya gerçekten girmiyorum ben yok kardeşim kesin bu bunun kafasını kesti bak buradan
+
+56
+00:19:42,460 --> 00:19:52,120
+bu düşüyor ya yok yok işte bak şurada bize kandırıyor kandırmaya başlıyor
+
+57
+00:19:52,120 --> 00:19:59,180
+Buradan da bu bunu keserse, bir de hacim yerse bu buradan fırlar gider.
+
+58
+00:20:00,940 --> 00:20:06,260
+Kaç dakikadır bekliyoruz, doğru yerden girmişiz, çağrı görmüşüz.
+
+59
+00:20:07,000 --> 00:20:11,820
+Bak kafaları kaldırıyor, yılan, seni yılan.
+
+60
+00:20:18,360 --> 00:20:28,440
+Bakalar bu saatte yeter demeyi bileceksiniz.
+
+61
+00:20:29,480 --> 00:20:31,680
+Girdik zaten bir aldık.
+
+62
+00:20:32,620 --> 00:20:38,860
+E şimdi bunun suyunun suyunun suyuyla gitmeye gerek var mı?
+
+63
+00:20:39,280 --> 00:20:39,800
+Yok.
+
+64
+00:20:42,100 --> 00:20:44,840
+Çıtank diye kafasına vururum.
+
+65
+00:20:44,840 --> 00:20:46,640
+Hiç affetmem.
+
+66
+00:20:48,360 --> 00:20:54,480
+Kasa 23.46.02
+
+67
+00:20:54,480 --> 00:21:05,760
+Yine Tomo
+
+68
+00:21:05,760 --> 00:21:21,520
+Bakın birden
+
+69
+00:21:21,520 --> 00:21:25,800
+buralar doğru
+
+70
+00:21:25,800 --> 00:21:28,280
+yerlerden aldığınızda
+
+71
+00:21:28,280 --> 00:21:28,700
+böyle
+
+72
+00:21:28,700 --> 00:21:31,800
+logaritmik olarak
+
+73
+00:21:31,800 --> 00:21:33,260
+artacak.
+
+74
+00:21:35,760 --> 00:21:51,220
+Şimdilik bu kadar, bugün yeter. Bir sonraki fırsatta görüşeceğiz.

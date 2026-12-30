@@ -51,18 +51,26 @@ function httpReq(port, reqPath, { method = 'GET', headers = {}, body = null } = 
 
   const eg = createEgitim({ dir: tmpVidDir, stateFile: tmpState });
 
-  await test('notlar.json: tüm 14 eğitim videosu için geçerli püf noktası ve sıralı kritik anlar var', () => {
+  await test('notlar.json: tüm 49 eğitim videosu için geçerli püf noktası, etiket ve sıralı kritik anlar var', () => {
     const notesPath = path.join(__dirname, '..', 'egitim', 'notlar.json');
     const raw = JSON.parse(fs.readFileSync(notesPath, 'utf8'));
     const keys = Object.keys(raw);
-    assert.ok(keys.length >= 14, `en az 14 kayıt beklendi, gelen: ${keys.length}`);
+    const validTags = new Set(['KURAL', 'GİRİŞ', 'BEKLE', 'ÇIKIŞ', 'RİSK']);
+    assert.ok(keys.length >= 49, `en az 49 kayıt beklendi, gelen: ${keys.length}`);
     for (const k of keys) {
       const n = eg.getVideoNote(k);
       assert.ok(n && n.puf.length > 15, `eksik püf noktası: ${k}`);
+      assert.ok(n.dikkat.length >= 1, `eksik dikkat listesi: ${k}`);
       assert.ok(n.anlar.length >= 3, `en az 3 kritik an beklendi: ${k}`);
-      for (let i = 1; i < n.anlar.length; i++) {
-        assert.ok(n.anlar[i].t >= n.anlar[i - 1].t, `sıralı değil: ${k}`);
+      for (let i = 0; i < n.anlar.length; i++) {
+        assert.ok(validTags.has(n.anlar[i].tag), `geçersiz etiket (${n.anlar[i].tag}): ${k}`);
+        if (i > 0) assert.ok(n.anlar[i].t >= n.anlar[i - 1].t, `sıralı değil: ${k}`);
       }
+    }
+    const realVids = createEgitim().listVideos();
+    if (realVids.length > 0) {
+      const missing = realVids.filter(v => !v.hasNotes).map(v => v.name);
+      assert.deepEqual(missing, [], `notlar.json eksik videolar: ${missing.join(', ')}`);
     }
   });
 

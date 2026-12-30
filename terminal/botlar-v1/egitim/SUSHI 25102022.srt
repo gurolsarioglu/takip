@@ -1,0 +1,71 @@
+1
+00:00:00,000 --> 00:00:11,340
+Az önce en bir volatilite botundan bir alarm geldi. Hızlı bir şekilde grafiğini açıyoruz.
+
+2
+00:00:12,620 --> 00:00:18,440
+Biraz incelediğimde tüm zaman dilimlerinde trendin yukarı yönde olduğunu görebiliyoruz.
+
+3
+00:00:21,740 --> 00:00:23,680
+Şimdi biraz izleyelim.
+
+4
+00:00:30,000 --> 00:00:42,500
+İzolayt ve Onix olacak şekilde borsadaki hazırlığımızı yapalım.
+
+5
+00:00:58,500 --> 00:01:05,300
+TradingView listesinde bütün coinlerin neredeyse tamamının yeşil renkte olduğunu görebiliyorum.
+
+6
+00:01:05,860 --> 00:01:11,700
+Ayrıca Bitcoin'in yönününde yukarı olduğunu düşünürsek buradan long işlem olabilir.
+
+7
+00:01:58,500 --> 00:02:16,740
+Riskli bir işlem olduğu için işlem sermayemin yarısı olan 75 dolarla long işlem açıyorum.
+
+8
+00:02:28,500 --> 00:02:48,380
+Bitcoin'i kontrol ettiğimizde yönün yukarı olduğunu rahatlıkla görebiliyoruz.
+
+9
+00:02:58,500 --> 00:03:26,840
+Bu işleme long girme sebebimin birincisi bitcoin'in yükseliyor olması.
+
+10
+00:03:27,060 --> 00:03:34,300
+İkincisi işleme girdiğimiz coin'in tüm zaman dilimlerinde linrek'te pozitif bölgenin dışında olması.
+
+11
+00:03:35,040 --> 00:03:41,040
+Üçüncüsü ise izleme listesindeki neredeyse tüm coin'lerin yeşil olmasıdır.
+
+12
+00:03:42,000 --> 00:03:44,660
+Zirvelerde long girmek tehlikelidir.
+
+13
+00:03:45,300 --> 00:03:49,020
+Bu yüzden sermayemin sadece yarısıyla işleme girdim.
+
+14
+00:03:49,420 --> 00:03:50,480
+Şimdi izliyoruz.
+
+15
+00:03:50,480 --> 00:03:55,560
+1.595 seviyesini görebileceğini düşünüyorum.
+
+16
+00:04:27,060 --> 00:04:46,240
+Buradaki gibi kar gördüğünüzde hemen almalısınız.
+
+17
+00:04:51,800 --> 00:04:57,460
+Kasamız 36.22.37 oldu. Hemen bunu kasa defterine yazıyoruz.
+
+18
+00:05:04,860 --> 00:05:09,720
+Öğreneceğiniz daha çok fazla konu var. Sabırla eğitimi bitirmenizi tavsiye ediyorum.
