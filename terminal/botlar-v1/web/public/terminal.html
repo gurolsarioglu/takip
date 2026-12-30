@@ -1452,7 +1452,7 @@ function renderTc() {
   const m = $('#tcm');
   const pmaxSub = `EMA(${PMAXCFG.maLength}) · ATR(${PMAXCFG.atrLength}×${PMAXCFG.mult})${!PMAXCFG.showPmax ? ' · ATR gizli' : !PMAXCFG.showMa ? ' · MAvg gizli' : ''}`;
   const applyRow = tcScope !== 'all'
-    ? `<div class="ddf ddf-apply"><button type="button" class="ddf-sync" data-tc-copy="layers" title="${TFL[tcScope]} katmanlarını tüm zaman dilimlerine kopyala">${TFL[tcScope]} → Tümüne uygula</button><button type="button" class="ddf-sync ddf-both" data-tc-copy="both" title="${TFL[tcScope]} katman + göstergelerini tüm zaman dilimlerine kopyala">İkisini de tümüne</button></div>`
+    ? `<div class="ddf ddf-apply"><button type="button" class="ddf-sync" data-tc-copy="layers" title="${TFL[tcScope]} katmanlarını tüm zaman dilimlerine kopyala">${TFL[tcScope]} → Tümüne uygula</button></div>`
     : '';
   m.innerHTML = scopeBarHtml('tc', tcScope) + TCDEF.map(([k, nm, ds]) => {
     const st = TFPROF.getKeyState(tcScope, 'tc', k);
@@ -1554,7 +1554,7 @@ function applyPaneVisibility() {
 function renderPn() {
   const m = $('#pnm');
   const applyRow = pnScope !== 'all'
-    ? `<div class="ddf ddf-apply"><button type="button" class="ddf-sync" data-pn-copy="panes" title="${TFL[pnScope]} göstergelerini tüm zaman dilimlerine kopyala">${TFL[pnScope]} → Tümüne uygula</button><button type="button" class="ddf-sync ddf-both" data-pn-copy="both" title="${TFL[pnScope]} katman + göstergelerini tüm zaman dilimlerine kopyala">İkisini de tümüne</button></div>`
+    ? `<div class="ddf ddf-apply"><button type="button" class="ddf-sync" data-pn-copy="panes" title="${TFL[pnScope]} göstergelerini tüm zaman dilimlerine kopyala">${TFL[pnScope]} → Tümüne uygula</button></div>`
     : '';
   m.innerHTML = scopeBarHtml('pn', pnScope) + PNDEF.map(([k, nm, ds]) => {
     const st = TFPROF.getKeyState(pnScope, 'panes', k);
