@@ -95,8 +95,11 @@
       rootEl, barEl, emptyEl, gridEl,
       Chart, TFS, TFL, IVMS, store, api, errText, paused, pauseFor,
       esc, short, fmtPct, pcls, periodEnd, needTurev, isN, getState,
+      getTfProfiles, tcKeys, pnChartKeys, onOpenPaneMenu,
       onModeChange, onActiveChange, onPanesChange, onLiveTick, onLivePacket,
     } = deps;
+    const tfTc = tf => (typeof getTfProfiles === 'function' && getTfProfiles() ? getTfProfiles().getTc(tf) : getState().tc);
+    const tfPanes = tf => (typeof getTfProfiles === 'function' && getTfProfiles() ? getTfProfiles().getPanes(tf) : getState().panes);
 
     let active = store.get('freeMode', false) === true;
     let specs = normalizePanes(store.get('freePanes', []), TFS);
@@ -273,8 +276,7 @@
             const tn = Date.now();
             ent.liq.push([k.T, k.k, k.usd]);
             while (ent.liq.length && ent.liq[0][0] < tn - 3600e3) ent.liq.shift();
-            const S = getState();
-            if (S.tc.liq) for (const p of panes) if (p.sym === sym) p.ch.requestDraw();
+            for (const p of panes) if (p.sym === sym && p.ch.tc && p.ch.tc.liq) p.ch.requestDraw();
             return;
           }
           const tn = Date.now();
@@ -522,18 +524,38 @@
       }
     }
 
+    function updatePaneBadge(p) {
+      const prof = typeof getTfProfiles === 'function' ? getTfProfiles() : null;
+      if (!prof || !p) return;
+      if (p.kBtn && Array.isArray(tcKeys)) {
+        const kc = prof.countLayers(p.tf, tcKeys);
+        p.kBtn.innerHTML = `K<b>${kc}</b>`;
+        p.kBtn.classList.toggle('on', kc > 0);
+        p.kBtn.title = `${TFL[p.tf]} katmanları (${kc}/${tcKeys.length}) · tıkla düzenle`;
+      }
+      if (p.gBtn && Array.isArray(pnChartKeys)) {
+        const gc = prof.countPanes(p.tf, pnChartKeys);
+        p.gBtn.innerHTML = `G<b>${gc}</b>`;
+        p.gBtn.classList.toggle('on', gc > 0);
+        p.gBtn.title = `${TFL[p.tf]} göstergeleri (${gc}) · tıkla düzenle`;
+      }
+    }
+
     function setPaneTf(p, tf) {
       if (!TFS.includes(tf) || p.tf === tf) return;
       p.tf = tf;
       p.selEl.value = tf;
+      p.ch.tc = tfTc(tf);
+      p.ch.panes = tfPanes(tf);
       saveSpecs();
       resetPaneData(p);
+      applyHeaderVis();
+      updatePaneBadge(p);
       renderBar();
       if (p.sym && active) paneFull(p);
     }
 
     function createPaneInstance(spec, idx) {
-      const S = getState();
       const el = document.createElement('div');
       el.className = 'pane fp-pane';
       el.dataset.i = idx;
@@ -547,6 +569,8 @@
           `</div>` +
           `<select class="fp-tf" aria-label="Pencere ${idx + 1} zaman dilimi">${TFS.map(t => `<option value="${t}">${TFL[t]}</option>`).join('')}</select>` +
           `<span class="info"></span>` +
+          `<button type="button" class="pane-cfg pane-k" data-pk="1" aria-label="Pencere ${idx + 1} katmanları" title="Bu zaman diliminin katmanları">K<b>0</b></button>` +
+          `<button type="button" class="pane-cfg pane-g" data-pg="1" aria-label="Pencere ${idx + 1} göstergeleri" title="Bu zaman diliminin göstergeleri">G<b>0</b></button>` +
           `<button type="button" class="chart-max" aria-label="Pencere ${idx + 1} büyütme" aria-pressed="false" title="Büyüt / geri al">⛶</button>` +
           `<button type="button" class="fp-close" aria-label="Pencere ${idx + 1} kapat" title="Bu pencereyi kaldır">×</button>` +
         `</div>` +
@@ -563,6 +587,8 @@
         symInput: el.querySelector('.fp-inp'),
         dropEl: el.querySelector('.fp-drop'),
         selEl: el.querySelector('.fp-tf'),
+        kBtn: el.querySelector('[data-pk]'),
+        gBtn: el.querySelector('[data-pg]'),
         maxBtn: el.querySelector('.chart-max'),
         closeBtn: el.querySelector('.fp-close'),
         dropItems: [],
@@ -586,11 +612,12 @@
         onView: ch => { if (ch.g && ch.view.r - ch.view.w < 40) paneOld(p); },
       });
       p.ch.sym = p.sym;
-      p.ch.panes = S.panes;
-      p.ch.tc = S.tc;
+      p.ch.panes = tfPanes(p.tf);
+      p.ch.tc = tfTc(p.tf);
       p.ch.flowLiq = [];
       p.ch.flowBig = [];
       p.ch.msg = p.sym ? 'Yükleniyor…' : 'Coin seçin (yukarıdan ara, izleme listesi veya bot sinyallerinden tıkla)';
+      updatePaneBadge(p);
 
       // Capture aşamasında yakala: çizim/alarm tıklamalarından ÖNCE bu pencere aktif olsun
       el.addEventListener('mousedown', () => setActivePane(p.i), true);
@@ -598,6 +625,8 @@
         if (!e.target.closest('button, select, input, .fp-sym')) toggleMax(p.i);
       });
       p.selEl.onchange = () => { setActivePane(p.i); setPaneTf(p, p.selEl.value); };
+      p.kBtn.onclick = e => { e.stopPropagation(); setActivePane(p.i); if (typeof onOpenPaneMenu === 'function') onOpenPaneMenu('tc', p.tf, p.kBtn); };
+      p.gBtn.onclick = e => { e.stopPropagation(); setActivePane(p.i); if (typeof onOpenPaneMenu === 'function') onOpenPaneMenu('pn', p.tf, p.gBtn); };
       p.maxBtn.onclick = () => { setActivePane(p.i); toggleMax(p.i); };
       p.closeBtn.onclick = e => { e.stopPropagation(); removePane(p.i); };
 
@@ -777,33 +806,42 @@
     }
 
     function applyHeaderVis() {
-      const S = getState();
       if (!gridEl) return;
-      const hideHdr = S.panes.hdr === false;
-      if (gridEl.classList.contains('hide-hdr') !== hideHdr) {
-        gridEl.classList.toggle('hide-hdr', hideHdr);
-        requestResizeAll();
+      gridEl.classList.remove('hide-hdr');
+      let changed = false;
+      for (const p of panes) {
+        const pn = tfPanes(p.tf);
+        const hideHdr = pn.hdr === false;
+        if (p.el.classList.contains('hide-hdr') !== hideHdr) {
+          p.el.classList.toggle('hide-hdr', hideHdr);
+          changed = true;
+        }
       }
+      if (changed) requestResizeAll();
     }
 
     function requestResizeAll() {
       for (const p of panes) if (p.ch) p.ch.requestResize();
     }
 
+    function syncBadges() {
+      for (const p of panes) updatePaneBadge(p);
+    }
+
     function syncOverlays() {
-      const S = getState();
       for (const p of panes) {
-        p.ch.tc = S.tc;
+        p.ch.tc = tfTc(p.tf);
+        updatePaneBadge(p);
         p.ch.requestDraw();
       }
     }
 
     function syncPanes() {
-      const S = getState();
       applyHeaderVis();
       for (const p of panes) {
-        p.ch.panes = S.panes;
-        if (needTurev() && !p.ch.ext && !p.tbusy) p.tnext = 0;
+        p.ch.panes = tfPanes(p.tf);
+        updatePaneBadge(p);
+        if (needTurev(p) && !p.ch.ext && !p.tbusy) p.tnext = 0;
         p.ch.requestDraw();
       }
     }
@@ -850,7 +888,7 @@
 
     function tick() {
       if (!active || document.hidden) return;
-      const now = Date.now(), pz = paused(), drv = needTurev(), S = getState();
+      const now = Date.now(), pz = paused(), S = getState();
       updateLiveDots();
       const sigSyms = new Set();
       for (const p of panes) {
@@ -861,7 +899,7 @@
           if (!p.loaded && !p.busy) { p.ch.msg = 'Binance sınırı nedeniyle bekleniyor…'; p.ch.requestDraw(); }
           continue;
         }
-        if (p.loaded && drv && now >= p.tnext && !p.tbusy) paneTurev(p);
+        if (p.loaded && needTurev(p) && now >= p.tnext && !p.tbusy) paneTurev(p);
         if (p.busy || now < p.next) continue;
         const ent = sseMap.get(p.sym);
         const live = ent && now - ent.liveAt < 10e3;
@@ -928,6 +966,7 @@
       tick,
       syncOverlays,
       syncPanes,
+      syncBadges,
       syncSignals,
       applyHeaderVis,
       onVisibilityChange,

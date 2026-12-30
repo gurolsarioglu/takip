@@ -3,7 +3,7 @@
 // Çalıştır: node db/test-terminal-overlays.cjs
 const assert = require('node:assert/strict');
 const { nwRepaint } = require('../lib/ind.cjs');
-const { registry, computeTillsonT3, normalizeT3Style, T3_DEFAULTS } = require('../web/public/terminal-indicators.js');
+const { registry, computeTillsonT3, normalizeT3Style, T3_DEFAULTS, computePMax, normalizePMaxStyle, PMAX_DEFAULTS } = require('../web/public/terminal-indicators.js');
 
 let pass = 0, fail = 0;
 function test(name, fn) {
@@ -340,6 +340,42 @@ test('t3: Fibo çizgisi (5 / 0.618) ana T3 (8 / 0.7) çizgisinden daha hızlı t
 test('t3: 2 mumdan az veride çökmeden NaN döner', () => {
   const r = computeTillsonT3([[1000, 10, 11, 9, 10, 100, 50]], T3_DEFAULTS);
   assert.ok(r && r.t3.length === 1 && Number.isNaN(r.t3[0]));
+});
+
+test('pmax: normalizePMaxStyle ayrı kalınlık, renk, görünürlük ve parametre sınırlarını doğru uygular', () => {
+  const st = normalizePMaxStyle({
+    atrLength: 99, mult: 0.1, maLength: 1,
+    showMa: true, showPmax: false, showFill: false, showMarks: false,
+    maColor: '#123456', pmaxColor: 'gecersiz',
+    maWidth: 1.25, pmaxWidth: 9,
+  });
+  assert.equal(st.atrLength, 50);
+  assert.equal(st.mult, 0.5);
+  assert.equal(st.maLength, 2);
+  assert.equal(st.showMa, true);
+  assert.equal(st.showPmax, false);
+  assert.equal(st.showFill, false);
+  assert.equal(st.showMarks, false);
+  assert.equal(st.maColor, '#123456');
+  assert.equal(st.pmaxColor, PMAX_DEFAULTS.pmaxColor);
+  assert.equal(st.maWidth, 1.5);
+  assert.equal(st.pmaxWidth, 4);
+});
+
+test('pmax: özel parametrelerle (ATR 7 / 2.0 / MA 14) computePMax tutarlı sonuç üretir', () => {
+  const rows = [];
+  let px = 100;
+  for (let i = 0; i < 120; i++) {
+    px += i < 60 ? 0.9 : -1.4;
+    rows.push([1700000000000 + i * 3600e3, px - 0.3, px + 0.9, px - 0.9, px, 1000, 500]);
+  }
+  const defR = computePMax(rows, PMAX_DEFAULTS);
+  const tightR = computePMax(rows, { atrLength: 7, mult: 1.5, maLength: 14 });
+  assert.equal(tightR.atrLength, 7);
+  assert.equal(tightR.mult, 1.5);
+  assert.equal(tightR.maLength, 14);
+  // Daha dar ATR çarpanı (1.5 vs 3.0) yükselişte PMax'ı MAvg'a daha yakın tutar
+  assert.ok(Math.abs(tightR.mavg[50] - tightR.pmax[50]) < Math.abs(defR.mavg[50] - defR.pmax[50]), 'dar çarpan daha yakın stop üretmeli');
 });
 
 console.log(`\n${pass} geçti, ${fail} kaldı`);

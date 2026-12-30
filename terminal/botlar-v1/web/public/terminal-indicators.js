@@ -186,49 +186,93 @@
     }
   });
   // PMax — Profit Maximizer (Kıvanç Özbilgiç varsayılan: Source=hl2, ATR=10 RMA, Mult=3.0, MA=EMA 10)
+  const PMAX_DEFAULTS = {
+    atrLength: 10,
+    mult: 3.0,
+    maLength: 10,
+    showMa: true,
+    showPmax: true,
+    showFill: true,
+    showMarks: true,
+    maColor: '#0ea5e9',
+    pmaxColor: '#f23645',
+    maWidth: 1.5,
+    pmaxWidth: 2.0,
+  };
+  const HEX6 = /^#[0-9a-fA-F]{6}$/;
+  function normalizePMaxStyle(raw) {
+    const o = raw && typeof raw === 'object' ? raw : {};
+    const atrRaw = Math.round(Number(o.atrLength));
+    const atrLength = isN(atrRaw) ? Math.min(50, Math.max(2, atrRaw)) : PMAX_DEFAULTS.atrLength;
+    const multRaw = Number(o.mult);
+    const mult = isN(multRaw) ? Math.min(10, Math.max(0.5, Math.round(multRaw * 10) / 10)) : PMAX_DEFAULTS.mult;
+    const maRaw = Math.round(Number(o.maLength));
+    const maLength = isN(maRaw) ? Math.min(100, Math.max(2, maRaw)) : PMAX_DEFAULTS.maLength;
+    const wNorm = (v, fb) => {
+      const n = Number(v);
+      return isN(n) ? Math.min(4, Math.max(1, Math.round(n * 2) / 2)) : fb;
+    };
+    const hex = (v, fb) => (typeof v === 'string' && HEX6.test(v.trim()) ? v.trim().toLowerCase() : fb);
+    const bool = (v, fb) => (typeof v === 'boolean' ? v : fb);
+    return {
+      atrLength,
+      mult,
+      maLength,
+      showMa: bool(o.showMa, PMAX_DEFAULTS.showMa),
+      showPmax: bool(o.showPmax, PMAX_DEFAULTS.showPmax),
+      showFill: bool(o.showFill, PMAX_DEFAULTS.showFill),
+      showMarks: bool(o.showMarks, PMAX_DEFAULTS.showMarks),
+      maColor: hex(o.maColor, PMAX_DEFAULTS.maColor),
+      pmaxColor: hex(o.pmaxColor, PMAX_DEFAULTS.pmaxColor),
+      maWidth: wNorm(o.maWidth, PMAX_DEFAULTS.maWidth),
+      pmaxWidth: wNorm(o.pmaxWidth, PMAX_DEFAULTS.pmaxWidth),
+    };
+  }
+  function computePMax(rows, opts) {
+    const st = normalizePMaxStyle(opts);
+    const n = Array.isArray(rows) ? rows.length : 0;
+    const mavg = new Float64Array(n).fill(NaN);
+    const pmax = new Float64Array(n).fill(NaN);
+    const dir = new Int8Array(n);   // +1 yükseliş, -1 düşüş
+    const marks = new Int8Array(n); // +1 BUY (MAvg > PMax kesişimi), -1 SELL (MAvg < PMax kesişimi)
+    if (n < 2) return { mavg, pmax, dir, marks, atrLength: st.atrLength, mult: st.mult, maLength: st.maLength };
+    const { atrLength, mult, maLength } = st;
+    const hl2 = new Array(n), tr = new Array(n);
+    for (let i = 0; i < n; i++) {
+      const h = rows[i][2], l = rows[i][3];
+      hl2[i] = (h + l) / 2;
+      if (i === 0) tr[i] = h - l;
+      else {
+        const pc = rows[i - 1][4];
+        tr[i] = Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc));
+      }
+    }
+    const atr = TA.rma(tr, atrLength);
+    const ma = TA.emaS(hl2, maLength);
+    let prevLs = NaN, prevSs = NaN, prevDir = 1;
+    for (let i = 0; i < n; i++) {
+      const m = ma[i], a = atr[i];
+      mavg[i] = m;
+      if (!isN(m) || !isN(a)) continue;
+      let ls = m - mult * a;
+      const lsPrev = isN(prevLs) ? prevLs : ls;
+      ls = m > lsPrev ? Math.max(ls, lsPrev) : ls;
+      let ss = m + mult * a;
+      const ssPrev = isN(prevSs) ? prevSs : ss;
+      ss = m < ssPrev ? Math.min(ss, ssPrev) : ss;
+      let d = prevDir;
+      if (d === -1 && m > ssPrev) d = 1;
+      else if (d === 1 && m < lsPrev) d = -1;
+      pmax[i] = d === 1 ? ls : ss;
+      dir[i] = d;
+      prevLs = ls; prevSs = ss; prevDir = d;
+    }
+    for (let i = 1; i < n; i++) marks[i] = crossAt(mavg, pmax, i);
+    return { mavg, pmax, dir, marks, atrLength, mult, maLength };
+  }
   registry.register({
     id: 'pmax',
-    calculate(rows) {
-      const n = rows.length;
-      const mavg = new Float64Array(n).fill(NaN);
-      const pmax = new Float64Array(n).fill(NaN);
-      const dir = new Int8Array(n);   // +1 yükseliş, -1 düşüş
-      const marks = new Int8Array(n); // +1 BUY (MAvg > PMax kesişimi), -1 SELL (MAvg < PMax kesişimi)
-      if (n < 2) return { mavg, pmax, dir, marks };
-      const atrLen = 10, mult = 3.0, maLen = 10;
-      const hl2 = new Array(n), tr = new Array(n);
-      for (let i = 0; i < n; i++) {
-        const h = rows[i][2], l = rows[i][3];
-        hl2[i] = (h + l) / 2;
-        if (i === 0) tr[i] = h - l;
-        else {
-          const pc = rows[i - 1][4];
-          tr[i] = Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc));
-        }
-      }
-      const atr = TA.rma(tr, atrLen);
-      const ma = TA.emaS(hl2, maLen);
-      let prevLs = NaN, prevSs = NaN, prevDir = 1;
-      for (let i = 0; i < n; i++) {
-        const m = ma[i], a = atr[i];
-        mavg[i] = m;
-        if (!isN(m) || !isN(a)) continue;
-        let ls = m - mult * a;
-        const lsPrev = isN(prevLs) ? prevLs : ls;
-        ls = m > lsPrev ? Math.max(ls, lsPrev) : ls;
-        let ss = m + mult * a;
-        const ssPrev = isN(prevSs) ? prevSs : ss;
-        ss = m < ssPrev ? Math.min(ss, ssPrev) : ss;
-        let d = prevDir;
-        if (d === -1 && m > ssPrev) d = 1;
-        else if (d === 1 && m < lsPrev) d = -1;
-        pmax[i] = d === 1 ? ls : ss;
-        dir[i] = d;
-        prevLs = ls; prevSs = ss; prevDir = d;
-      }
-      for (let i = 1; i < n; i++) marks[i] = crossAt(mavg, pmax, i);
-      return { mavg, pmax, dir, marks };
-    }
+    calculate(rows) { return computePMax(rows, PMAX_DEFAULTS); }
   });
   // Heikin-Ashi (görsel mum dönüşümü — ham OHLCV'yi değiştirmez; göstergeler ve bot sinyalleri gerçek mumdan hesaplanır)
   registry.register({
@@ -382,7 +426,15 @@
     }
   });
 
-  const exported = { registry, T3_DEFAULTS, normalizeT3Style, computeTillsonT3 };
+  const exported = {
+    registry,
+    T3_DEFAULTS,
+    normalizeT3Style,
+    computeTillsonT3,
+    PMAX_DEFAULTS,
+    normalizePMaxStyle,
+    computePMax,
+  };
   if (typeof module === 'object' && module.exports) module.exports = exported;
   else globalThis.TerminalIndicators = exported;
 })();
