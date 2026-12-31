@@ -1,11 +1,25 @@
 'use strict';
 // Botlar Terminal — saf alarm motoru (DOM bağımsız).
-// Yatay seviye ('level'), eğik trend çizgisi kırılımı ('line') ve WT Cross ('wt_cross') alarmlarını destekler.
+// Yatay seviye ('level'), eğik trend çizgisi kırılımı ('line'), WT Cross ('wt_cross') ve
+// dinamik indikatör çizgisi ('overlay': Tillson T3 / T3 Fibo / PMax MAvg / PMax ATR) alarmlarını destekler.
 // Tarayıcıda terminal.html yükler (globalThis.TerminalAlarms); Node testleri require ile çalıştırır.
 (function () {
   const IVS = new Set(['1m', '5m', '15m', '1h', '4h', '1d', '1w', '1M']);
   const IV_MS = { '1m': 60e3, '5m': 300e3, '15m': 900e3, '1h': 3600e3, '4h': 14400e3, '1d': 864e5, '1w': 7 * 864e5, '1M': 30 * 864e5 };
-  const KINDS = new Set(['level', 'line', 'wt_cross']);
+  const KINDS = new Set(['level', 'line', 'wt_cross', 'overlay']);
+  const OVERLAYS = new Set(['t3', 't3_fibo', 'pmax_ma', 'pmax_atr']);
+  const OVERLAY_LABELS = {
+    t3: 'Tillson T3',
+    t3_fibo: 'T3 Fibo',
+    pmax_ma: 'PMax (MAvg)',
+    pmax_atr: 'PMax (ATR)',
+  };
+  const OVERLAY_SHORT = {
+    t3: 'T3',
+    t3_fibo: 'T3 Fibo',
+    pmax_ma: 'MAvg',
+    pmax_atr: 'PMax',
+  };
   const PANE_LABELS = { price: 'Fiyat', rsi: 'RSI', srsi: 'SRSI', wt: 'WT', cvd: 'CVD', me: 'ME', fr: 'FR', oi: 'OI', tp: 'TP' };
   const IV_LABELS = { '1m': '1dk', '5m': '5dk', '15m': '15dk', '1h': '1s', '4h': '4s', '1d': '1g', '1w': '1h', '1M': '1ay' };
 
@@ -54,6 +68,14 @@
     return IV_LABELS[iv] || iv || '';
   }
 
+  function overlayLabel(overlay) {
+    return OVERLAY_LABELS[overlay] || String(overlay || '').toUpperCase();
+  }
+
+  function overlayShort(overlay) {
+    return OVERLAY_SHORT[overlay] || overlayLabel(overlay);
+  }
+
   // İki noktalı trend çizgisinin t anındaki doğrusal değeri
   function lineValueAt(points, atMs) {
     if (!Array.isArray(points) || points.length !== 2 || !Number.isFinite(atMs)) return NaN;
@@ -69,8 +91,10 @@
     const symbol = cleanSym(raw.symbol);
     if (!symbol) return null;
     const kind = KINDS.has(raw.kind) ? raw.kind : 'level';
-    const pane = kind === 'wt_cross' ? 'wt' : cleanPane(raw.pane);
-    const iv = pane !== 'price' ? (IVS.has(raw.iv) ? raw.iv : '15m') : null;
+    const pane = kind === 'wt_cross' ? 'wt' : kind === 'overlay' ? 'price' : cleanPane(raw.pane);
+    const iv = (pane !== 'price' || kind === 'overlay') ? (IVS.has(raw.iv) ? raw.iv : '15m') : null;
+    const overlay = kind === 'overlay' ? (OVERLAYS.has(raw.overlay) ? raw.overlay : null) : null;
+    if (kind === 'overlay' && !overlay) return null;
     const dir = raw.dir;
     if (kind === 'wt_cross' && dir !== 'cross_up' && dir !== 'cross_down') return null;
     if (kind !== 'wt_cross' && dir !== 'above' && dir !== 'below') return null;
@@ -100,6 +124,7 @@
       kind,
       pane,
       iv,
+      overlay,
       dir,
       target,
       points,
@@ -175,12 +200,40 @@
     });
   }
 
+  function createOverlayAlarm({ symbol, iv = '15m', overlay, target, currentVal = NaN, dir = null, note = '' }) {
+    const t = Number(target);
+    if (!OVERLAYS.has(overlay) || !Number.isFinite(t)) return null;
+    const autoDir = dir === 'above' || dir === 'below'
+      ? dir
+      : (Number.isFinite(currentVal) ? (t >= currentVal ? 'above' : 'below') : 'above');
+    return normalizeAlarm({
+      id: genId(),
+      symbol,
+      kind: 'overlay',
+      pane: 'price',
+      iv: IVS.has(iv) ? iv : '15m',
+      overlay,
+      dir: autoDir,
+      target: t,
+      note,
+      status: 'active',
+      read: false,
+      createdAt: Date.now(),
+    });
+  }
+
   function checkCondition(alarm, value, atMs) {
     if (!alarm || alarm.status !== 'active' || !Number.isFinite(value)) return false;
-    if (alarm.kind === 'wt_cross') return false;
+    if (alarm.kind === 'wt_cross' || alarm.kind === 'overlay') return false;
     const thr = alarm.kind === 'line' ? lineValueAt(alarm.points, Number.isFinite(atMs) ? atMs : Date.now()) : alarm.target;
     if (!Number.isFinite(thr)) return false;
     return alarm.dir === 'above' ? value >= thr : value <= thr;
+  }
+
+  function checkOverlay(alarm, price, liveLineVal) {
+    if (!alarm || alarm.status !== 'active' || alarm.kind !== 'overlay') return false;
+    if (!Number.isFinite(price) || !Number.isFinite(liveLineVal)) return false;
+    return alarm.dir === 'above' ? price >= liveLineVal : price <= liveLineVal;
   }
 
   function checkWtCross(alarm, candles, wtResult) {
@@ -212,6 +265,15 @@
         where: `${ivLabel(a.iv)} WT Cross`,
         cond: up ? '▲ Yukarı Kesişim' : '▼ Aşağı Kesişim',
         up,
+      };
+    }
+    if (a.kind === 'overlay') {
+      const sym = a.dir === 'above' ? '≥' : '≤';
+      return {
+        where: `${ivLabel(a.iv)} ${overlayLabel(a.overlay)}`,
+        cond: `${sym} ${fmtPx(a.target)}`,
+        up: a.dir === 'above',
+        dynamic: true,
       };
     }
     const baseWhere = a.pane === 'price' ? 'Fiyat' : `${ivLabel(a.iv)} ${paneLabel(a.pane)}`;
@@ -278,6 +340,7 @@
   function matchesChart(alarm, symbol, chartIv) {
     if (!alarm || alarm.status !== 'active') return false;
     if (alarm.symbol !== symbol) return false;
+    if (alarm.kind === 'overlay') return !alarm.iv || !chartIv || alarm.iv === chartIv;
     if (alarm.pane === 'price') return true;
     return !alarm.iv || !chartIv || alarm.iv === chartIv;
   }
@@ -443,18 +506,94 @@
     ctx.restore();
   }
 
+  function drawOverlayAlarm(ctx, pg, a, liveVal, opt, usedPillY) {
+    const val = Number.isFinite(liveVal) ? liveVal : a.target;
+    const y = valToY(pg, val);
+    if (!Number.isFinite(y) || y < pg.clipTop - 10 || y > pg.clipBot + 10) return;
+    const ry = Math.round(y) + 0.5;
+    const col = a.dir === 'above' ? '#f59e0b' : '#fb7185';
+    const bg = a.dir === 'above' ? 'rgba(66, 38, 6, 0.92)' : 'rgba(68, 15, 28, 0.92)';
+    const sym = a.dir === 'above' ? '≥' : '≤';
+    const txtVal = fmtPx(val);
+    const pill = `🔔 ${overlayShort(a.overlay)} ${sym} ${txtVal}`;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, pg.clipTop, pg.plotW, Math.max(1, pg.clipBot - pg.clipTop));
+    ctx.clip();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1.25;
+    ctx.globalAlpha = 0.78;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(0, ry);
+    ctx.lineTo(pg.plotW, ry);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+
+    // Son mum ucunda çizgiye bağlı halka vurgusu
+    const candles = opt && opt.candles;
+    if (candles && candles.length && pg.barW) {
+      const xLast = (candles.length - 1 - pg.L + 0.5) * pg.barW;
+      if (Number.isFinite(xLast) && xLast >= 0 && xLast <= pg.plotW) {
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(xLast, ry, 3.6, 0, 6.2832);
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+    }
+
+    ctx.font = '600 10.5px "Cascadia Mono",Consolas,monospace';
+    const tw = ctx.measureText(pill).width + 12, th = 16;
+    const px = Math.max(4, pg.plotW - tw - 6);
+    let py = Math.max(pg.clipTop + 2, Math.min(pg.clipBot - th - 2, ry - th / 2));
+    if (Array.isArray(usedPillY)) {
+      const hits = topY => usedPillY.some(u => Math.abs(topY - u) < th + 2);
+      if (hits(py)) {
+        for (let off = th + 2; off <= (pg.clipBot - pg.clipTop); off += th + 2) {
+          if (py - off >= pg.clipTop + 2 && !hits(py - off)) { py -= off; break; }
+          if (py + off <= pg.clipBot - th - 2 && !hits(py + off)) { py += off; break; }
+        }
+      }
+      usedPillY.push(py);
+    }
+    ctx.fillStyle = bg;
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1;
+    ctx.fillRect(px, py, tw, th);
+    ctx.strokeRect(px + 0.5, py + 0.5, tw - 1, th - 1);
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(pill, px + 6, py + th / 2);
+    ctx.restore();
+
+    const hasBadge = opt && typeof opt.hasOverlayBadge === 'function' && opt.hasOverlayBadge(a.overlay);
+    if (!hasBadge) drawAxisTag(ctx, pg, y, txtVal, col);
+  }
+
   function drawAll(ctx, items, symbol, chartIv, g, opt = {}) {
     if (!ctx || !g) return;
     const list = Array.isArray(items) ? items : [];
     const atMs = Number.isFinite(opt.nowMs) ? opt.nowMs : Date.now();
     const ivMs = IV_MS[chartIv] || 300e3;
     const wtBadges = [];
+    const usedOvY = [];
 
     for (const a of list) {
       if (!matchesChart(a, symbol, chartIv)) continue;
       const pg = paneGeo(g, a.pane);
       if (!pg) continue;
       if (a.kind === 'wt_cross') { wtBadges.push(a); continue; }
+      if (a.kind === 'overlay') {
+        const lv = typeof opt.getOverlayValue === 'function' ? opt.getOverlayValue(a.overlay) : a.target;
+        drawOverlayAlarm(ctx, pg, a, lv, opt, usedOvY);
+        continue;
+      }
       if (a.kind === 'line') { drawTrendAlarm(ctx, pg, a, opt.candles, ivMs, atMs); continue; }
       drawLine(ctx, pg, a.target, a.dir, false, '🔔');
     }
@@ -477,12 +616,16 @@
     fmtVal,
     paneLabel,
     ivLabel,
+    overlayLabel,
+    overlayShort,
     lineValueAt,
     normalizeAlarm,
     createAlarm,
     createLineAlarm,
     createWtCrossAlarm,
+    createOverlayAlarm,
     checkCondition,
+    checkOverlay,
     checkWtCross,
     describeAlarm,
     paneGeo,

@@ -53,6 +53,7 @@ function mockCtx() {
     calls,
     save: noop('save'), restore: noop('restore'), beginPath: noop('beginPath'),
     rect: noop('rect'), clip: noop('clip'), moveTo: noop('moveTo'), lineTo: noop('lineTo'),
+    arc: noop('arc'), fill: noop('fill'),
     stroke: noop('stroke'), fillRect: noop('fillRect'), strokeRect: noop('strokeRect'),
     fillText: noop('fillText'), setLineDash: noop('setLineDash'),
     measureText: s => ({ width: String(s).length * 7 }),
@@ -163,6 +164,50 @@ function mockCtx() {
     assert.equal(A.checkWtCross(dn, candles, wtRes), null);
   });
 
+  await test('dinamik overlay alarmı (Tillson T3 / PMax): oluşturma, eşleşme, kayan eşik ve çizim', () => {
+    const t3Al = A.createOverlayAlarm({ symbol: 'magmausdt', iv: '15m', overlay: 't3', target: 4.35, currentVal: 4.98 });
+    assert.equal(t3Al.symbol, 'MAGMAUSDT');
+    assert.equal(t3Al.kind, 'overlay');
+    assert.equal(t3Al.pane, 'price');
+    assert.equal(t3Al.iv, '15m');
+    assert.equal(t3Al.overlay, 't3');
+    assert.equal(t3Al.dir, 'below'); // çizgi fiyatın altında → aşağı değince çalar
+
+    const pmAl = A.createOverlayAlarm({ symbol: 'MAGMAUSDT', iv: '1h', overlay: 'pmax_atr', target: 5.20, currentVal: 4.98 });
+    assert.equal(pmAl.dir, 'above'); // çizgi fiyatın üstünde → yukarı değince çalar
+
+    // Yalnız kendi zaman diliminde eşleşir
+    assert.equal(A.matchesChart(t3Al, 'MAGMAUSDT', '15m'), true);
+    assert.equal(A.matchesChart(t3Al, 'MAGMAUSDT', '5m'), false);
+    assert.equal(A.matchesChart(pmAl, 'MAGMAUSDT', '1h'), true);
+
+    // Eski sabit target yerine canlı kayan çizgi değeriyle kıyaslanır; checkCondition sabit fiyat olarak tetiklemez
+    assert.equal(A.checkCondition(t3Al, 4.10), false);
+    assert.equal(A.checkOverlay(t3Al, 4.60, 4.55), false); // yeni mumla T3 4.55'e kaydı, fiyat henüz üstünde
+    assert.equal(A.checkOverlay(t3Al, 4.54, 4.55), true);  // fiyat yeni T3 seviyesine (4.55) indi → tetiklenir!
+    assert.equal(A.checkOverlay(pmAl, 5.10, 5.15), false);
+    assert.equal(A.checkOverlay(pmAl, 5.16, 5.15), true);
+
+    // Geçersiz overlay anahtarı reddedilir
+    assert.equal(A.createOverlayAlarm({ symbol: 'MAGMAUSDT', iv: '15m', overlay: 'bogus', target: 4.35 }), null);
+
+    // Açıklama metni ve çizim
+    const desc = A.describeAlarm(t3Al);
+    assert.equal(desc.where, '15dk Tillson T3');
+    assert.equal(desc.cond, '≤ 4.35');
+    assert.equal(desc.dynamic, true);
+
+    const ctx = mockCtx();
+    const gOv = { ...g, L: 0, barW: 20, lo: 3.5, hi: 5.5 };
+    const candles = [[1796100000000, 4.8, 5.0, 4.7, 4.98]];
+    A.drawAll(ctx, [t3Al], 'MAGMAUSDT', '15m', gOv, {
+      candles,
+      getOverlayValue: k => (k === 't3' ? 4.55 : NaN),
+      hasOverlayBadge: () => true,
+    });
+    assert.ok(ctx.calls.some(([fn, a]) => fn === 'fillText' && String(a[0]).includes('T3') && String(a[0]).includes('4.55')));
+  });
+
   console.log('\nAlarm API (alarm.cjs + terminal.cjs)');
 
   await test('doğrulama: geçersiz sembol / yön / hedef → 400, veritabanı yok → 503', async () => {
@@ -234,6 +279,48 @@ function mockCtx() {
     assert.equal(d2.code, 200);
     const g3 = await call('GET', '/api/t/alarm');
     assert.equal(g3.data.items.length, 0);
+  });
+
+  await test('sunucu tarafı dinamik overlay alarmı: evalPrices erken çalmaz, arka plan T3/PMax takibiyle tetiklenir', async () => {
+    const db = mockDb(), mod = S.create({ now: () => 1796134000000 });
+    // Geçersiz overlay türü 400 döner
+    await assert.rejects(
+      () => mod.save({ item: { id: 'a_badov', symbol: 'BTCUSDT', kind: 'overlay', iv: '15m', overlay: 'invalid', dir: 'below', target: 100 } }, db.q),
+      e => e.code === 400
+    );
+
+    // 80 mumluk yükselen seri (6×EMA(8) ısınması için ≥43 mum gerekir): son mumda fiyat 179 civarında
+    const candles = [];
+    for (let i = 0; i < 80; i++) {
+      const p = 100 + i * 1.0;
+      candles.push([1796000000000 + i * 900e3, p - 0.5, p + 0.8, p - 0.8, p, 1000, 500]);
+    }
+    const ovAl = A.createOverlayAlarm({ symbol: 'SOLUSDT', iv: '15m', overlay: 't3', target: 160, currentVal: 179 });
+    const pmAl = A.createOverlayAlarm({ symbol: 'SOLUSDT', iv: '15m', overlay: 'pmax_atr', target: 150, currentVal: 179 });
+    await mod.save({ item: ovAl }, db.q);
+    await mod.save({ item: pmAl }, db.q);
+
+    // Canlı fiyat 140 olsa bile fetchKlines verilmeden evalPrices eski target ile yanlışlıkla tetiklemez
+    const r0 = await mod.list(new URLSearchParams(), db.q, { getLivePrice: () => 140 });
+    assert.equal(r0.items.every(x => x.status === 'active'), true);
+
+    // Arka plan fetchKlines + canlı fiyat 130 (hem T3 hem PMax'ın kesin altında) ile dinamik kontrol tetiklenir
+    await mod.list(new URLSearchParams(), db.q, {
+      getLivePrice: () => 130,
+      fetchKlines: async () => candles,
+    });
+    // scheduleIndEval async çalışır — kısa bekleme
+    await new Promise(r => setTimeout(r, 40));
+    const rAfter = await mod.list(new URLSearchParams(), db.q);
+    const t3Item = rAfter.items.find(x => x.id === ovAl.id);
+    const pmItem = rAfter.items.find(x => x.id === pmAl.id);
+    assert.equal(t3Item.status, 'triggered');
+    assert.equal(t3Item.triggerVal, 130);
+    assert.equal(t3Item.overlay, 't3');
+    assert.ok(t3Item.target > 165); // hedef dinamik olarak güncel T3 değerine güncellendi
+    assert.equal(pmItem.status, 'triggered');
+    assert.equal(pmItem.overlay, 'pmax_atr');
+    assert.ok(pmItem.target > 160); // hedef dinamik olarak güncel PMax ATR değerine güncellendi
   });
 
   console.log(`\n${pass} geçti, ${fail} kaldı`);

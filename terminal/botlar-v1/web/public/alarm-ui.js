@@ -76,7 +76,7 @@
     };
   }
 
-  function create({ engine, getCharts, getSymbol, getLivePrice, onSelectSymbol, store, api }) {
+  function create({ engine, getCharts, getSymbol, getLivePrice, getOverlayValue, onSelectSymbol, store, api }) {
     const sound = createSound(store);
     const state = {
       items: [],
@@ -185,6 +185,31 @@
       banner.classList.add('open');
       clearTimeout(state.bannerTm);
       state.bannerTm = setTimeout(() => banner.classList.remove('open'), 12000);
+    }
+
+    function showToast(html, alarm, ms) {
+      state.bannerAlarm = alarm || null;
+      banner.querySelector('[data-btxt]').innerHTML = html;
+      banner.classList.add('open');
+      clearTimeout(state.bannerTm);
+      state.bannerTm = setTimeout(() => banner.classList.remove('open'), ms || 4000);
+    }
+
+    function findActiveOverlay(symbol, iv, overlay) {
+      return state.items.find(a => a.status === 'active' && a.kind === 'overlay' && a.symbol === symbol && a.iv === iv && a.overlay === overlay) || null;
+    }
+
+    function syncOverlayTargetsLocal() {
+      if (typeof getOverlayValue !== 'function') return;
+      const charts = getCharts().filter(Boolean);
+      if (!charts.length) return;
+      for (const a of state.items) {
+        if (a.status !== 'active' || a.kind !== 'overlay') continue;
+        const ch = charts.find(c => chartSym(c) === a.symbol && c.iv === a.iv);
+        if (!ch) continue;
+        const lv = getOverlayValue(ch, a.overlay);
+        if (Number.isFinite(lv)) a.target = lv;
+      }
     }
 
     function placeDock(x, y, savePos) {
@@ -377,9 +402,10 @@
       const rowHtml = a => {
         const d = engine.describeAlarm(a);
         const dcls = d.up ? 'up' : 'dn';
+        const dyn = a.kind === 'overlay' ? 'Dinamik · ' : '';
         const sub = a.status === 'triggered'
-          ? `Gerçekleşti: ${engine.fmtVal(a.pane, a.triggerVal)} · ${fmtClock(a.triggeredAt)}`
-          : `Bekliyor · Kuruldu: ${fmtClock(a.createdAt)}`;
+          ? `${dyn}Gerçekleşti: ${engine.fmtVal(a.pane, a.triggerVal)} · ${fmtClock(a.triggeredAt)}`
+          : `${dyn}Bekliyor · Kuruldu: ${fmtClock(a.createdAt)}`;
         const cls = a.status === 'triggered' ? (a.read ? 'alm-item trig' : 'alm-item trig unread') : 'alm-item';
         return `<div class="${cls}" data-aid="${esc(a.id)}" title="Grafiği ${esc(a.symbol)} coinine geçir">
           <div class="alm-main">
@@ -408,7 +434,7 @@
         </div>
         <div>
           <div class="alm-sec-h"><span>Aktif Alarmlar (${act.length})</span></div>
-          <div class="alm-list">${act.length ? act.map(rowHtml).join('') : '<div class="alm-empty">Aktif alarm yok. "+ Grafikte Kur" ile fiyat veya RSI / SRSI / WT üstüne tıklayın.</div>'}</div>
+          <div class="alm-list">${act.length ? act.map(rowHtml).join('') : '<div class="alm-empty">Aktif alarm yok. "+ Grafikte Kur" ile veya PMax / Tillson çizgisine tıklayarak kurun.</div>'}</div>
         </div>`;
       positionPanel();
     }
@@ -454,6 +480,17 @@
       if (a.kind === 'line') {
         const lv = engine.lineValueAt(a.points, Date.now());
         if (Number.isFinite(lv)) a.target = lv;
+      }
+      if (a.kind === 'overlay' && typeof getOverlayValue === 'function') {
+        const ch = getCharts().find(c => c && chartSym(c) === a.symbol && c.iv === a.iv);
+        if (ch) {
+          const lv = getOverlayValue(ch, a.overlay);
+          const cur = livePriceFor(a.symbol, ch);
+          if (Number.isFinite(lv)) {
+            a.target = lv;
+            if (Number.isFinite(cur)) a.dir = lv >= cur ? 'above' : 'below';
+          }
+        }
       }
       state.announced.delete(a.id);
       addOrUpdate(a);
@@ -518,6 +555,7 @@
           if (newly.length) announceTriggered(newly);
         }
         state.items = fresh;
+        syncOverlayTargetsLocal();
         syncChrome();
         if (state.open) renderPanel();
         redrawAll();
@@ -525,12 +563,13 @@
       finally { state.pollBusy = false; }
     }
 
-    // Açık tüm grafiklerde her canlı fiyat / mum güncellemesinde anlık değerlendir (yatay + trend çizgisi + WT Cross)
+    // Açık tüm grafiklerde her canlı fiyat / mum güncellemesinde anlık değerlendir (yatay + trend çizgisi + WT Cross + dinamik PMax/Tillson)
     function checkLive() {
       if (!state.items.length) return;
       const charts = getCharts().filter(Boolean);
       if (!charts.length) return;
       const nowMs = Date.now();
+      let panelDirty = false;
       for (const a of state.items) {
         if (a.status !== 'active') continue;
         const mCharts = charts.filter(c => chartSym(c) === a.symbol);
@@ -540,6 +579,20 @@
           if (!ch || !ch.data || !ch.data.length || !ch.indicators) continue;
           const hit = engine.checkWtCross(a, ch.data, ch.indicators.get('wt'));
           if (hit) triggerLocal(a, hit.val, { skipBarT: hit.barT });
+          continue;
+        }
+        if (a.kind === 'overlay') {
+          const ch = mCharts.find(c => c.iv === a.iv);
+          if (!ch || typeof getOverlayValue !== 'function') continue;
+          const lv = getOverlayValue(ch, a.overlay);
+          if (!Number.isFinite(lv)) continue;
+          const prevTxt = state.open ? engine.fmtPx(a.target) : '';
+          a.target = lv;
+          if (state.open && engine.fmtPx(lv) !== prevTxt) panelDirty = true;
+          const px = livePriceFor(a.symbol, ch);
+          if (engine.checkOverlay(a, px, lv)) {
+            triggerLocal(a, px, { target: lv });
+          }
           continue;
         }
         if (a.pane === 'price') {
@@ -558,6 +611,7 @@
           }
         }
       }
+      if (panelDirty && state.open) renderPanel();
     }
 
     // ---------- Trend çizgisi ↔ Alarm köprüsü ----------
@@ -730,7 +784,43 @@
       const sym = chartSym(chart);
       if (!sym) return;
       const prev = state.preview && state.preview.chart === chart ? state.preview : null;
-      engine.drawAll(chart.ctx, state.items, sym, chart.iv, chart.g, { preview: prev, candles: chart.data });
+      engine.drawAll(chart.ctx, state.items, sym, chart.iv, chart.g, {
+        preview: prev,
+        candles: chart.data,
+        getOverlayValue: ovKey => (typeof getOverlayValue === 'function' ? getOverlayValue(chart, ovKey) : NaN),
+        hasOverlayBadge: ovKey => Array.isArray(chart._axisBadges) && chart._axisBadges.some(b => b.overlay === ovKey),
+      });
+    }
+
+    function onOverlayClick(chart, hit) {
+      if (!chart || !hit || !hit.overlay) return false;
+      const sym = chartSym(chart);
+      if (!sym || !chart.iv) return false;
+      const lv = typeof getOverlayValue === 'function' ? getOverlayValue(chart, hit.overlay) : hit.liveVal;
+      const target = Number.isFinite(lv) ? lv : hit.liveVal;
+      if (!Number.isFinite(target)) return false;
+
+      const existing = findActiveOverlay(sym, chart.iv, hit.overlay);
+      if (existing) {
+        existing.target = target;
+        const d = engine.describeAlarm(existing);
+        showToast(`🔔 Zaten aktif: <b>${esc(sym)}</b> · ${esc(d.where)} <b>${esc(d.cond)}</b>`, existing, 3500);
+        return false;
+      }
+
+      const curPx = livePriceFor(sym, chart);
+      const created = engine.createOverlayAlarm({
+        symbol: sym,
+        iv: chart.iv,
+        overlay: hit.overlay,
+        target,
+        currentVal: curPx,
+      });
+      if (!created) return false;
+      addOrUpdate(created);
+      const d = engine.describeAlarm(created);
+      showToast(`🔔 Dinamik alarm kuruldu: <b>${esc(sym)}</b> · ${esc(d.where)} <b>${esc(d.cond)}</b>`, created, 4000);
+      return true;
     }
 
     function quickAlarmAtCursor() {
@@ -773,6 +863,9 @@
       onChartMouseDown,
       onChartMouseMove,
       cursorFor,
+      isBusy: () => !!(state.placing || state.drag),
+      findActiveOverlay,
+      onOverlayClick,
       hasTrendAlarm,
       toggleTrendAlarm,
       syncDrawingPoints,

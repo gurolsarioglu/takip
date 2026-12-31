@@ -7,7 +7,8 @@
 
 const IVS = new Set(['1m', '5m', '15m', '1h', '4h', '1d', '1w', '1M']);
 const IV_MS = { '1m': 60e3, '5m': 300e3, '15m': 900e3, '1h': 3600e3, '4h': 14400e3, '1d': 864e5, '1w': 7 * 864e5, '1M': 30 * 864e5 };
-const KINDS = new Set(['level', 'line', 'wt_cross']);
+const KINDS = new Set(['level', 'line', 'wt_cross', 'overlay']);
+const OVERLAYS = new Set(['t3', 't3_fibo', 'pmax_ma', 'pmax_atr']);
 const DIRS = new Set(['above', 'below', 'cross_up', 'cross_down']);
 const STATUSES = new Set(['active', 'triggered']);
 const MAX_ALARMS = 300;
@@ -56,8 +57,10 @@ function validateAlarm(raw) {
   const symbol = cleanSym(raw.symbol);
   if (!symbol) throw err(400, 'Geçersiz sembol');
   const kind = KINDS.has(raw.kind) ? raw.kind : 'level';
-  const pane = kind === 'wt_cross' ? 'wt' : cleanPane(raw.pane);
-  const iv = pane !== 'price' ? (IVS.has(raw.iv) ? raw.iv : '15m') : null;
+  const pane = kind === 'wt_cross' ? 'wt' : kind === 'overlay' ? 'price' : cleanPane(raw.pane);
+  const iv = (pane !== 'price' || kind === 'overlay') ? (IVS.has(raw.iv) ? raw.iv : '15m') : null;
+  const overlay = kind === 'overlay' ? (OVERLAYS.has(raw.overlay) ? raw.overlay : null) : null;
+  if (kind === 'overlay' && !overlay) throw err(400, 'Geçersiz dinamik çizgi türü');
   const dir = DIRS.has(raw.dir) ? raw.dir : null;
   if (!dir) throw err(400, 'Geçersiz alarm yönü');
   if (kind === 'wt_cross' && dir !== 'cross_up' && dir !== 'cross_down') throw err(400, 'WT Cross yönü cross_up veya cross_down olmalı');
@@ -85,15 +88,48 @@ function validateAlarm(raw) {
   const triggeredAt = raw.triggeredAt != null && Number.isFinite(Number(raw.triggeredAt)) ? Math.round(Number(raw.triggeredAt)) : null;
   const triggerVal = raw.triggerVal != null && Number.isFinite(Number(raw.triggerVal)) ? Number(raw.triggerVal) : null;
   const skipBarT = raw.skipBarT != null && Number.isFinite(Number(raw.skipBarT)) ? Math.round(Number(raw.skipBarT)) : 0;
-  return { id, symbol, kind, pane, iv, dir, target, points, drawingId, skipBarT, note, status, read, createdAt, triggeredAt, triggerVal };
+  return { id, symbol, kind, pane, iv, overlay, dir, target, points, drawingId, skipBarT, note, status, read, createdAt, triggeredAt, triggerVal };
 }
 
 function checkCondition(alarm, value, atMs) {
   if (!alarm || alarm.status !== 'active' || !Number.isFinite(value)) return false;
-  if (alarm.kind === 'wt_cross') return false;
+  if (alarm.kind === 'wt_cross' || alarm.kind === 'overlay') return false;
   const thr = alarm.kind === 'line' ? lineValueAt(alarm.points, Number.isFinite(atMs) ? atMs : Date.now()) : alarm.target;
   if (!Number.isFinite(thr)) return false;
   return alarm.dir === 'above' ? value >= thr : value <= thr;
+}
+
+function checkOverlay(alarm, price, liveLineVal) {
+  if (!alarm || alarm.status !== 'active' || alarm.kind !== 'overlay') return false;
+  if (!Number.isFinite(price) || !Number.isFinite(liveLineVal)) return false;
+  return alarm.dir === 'above' ? price >= liveLineVal : price <= liveLineVal;
+}
+
+function computeOverlayLast(mod, overlay, candles, livePx) {
+  if (!mod || !Array.isArray(candles) || candles.length < 15) return NaN;
+  let rows = candles;
+  if (Number.isFinite(livePx) && livePx > 0) {
+    const last = candles[candles.length - 1];
+    if (Array.isArray(last) && last.length >= 5 && last[4] !== livePx) {
+      rows = candles.slice();
+      const copy = last.slice();
+      copy[4] = livePx;
+      if (livePx > copy[2]) copy[2] = livePx;
+      if (livePx < copy[3]) copy[3] = livePx;
+      rows[rows.length - 1] = copy;
+    }
+  }
+  if (overlay === 't3' || overlay === 't3_fibo') {
+    if (typeof mod.computeTillsonT3 !== 'function') return NaN;
+    const r = mod.computeTillsonT3(rows, Object.assign({}, mod.T3_DEFAULTS, { fibo: overlay === 't3_fibo' }));
+    return lastFinite(overlay === 't3_fibo' ? (r && r.fibo) : (r && r.t3));
+  }
+  if (overlay === 'pmax_ma' || overlay === 'pmax_atr') {
+    if (typeof mod.computePMax !== 'function') return NaN;
+    const r = mod.computePMax(rows, mod.PMAX_DEFAULTS);
+    return lastFinite(overlay === 'pmax_ma' ? (r && r.mavg) : (r && r.pmax));
+  }
+  return NaN;
 }
 
 // WT Cross kontrolü: son mumda (veya yeni kapanan bir önceki mumda) istenen yönde kesişim var mı?
@@ -166,7 +202,7 @@ function create(opt = {}) {
     if (typeof getLivePrice !== 'function') return items;
     const t = now();
     for (const a of items) {
-      if (a.status !== 'active' || a.pane !== 'price') continue;
+      if (a.status !== 'active' || a.pane !== 'price' || a.kind === 'overlay') continue;
       const px = getLivePrice(a.symbol);
       if (!Number.isFinite(px)) continue;
       if (checkCondition(a, px, t)) {
@@ -184,16 +220,18 @@ function create(opt = {}) {
     return items;
   }
 
-  // Açık olmayan coinlerdeki RSI / SRSI / WT / WT Cross / CVD alarmlarını güvenli aralıkla (45 sn) arka planda kontrol et
-  function scheduleIndEval(items, fetchKlines, q) {
+  // Açık olmayan coinlerdeki RSI / SRSI / WT / WT Cross / CVD ve dinamik Tillson/PMax alarmlarını güvenli aralıkla (45 sn) arka planda kontrol et
+  function scheduleIndEval(items, fetchKlines, q, getLivePrice) {
     if (indBusy || typeof fetchKlines !== 'function') return;
     const mod = getIndicators();
     if (!mod || !mod.registry) return;
     const t = now();
     const groups = new Map();
     for (const a of items) {
-      if (a.status !== 'active' || a.pane === 'price') continue;
-      if (!['rsi', 'srsi', 'wt', 'cvd'].includes(a.pane)) continue;
+      if (a.status !== 'active') continue;
+      const isOverlay = a.kind === 'overlay';
+      if (!isOverlay && (a.pane === 'price' || !['rsi', 'srsi', 'wt', 'cvd'].includes(a.pane))) continue;
+      if (!a.iv) continue;
       const key = `${a.symbol}|${a.iv}`;
       if (t - (indLastCheck.get(key) || 0) < IND_CHECK_MS) continue;
       let arr = groups.get(key);
@@ -210,11 +248,33 @@ function create(opt = {}) {
           let candles;
           try { candles = await fetchKlines(sym, iv); } catch { continue; }
           if (!Array.isArray(candles) || candles.length < 30) continue;
-          const sess = mod.registry.createSession();
-          sess.setCandles(candles, iv);
+          const needSession = list.some(a => a.kind !== 'overlay');
+          let sess = null;
+          if (needSession) {
+            sess = mod.registry.createSession();
+            sess.setCandles(candles, iv);
+          }
+          const livePx = typeof getLivePrice === 'function' ? getLivePrice(sym) : NaN;
           const at = now();
           for (const a of list) {
-            const res = sess.get(a.pane);
+            if (a.kind === 'overlay') {
+              const lineVal = computeOverlayLast(mod, a.overlay, candles, livePx);
+              const px = Number.isFinite(livePx) ? livePx : Number(candles[candles.length - 1][4]);
+              if (!Number.isFinite(lineVal) || !Number.isFinite(px)) continue;
+              if (checkOverlay(a, px, lineVal)) {
+                const still = await q(SQL.exists, [a.id]);
+                if (!still.length) continue;
+                const updated = { ...a, target: lineVal, status: 'triggered', read: false, triggeredAt: at, triggerVal: px };
+                try { await q(SQL.upsert, [updated.id, updated.symbol, JSON.stringify(updated)]); } catch { }
+              } else if (Math.abs(lineVal - a.target) / Math.max(Math.abs(a.target), 1e-12) > 1e-5) {
+                const still = await q(SQL.exists, [a.id]);
+                if (!still.length) continue;
+                const updated = { ...a, target: lineVal };
+                try { await q(SQL.upsert, [updated.id, updated.symbol, JSON.stringify(updated)]); } catch { }
+              }
+              continue;
+            }
+            const res = sess && sess.get(a.pane);
             if (!res) continue;
             if (a.kind === 'wt_cross') {
               const hit = checkWtCross(a, candles, res);
@@ -245,7 +305,7 @@ function create(opt = {}) {
       const rows = sym ? await q(SQL.listSym, [sym]) : await q(SQL.listAll, []);
       const items = parseRows(rows);
       await evalPrices(items, hooks.getLivePrice, q);
-      if (hooks.fetchKlines) scheduleIndEval(items, hooks.fetchKlines, q);
+      if (hooks.fetchKlines) scheduleIndEval(items, hooks.fetchKlines, q, hooks.getLivePrice);
       return { items };
     } catch (e) { throw dbErr(e); }
   }
@@ -294,7 +354,7 @@ function create(opt = {}) {
     } catch (e) { throw dbErr(e); }
   }
 
-  return { list, save, remove, validateAlarm, lineValueAt, checkCondition, checkWtCross, SQL };
+  return { list, save, remove, validateAlarm, lineValueAt, checkCondition, checkOverlay, computeOverlayLast, checkWtCross, SQL };
 }
 
-module.exports = { create, validateAlarm, lineValueAt, checkCondition, checkWtCross, cleanSym, cleanId, cleanPane, SQL, MAX_ALARMS };
+module.exports = { create, validateAlarm, lineValueAt, checkCondition, checkOverlay, computeOverlayLast, checkWtCross, cleanSym, cleanId, cleanPane, SQL, MAX_ALARMS };
